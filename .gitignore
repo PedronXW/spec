@@ -3,3 +3,13 @@ node_modules/
 *.pyc
 .DS_Store
 spec.out
+dist/
+build/
+coverage/
+.turbo/
+.cache/
+.vitest/
+*.tsbuildinfo
+.env
+.env.*
+*.log

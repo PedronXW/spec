@@ -1,0 +1,23 @@
+{
+  "name": "specs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Construção de features com rigor técnico e prova mecânica (monorepo TS).",
+  "packageManager": "pnpm@11.13.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "build:binary": "bash scripts/build-binary.sh"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  }
+}

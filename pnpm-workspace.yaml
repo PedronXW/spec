@@ -1,0 +1,11 @@
+packages:
+  - "backend"
+  - "engine"
+  - "shared"
+  - "cli"
+  - "desktop"
+  - "extension"
+  - "connectors/*"
+
+allowBuilds:
+  esbuild: true
