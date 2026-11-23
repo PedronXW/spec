@@ -1,4 +1,5 @@
 export function panelHtml(baseUrl: string): string {
+  // A extensão carrega o dashboard do BACKEND (fonte de verdade), com login e fluxo.
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -11,8 +12,8 @@ export function panelHtml(baseUrl: string): string {
 </style>
 </head>
 <body>
-  <div id="fallback">A web UI do specs não está acessível. Rode <code>specs serve</code> e execute o comando novamente.</div>
-  <iframe src="${baseUrl}" onload="document.getElementById('fallback').style.display='none'"></iframe>
+  <div id="fallback">O backend do specs não está acessível em <code>${baseUrl}</code>. Rode o backend (SPECS_PORT=7373) e execute o comando novamente.</div>
+  <iframe src="${baseUrl}/dashboard" onload="document.getElementById('fallback').style.display='none'"></iframe>
 </body>
 </html>`;
 }

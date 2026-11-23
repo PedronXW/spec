@@ -39,6 +39,7 @@ import {
   toRules,
 } from '@specs/engine';
 import type { Phase, PhaseStatus, AssumptionRow, CriteriaRow } from '@specs/shared';
+import { SpecsClient, loadConfig, saveConfig } from './client.js';
 
 export const VERSION = '0.1.0';
 
@@ -646,6 +647,166 @@ function cmdServe(root: string, port: number): Server {
 }
 
 // ---------------------------------------------------------------------------
+// remote (modo autenticado na API)
+// ---------------------------------------------------------------------------
+
+async function cmdLogin(args: string[]): Promise<number> {
+  const opts = parseArgs({ args, options: { api: { type: 'string' } }, allowPositionals: true });
+  const email = opts.positionals[0];
+  const password = opts.positionals[1];
+  if (!email || !password) throw new UsageError('use: specs login <email> <password> [--api <url>]');
+  try {
+    const cfg = loadConfig();
+    if (opts.values.api) cfg.baseUrl = opts.values.api;
+    const client = new SpecsClient(cfg);
+    await client.login(email, password);
+    saveConfig(cfg);
+    console.log('#login ok');
+    return 0;
+  } catch (e) {
+    console.error(`specs: ${(e as Error).message}`);
+    return 1;
+  }
+}
+
+async function remoteOrgs(client: SpecsClient): Promise<number> {
+  try {
+    const me = await client.me();
+    for (const m of me.memberships ?? []) {
+      const view = await client.org(m.orgId);
+      const name = view.org?.name ?? m.orgId;
+      console.log(`${m.orgId}\t${name}\t${view.projects.length}`);
+    }
+    return 0;
+  } catch (e) {
+    console.error(`specs: ${(e as Error).message}`);
+    return 1;
+  }
+}
+
+async function remoteFeatures(client: SpecsClient, projectId: string): Promise<number> {
+  try {
+    const list = await client.features(projectId);
+    for (const f of list) console.log(`${f.fid}\t${f.title ?? ''}\t${f.status ?? ''}\t${f.kind ?? ''}`);
+    return 0;
+  } catch (e) {
+    console.error(`specs: ${(e as Error).message}`);
+    return 1;
+  }
+}
+
+async function remoteCreate(client: SpecsClient, projectId: string, title: string): Promise<number> {
+  try {
+    const f = await client.createFeature(projectId, title);
+    console.log(`${f.fid}\t${f.id ?? ''}`);
+    return 0;
+  } catch (e) {
+    console.error(`specs: ${(e as Error).message}`);
+    return 1;
+  }
+}
+
+async function remoteStart(client: SpecsClient, featureId: string): Promise<number> {
+  try {
+    await client.start(featureId);
+    console.log('#start ok');
+    return 0;
+  } catch (e) {
+    console.error(`specs: ${(e as Error).message}`);
+    return 1;
+  }
+}
+
+async function remoteApprove(client: SpecsClient, featureId: string): Promise<number> {
+  try {
+    await client.approve(featureId);
+    console.log('#approve ok');
+    return 0;
+  } catch (e) {
+    console.error(`specs: ${(e as Error).message}`);
+    return 1;
+  }
+}
+
+async function remoteBuildOk(client: SpecsClient, featureId: string): Promise<number> {
+  try {
+    await client.buildOk(featureId);
+    console.log('#build-ok ok');
+    return 0;
+  } catch (e) {
+    console.error(`specs: ${(e as Error).message}`);
+    return 1;
+  }
+}
+
+async function remoteDeliver(client: SpecsClient, featureId: string, sha: string): Promise<number> {
+  try {
+    await client.deliver(featureId, sha);
+    console.log('#deliver ok');
+    return 0;
+  } catch (e) {
+    console.error(`specs: ${(e as Error).message}`);
+    return 1;
+  }
+}
+
+async function remoteNotify(client: SpecsClient): Promise<number> {
+  try {
+    const list = await client.notifications();
+    for (const n of list) console.log(n.message ?? n.type ?? '');
+    return 0;
+  } catch (e) {
+    console.error(`specs: ${(e as Error).message}`);
+    return 1;
+  }
+}
+
+function cmdRemote(args: string[]): Promise<number> {
+  const sub = args[0];
+  const client = new SpecsClient(loadConfig());
+  switch (sub) {
+    case 'orgs':
+      return remoteOrgs(client);
+    case 'features': {
+      const projectId = args[1];
+      if (!projectId) throw new UsageError('use: specs remote features <projectId>');
+      return remoteFeatures(client, projectId);
+    }
+    case 'create': {
+      const projectId = args[1];
+      const title = args[2];
+      if (!projectId || !title) throw new UsageError('use: specs remote create <projectId> <title>');
+      return remoteCreate(client, projectId, title);
+    }
+    case 'start': {
+      const featureId = args[1];
+      if (!featureId) throw new UsageError('use: specs remote start <featureId>');
+      return remoteStart(client, featureId);
+    }
+    case 'approve': {
+      const featureId = args[1];
+      if (!featureId) throw new UsageError('use: specs remote approve <featureId>');
+      return remoteApprove(client, featureId);
+    }
+    case 'build-ok': {
+      const featureId = args[1];
+      if (!featureId) throw new UsageError('use: specs remote build-ok <featureId>');
+      return remoteBuildOk(client, featureId);
+    }
+    case 'deliver': {
+      const featureId = args[1];
+      const sha = args[2];
+      if (!featureId || !sha) throw new UsageError('use: specs remote deliver <featureId> <sha>');
+      return remoteDeliver(client, featureId, sha);
+    }
+    case 'notify':
+      return remoteNotify(client);
+    default:
+      throw new UsageError('use: specs remote orgs|features|create|start|approve|build-ok|deliver|notify');
+  }
+}
+
+// ---------------------------------------------------------------------------
 // main
 // ---------------------------------------------------------------------------
 
@@ -700,6 +861,10 @@ export function specsMain(argv: string[]): number | Promise<number> {
         return cmdCommit(requireProject(), rest);
       case 'lesson':
         return cmdLesson(requireProject(), rest);
+      case 'login':
+        return cmdLogin(rest);
+      case 'remote':
+        return cmdRemote(rest);
       case 'serve': {
         const root = requireProject();
         const opts = parseArgs({ args: rest, options: { port: { type: 'string', default: '7373' } }, allowPositionals: true });
