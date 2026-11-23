@@ -1,8 +1,11 @@
+import { prisma } from './db.js';
 import { Store } from './store.js';
 import { Queue } from './queue.js';
 import { F0Relay } from './f0.js';
 import { SpecsOrchestrator } from './orchestrator.js';
 import { SpecsApi } from './api.js';
+import { SSEHub } from './sse.js';
+import { Workflow } from './workflow.js';
 
 // ---------------------------------------------------------------------------
 // App main do Modo 2 (demo/integração) — conecta adapters reais via env.
@@ -72,7 +75,19 @@ export async function startMain(cfg: EnvConfig = loadEnv()): Promise<void> {
     projectRoot: cfg.projectRoot ?? process.cwd(),
   });
 
-  const api = new SpecsApi({ store, queue, f0, softCap: 0, process: (id, by) => orchestrator.processFeature(id, by) });
+  const sse = new SSEHub();
+  const workflow = new Workflow(prisma, sse);
+  const api = new SpecsApi({
+    store,
+    queue,
+    f0,
+    softCap: 0,
+    process: (id, by) => orchestrator.processFeature(id, by),
+    db: prisma,
+    secret: process.env.SPECS_JWT_SECRET ?? 'dev-secret',
+    sse,
+    workflow,
+  });
   const server = api.createServer();
   server.listen(cfg.port, () => {
     // eslint-disable-next-line no-console
