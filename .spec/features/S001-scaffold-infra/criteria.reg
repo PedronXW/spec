@@ -1,0 +1,4 @@
+AC-001	U-001	estrutura de pastas app/ + pyproject.toml	 T-SKEL
+AC-002	U-002	Settings Pydantic carrega env + .env.example	 T-CONF
+AC-003	U-003	GET /health responde 200 com estado ok	 T-API
+AC-004	U-003	teste de fumaça roda via pytest	 T-TEST

@@ -1,0 +1,5 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	.venv/bin/python -m pytest tests/smoke/test_health.py::test_ac001_estrutura_de_pastas_e_pyproject	T-SKEL	proven	a71ef14	0
+AC-002	.venv/bin/python -m pytest tests/smoke/test_health.py::test_ac002_settings_pydantic_carrega_env	T-CONF	proven	a71ef14	0
+AC-003	.venv/bin/python -m pytest tests/smoke/test_health.py::test_ac003_health_retorna_200_ok	T-API	proven	a71ef14	0
+AC-004	.venv/bin/python -m pytest tests/smoke/test_health.py::test_ac004_pytest_configurado_no_pyproject	T-TEST	proven	a71ef14	0

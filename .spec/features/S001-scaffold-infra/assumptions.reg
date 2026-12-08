@@ -1,0 +1,3 @@
+A-001	A	confirmada	ruff e mypy como dev-dependencies + config no pyproject
+A-002	A	confirmada	serviços externos provisionados em S002+; S001 é esqueleto + health
+Q-001	Q	confirmada	estrutura e stack conforme docs/DESIGN.md (D1-D24)
