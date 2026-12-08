@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     jwt_secret: str = "change-me"
     jwt_algorithm: str = "HS256"
     jwt_expires_minutes: int = 60
+    jwt_refresh_days: int = 7
 
     otel_service_name: str = "demand-pipeline"
     otel_exporter_otlp_endpoint: str = "http://localhost:4318"

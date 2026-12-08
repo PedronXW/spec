@@ -1,0 +1,61 @@
+"""Repositório de projetos."""
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.db.models import Project, ProjectMembership, User
+
+
+class ProjectRepository:
+    def __init__(self, db: Session) -> None:
+        self.db = db
+
+    def get_by_id(self, project_id: str) -> Project | None:
+        return self.db.get(Project, project_id)
+
+    def list_by_company(self, company_id: str) -> list[Project]:
+        return list(
+            self.db.scalars(
+                select(Project).where(Project.company_id == company_id)
+            ).all()
+        )
+
+    def create(self, company_id: str, name: str, repo_url: str, type: str) -> Project:
+        project = Project(
+            company_id=company_id,
+            name=name,
+            repo_url=repo_url,
+            type=type,
+        )
+        self.db.add(project)
+        self.db.flush()
+        return project
+
+    def add_member(self, project_id: str, user_id: str, role: str) -> ProjectMembership:
+        membership = ProjectMembership(
+            project_id=project_id,
+            user_id=user_id,
+            role=role,
+        )
+        self.db.add(membership)
+        self.db.flush()
+        return membership
+
+    def get_membership(
+        self, project_id: str, user_id: str
+    ) -> ProjectMembership | None:
+        return self.db.scalar(
+            select(ProjectMembership).where(
+                ProjectMembership.project_id == project_id,
+                ProjectMembership.user_id == user_id,
+            )
+        )
+
+    def member_users(self, project_id: str) -> list[User]:
+        return list(
+            self.db.scalars(
+                select(User)
+                .join(ProjectMembership, ProjectMembership.user_id == User.id)
+                .where(ProjectMembership.project_id == project_id)
+            ).all()
+        )

@@ -1,0 +1,37 @@
+"""Rotas de autenticação."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from app.api.schemas import AuthResponse, LoginRequest, RegisterRequest
+from app.config.settings import Settings, get_settings
+from app.services.auth import AuthError, AuthService, DuplicateEmailError
+
+router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+@router.post("/register", response_model=AuthResponse)
+def register(
+    payload: RegisterRequest,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> dict:
+    try:
+        return AuthService(settings).register(
+            payload.email, payload.password, payload.company_name
+        )
+    except DuplicateEmailError:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="email já cadastrado") from None
+    except AuthError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from None
+
+
+@router.post("/login", response_model=AuthResponse)
+def login(
+    payload: LoginRequest,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> dict:
+    try:
+        return AuthService(settings).login(payload.email, payload.password)
+    except AuthError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="credenciais inválidas") from None

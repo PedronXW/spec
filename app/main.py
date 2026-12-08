@@ -4,6 +4,7 @@ from importlib.metadata import version
 
 from fastapi import FastAPI
 
+from app.api.routes import auth, company, projects
 from app.config.settings import get_settings
 
 
@@ -14,6 +15,10 @@ def create_app() -> FastAPI:
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    app.include_router(auth.router)
+    app.include_router(company.router)
+    app.include_router(projects.router)
 
     return app
 

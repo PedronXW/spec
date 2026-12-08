@@ -1,0 +1,64 @@
+"""Schemas Pydantic da API."""
+
+from pydantic import BaseModel, EmailStr, Field
+
+from app.domain.enums import CompanyRole, DemandType, ProjectRole
+
+
+class RegisterRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8)
+    company_name: str = Field(min_length=1)
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class UserOut(BaseModel):
+    id: str
+    email: EmailStr
+    company_id: str | None
+    company_role: CompanyRole
+
+    model_config = {"from_attributes": True}
+
+
+class AuthResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    expires_in: int
+    user: UserOut
+
+
+class AddCompanyMemberRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8)
+    company_role: CompanyRole
+
+
+class AddProjectMemberRequest(BaseModel):
+    email: EmailStr
+    role: ProjectRole
+
+
+class ProjectCreate(BaseModel):
+    name: str = Field(min_length=1)
+    repo_url: str = Field(min_length=1)
+    type: DemandType = DemandType.dev
+
+
+class ProjectOut(BaseModel):
+    id: str
+    company_id: str
+    name: str
+    repo_url: str
+    type: DemandType
+
+
+class ProjectMemberOut(BaseModel):
+    id: str
+    project_id: str
+    user_id: str
+    role: ProjectRole
