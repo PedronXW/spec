@@ -1,0 +1,8 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	.venv/bin/python -m pytest tests/test_auth_rbac_company.py::test_ac001_register_cria_company_owner_e_retorna_jwt	T-AUTH	proven	4330323	0
+AC-002	.venv/bin/python -m pytest tests/test_auth_rbac_company.py::test_ac002_login_valido_retorna_jwt_e_invalido_401	T-AUTH	proven	4330323	0
+AC-003	.venv/bin/python -m pytest tests/test_auth_rbac_company.py::test_ac003_company_members_adiciona_e_so_owner_cria_admin	T-COMPANY	proven	4330323	0
+AC-004	.venv/bin/python -m pytest tests/test_auth_rbac_company.py::test_ac004_project_members_adiciona_membro_com_role	T-COMPANY	proven	4330323	0
+AC-005	.venv/bin/python -m pytest tests/test_auth_rbac_company.py::test_ac005_endpoint_protegido_rejeita_sem_token_e_expirado	T-RBAC	proven	4330323	0
+AC-006	.venv/bin/python -m pytest tests/test_auth_rbac_company.py::test_ac006_guard_require_project_role_bloqueia_403	T-RBAC	proven	4330323	0
+AC-007	.venv/bin/python -m pytest tests/test_auth_rbac_company.py::test_ac007_multi_tenancy_member_nao_ve_outra_company	T-MULTI	proven	4330323	0

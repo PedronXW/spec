@@ -1,0 +1,4 @@
+A-001	A	confirmada	reset de senha e confirmação de email fora da v1
+A-002	A	confirmada	roles de company e projeto compartilham enum owner|admin|member
+A-003	A	confirmada	JWT secret validado na S001 (rejeita change-me fora de dev)
+Q-001	Q	confirmada	admin não cria admins (só owner)

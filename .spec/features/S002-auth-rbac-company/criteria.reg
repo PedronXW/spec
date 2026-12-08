@@ -1,0 +1,7 @@
+AC-001	U-001	register cria Company + owner com bcrypt e retorna JWT	 T-AUTH
+AC-002	U-001	login retorna JWT access+refresh; inválido dá 401	 T-AUTH
+AC-003	U-002	company/members adiciona membro; só owner cria admins	 T-COMPANY
+AC-004	U-002	projects/{id}/members adiciona membro com role	 T-COMPANY
+AC-005	U-003	endpoint protegido rejeita sem token/expirado com 401	 T-RBAC
+AC-006	U-003	guard require_project_role bloqueia com 403	 T-RBAC
+AC-007	U-004	member da Company A não vê recursos da Company B (404)	 T-MULTI
