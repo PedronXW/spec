@@ -1,0 +1,55 @@
+"""Configuração do app via Pydantic Settings."""
+
+from functools import lru_cache
+
+from pydantic import model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Configuração central carregada de variáveis de ambiente."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    app_name: str = "demand-pipeline"
+    env: str = "dev"
+
+    database_url: str = "postgresql://postgres:postgres@localhost:5432/demand_pipeline"
+    redis_url: str = "redis://localhost:6379/0"
+
+    llm_provider: str = "ollama"
+    llm_base_url: str = "http://localhost:11434"
+    llm_model: str = "qwen2.5-coder"
+
+    jwt_secret: str = "change-me"
+    jwt_algorithm: str = "HS256"
+    jwt_expires_minutes: int = 60
+
+    otel_service_name: str = "demand-pipeline"
+    otel_exporter_otlp_endpoint: str = "http://localhost:4318"
+    langfuse_public_key: str = ""
+    langfuse_secret_key: str = ""
+    langfuse_host: str = "http://localhost:3000"
+
+    github_token: str = ""
+    github_api_url: str = "https://api.github.com"
+
+    sandbox_image: str = "python:3.12-slim"
+
+    celery_broker_url: str = "redis://localhost:6379/0"
+    celery_result_backend: str = "redis://localhost:6379/0"
+
+    @model_validator(mode="after")
+    def _reject_insecure_secrets_outside_dev(self) -> "Settings":
+        if self.env != "dev" and self.jwt_secret == "change-me":
+            raise ValueError("JWT_SECRET must be set outside dev environment")
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
