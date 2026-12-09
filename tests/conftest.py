@@ -1,4 +1,4 @@
-"""Configuração dos testes — SQLite temporário + Celery eager."""
+"""Configuração dos testes — SQLite temporário + Celery eager + LLM fake."""
 
 import os
 import subprocess
@@ -10,6 +10,7 @@ _db_path = os.path.join(_tempdir, "test.db")
 os.environ["DATABASE_URL"] = f"sqlite:///{_db_path}"
 os.environ["JWT_SECRET"] = "test-secret-with-more-than-32-bytes-length-xyz"
 os.environ["SCAN_ALLOWED_LOCAL_DIRS"] = _tempdir
+os.environ["LLM_PROVIDER"] = "fake"
 
 import pytest  # noqa: E402
 

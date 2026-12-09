@@ -1,0 +1,37 @@
+"""PipelineService — orquestra a esteira LangGraph."""
+
+from app.db.session import SessionLocal
+from app.pipeline.graph import build_graph
+from app.pipeline.state import PipelineState
+from app.repositories.demand import DemandRepository
+
+
+class PipelineService:
+    def run(self, demand_id: str) -> dict:
+        """Executa a esteira (classify → knowledge) para a demanda."""
+        with SessionLocal() as db:
+            demand = DemandRepository(db).get_by_id(demand_id)
+            if demand is None:
+                raise ValueError(f"demanda {demand_id} não encontrada")
+
+            initial = PipelineState(
+                demand_id=demand.id,
+                project_id=demand.project_id,
+                company_id=demand.company_id,
+                title=demand.title,
+                description=demand.description,
+                status="queued",
+                classification=dict(demand.classification or {}),
+                knowledge=dict(demand.knowledge or {}),
+            )
+
+        graph = build_graph()
+        config = {"configurable": {"thread_id": f"demand:{demand_id}"}}
+        result = graph.invoke(initial, config=config)
+
+        return {
+            "demand_id": demand_id,
+            "status": result.get("status", "queued"),
+            "classification": result.get("classification", {}),
+            "knowledge": result.get("knowledge", {}),
+        }

@@ -97,4 +97,8 @@ def _demand_out(demand) -> dict:
         "title": demand.title,
         "description": demand.description,
         "status": demand.status,
+        "sector": demand.sector,
+        "classification": dict(demand.classification or {}),
+        "knowledge": dict(demand.knowledge or {}),
+        "status_history": list(demand.status_history or []),
     }

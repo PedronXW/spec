@@ -108,6 +108,10 @@ class DemandOut(BaseModel):
     title: str
     description: str
     status: DemandStatus
+    sector: str | None = None
+    classification: dict = Field(default_factory=dict)
+    knowledge: dict = Field(default_factory=dict)
+    status_history: list = Field(default_factory=list)
 
 
 class DemandDetailOut(DemandOut):
