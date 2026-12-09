@@ -1,0 +1,4 @@
+AC-001	U-001	nó test_author gera testes por AC, persistidos em tests	 T-TESTS
+AC-002	U-002	nó verify valida AC↔teste e passa/compila	 T-VERIFY
+AC-003	U-002	AC sem teste → demanda não avança p/ verified	 T-VERIFY
+AC-004	U-003	demanda avança para verified com test_results; status_history	 T-VERIFY

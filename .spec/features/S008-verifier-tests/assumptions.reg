@@ -1,0 +1,4 @@
+A-001	A	confirmada	test_author gera TestFile[] via LLM; fallback genérico por AC
+A-002	A	confirmada	verify valida estrutura (compile) + cobertura por AC; pytest real em fases futuras
+A-003	A	confirmada	falha de verificação → verified_failed (não-terminal); retry futuro
+Q-001	Q	confirmada	verificação estrutural nesta spec; pytest real em S009+
