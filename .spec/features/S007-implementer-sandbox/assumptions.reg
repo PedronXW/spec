@@ -1,0 +1,4 @@
+A-001	A	confirmada	provider local usa temp dir; escreve/edita arquivos via LLM estruturado
+A-002	A	confirmada	implement gera FileChange[] via LLM; fallback determinístico; Docker provider futuro
+A-003	A	confirmada	provider local default em testes; sem Docker obrigatório
+Q-001	Q	confirmada	execução de testes/CI dentro do sandbox é S008 (verifier)

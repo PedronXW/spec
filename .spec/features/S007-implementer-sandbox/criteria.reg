@@ -1,0 +1,4 @@
+AC-001	U-001	nó implement produz mudanças (FileChange[]) e persiste em implementation	 T-IMPLEMENT
+AC-002	U-002	interface SandboxProvider + provider local (temp dir)	 T-SANDBOX
+AC-003	U-003	implement executa no sandbox e registra arquivos alterados	 T-IMPLEMENT
+AC-004	U-003	demanda avança para implemented; status_history registra	 T-IMPLEMENT
