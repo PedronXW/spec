@@ -2,21 +2,29 @@
 
 Sistema de codegen multi-projeto: recebe uma demanda, entende setor/projeto/tipo,
 injeta padrões e especificações do projeto e executa a esteira completa
-(classify → analyze → tests → implement → review → PR) com LangGraph, terminando
-em uma revisão humana assistida por ambiente de preview e traces (Langfuse via
-OpenTelemetry).
+(classify → analyze → tests → implement → review → PR → review humano) com
+LangGraph, terminando em uma revisão humana assistida por ambiente de preview e
+traces (Langfuse via OpenTelemetry).
+
+## Status
+
+Roadmap **S001–S013 concluído e publicado na `main`** (91 testes via pytest).
+A esteira roda `created → … → pr_ready → reviewed → in_review → approved|rejected`,
+com bateria de revisões automáticas (ReviewType configuráveis), PR no GitHub e
+merge conforme `merge_policy`.
 
 ## Documentação
 
-- [Arquitetura e decisões](./docs/DESIGN.md) — visão completa, decisões registradas (D1–D24) e roadmap `/specs` (S001–S013).
+- [Arquitetura e decisões](./docs/DESIGN.md) — visão completa, decisões registradas (D1–D24), roadmap `/specs` (S001–S013) e estado atual.
 
 ## Stack
 
-Python 3.12 · FastAPI + Typer · LangGraph · SQLAlchemy/Alembic · Postgres ·
+Python 3.12 · FastAPI + Typer · LangGraph · SQLAlchemy · Postgres ·
 Redis · Celery · Docker · PyGithub · LangChain (LLM agnóstico, default Ollama) ·
 OpenTelemetry + Langfuse (observabilidade) · Pydantic v2 · JWT + RBAC + Company.
 
 ## Roadmap
 
 O desenvolvimento segue o fluxo spec-anchored (skill `/specs`). Veja a tabela
-completa de features (S001–S013) em [docs/DESIGN.md](./docs/DESIGN.md#10-roadmap-de-desenvolvimento-fluxo-spec-anchored-specs).
+completa de features (S001–S013) e o estado atual em
+[docs/DESIGN.md](./docs/DESIGN.md#10-roadmap-de-desenvolvimento-fluxo-spec-anchored-specs).

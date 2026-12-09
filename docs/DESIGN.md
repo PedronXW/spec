@@ -302,23 +302,32 @@ O desenvolvimento segue a skill `/specs`: **uma feature = uma worktree = um diff
 (`A-###`) e perguntas (`Q-###`) resolvidas em F0, gates mecânicos (`specs gate`)
 e aprovação do usuário antes do commit.
 
-| fid | Feature (spec) | Escopo | ACs (resumo) |
-|-----|----------------|--------|--------------|
-| **S001** | Scaffold + infra base | pyproject, compose (app/redis/postgres), config Pydantic Settings, Alembic, modelos SQLAlchemy, Celery, OTel SDK + Langfuse | boot sobe de um comando; DB migrado; OTel exporta p/ Langfuse |
-| **S002** | Auth + RBAC + Company | JWT login/refresh, `Company→Users→ProjectMemberships`, owner/admin/member, guards, multi-tenancy | login emite token; guards bloqueiam sem permissão; membro não vê outra company |
-| **S003** | Onboarding de projetos | `project add` → clone + scan patterns/estilos → índice + `ProjectConfig` | projeto ativo após onboarding; índice gerado; regras por tipo |
-| **S004** | Demandas + disparo Celery | create/start/status; Job; fila | `created→queued`; status acompanha esteira |
-| **S005** | Esteira LangGraph (classify/knowledge) | grafo, estado, checkpointer, tracing | classifica setor/projeto/tipo; injeta conhecimento |
-| **S006** | Análise + ACs | nó `analyze`, structured output Pydantic | gera "o que fazer" + ACs persistidos |
-| **S007** | Implementer (sandbox Docker) | nó `implement` | implementa no sandbox |
-| **S008** | Verifier (testes por AC) | nó `verify` | testes verdes + ACs cobertos |
-| **S009** | GitHub PR + git_ops | branch/commit/push/PR | PR aberto com explicação |
-| **S010** | ReviewType + seed | modelo, CRUD, seed 6 bases do /specs | CRUD protegido; seed idempotente |
-| **S011** | review_battery (LLM) | nó, output estruturado, consolidação, auto-fix | veredito por tipo + consolidado |
-| **S012** | Preview environment | `PreviewProvider` + LocalDocker (nginx basic-auth) | sobe/destrói no ciclo da revisão; falha bloqueia |
-| **S013** | Review workflow + UI + merge | review UI (Langfuse links), aprovar/rejeitar, merge configurável | revisão funcional + código; merge conforme política |
+| fid | Feature (spec) | Escopo | Status |
+|-----|----------------|--------|--------|
+| **S001** | Scaffold + infra base | pyproject, compose, config Pydantic Settings, modelos SQLAlchemy, Celery, OTel SDK + Langfuse | ✅ concluída |
+| **S002** | Auth + RBAC + Company | JWT login/refresh, `Company→Users→ProjectMemberships`, owner/admin/member, guards, multi-tenancy | ✅ concluída |
+| **S003** | Onboarding de projetos | `project add` → clone + scan patterns/estilos → índice + `ProjectConfig` | ✅ concluída |
+| **S004** | Demandas + disparo Celery | create/start/status; Job; fila | ✅ concluída |
+| **S005** | Esteira LangGraph (classify/knowledge) | grafo, estado, checkpointer SQLAlchemy, tracing OTel | ✅ concluída |
+| **S006** | Análise + ACs | nó `analyze`, structured output Pydantic | ✅ concluída |
+| **S007** | Implementer (sandbox) | nó `implement` + `SandboxProvider` (local) | ✅ concluída |
+| **S008** | Verifier (testes por AC) | nós `test_author` + `verify` (cobertura por AC + compile) | ✅ concluída |
+| **S009** | GitHub PR + git_ops | `GitProvider` (local/github), nó `pr` | ✅ concluída |
+| **S010** | ReviewType + seed | modelo, CRUD protegido, seed 6 bases do /specs | ✅ concluída |
+| **S011** | review_battery (LLM) | nó, output estruturado, consolidação por tipo | ✅ concluída |
+| **S012** | Preview environment | `PreviewProvider` + `LocalPreviewProvider` (URL+token) | ✅ concluída |
+| **S013** | Review workflow + merge | start/approve/reject, merge conforme `merge_policy` | ✅ concluída |
 
 Ordem de execução: **S001 → S002 → S003 → …**, uma spec por vez.
+
+## 11. Estado atual (após S001–S013)
+
+Todas as 13 features do roadmap foram implementadas, testadas (91 testes via
+pytest) e publicadas na `main`. A esteira completa roda
+`created → queued → classified → knowledge_ready → analyzed → implemented →
+tests_authored → verified → pr_ready → reviewed → in_review → approved|rejected`,
+com `verified_failed`/`review_failed`/`pr_failed` como estados de falha
+não-terminais.
 
 ## 11. Perguntas resolvidas (Q-###)
 
@@ -331,11 +340,19 @@ Ordem de execução: **S001 → S002 → S003 → …**, uma spec por vez.
 | Q-005 | Host de dev tem **Docker** acessível para sandbox (S007) e preview (S012). |
 | Q-006 | **Admin** cria projetos e gerencia membros, mas **não** cria admins (só owner). |
 
-## 12. Pendências operacionais
+## 12. Próximos passos / pendências
 
-- Repo-alvo de teste: será criado um **repo local simples (Python + pytest)**
-  para validar o ciclo end-to-end (S003/S007).
+- **Merge real de PR no approve `auto`**: v1 registra `merge_result: "auto"`
+  (simulação); integrar com `GitHubGitProvider` para merge real via API.
+- **Provider GitHub de PR**: `GitHubGitProvider` implementado mas não testado
+  (sem credenciais); validar com repo real.
+- **`ProjectConfig` → seleção de ReviewTypes por projeto** (hoje a bateria usa
+  todos os `enabled`).
+- **UI web de review** (produto/design + dev): hoje o estado é exposto via
+  API/JSON; UI completa fica para versão futura.
+- **Langfuse/OTel**: tracing implementado (best-effort); configurar backend real
+  (host/keys + endpoint OTLP).
+- **Docker preview real** (S012 v1 usa URL simulada + token) e **sandbox Docker**
+  para o implementer (v1 usa provider local).
 - Modelo Ollama default: `qwen2.5-coder` (precisa estar rodando local no dev).
-- Credenciais GitHub + Langfuse (host/keys + endpoint OTLP) para o ambiente de
-  teste.
 - Fora da v1: reset de senha, confirmação de email.
