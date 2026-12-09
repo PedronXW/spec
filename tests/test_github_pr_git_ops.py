@@ -184,3 +184,75 @@ def test_ac005_verify_falhou_pr_nao_abre(monkeypatch, target_repo):
     data = client.get(f"/demands/{demand['id']}", headers=hdr).json()
     assert data["status"] == "verified_failed"
     assert not data.get("pr") or not data["pr"].get("url")
+
+
+def test_local_provider_multiplas_demandas_mesmo_repo(target_repo):
+    """Regressão: duas demandas no mesmo repo partem da default branch (não da branch da anterior)."""
+    import subprocess
+
+    from app.runner.git_ops import LocalGitProvider
+
+    provider = LocalGitProvider()
+
+    # 1ª demanda
+    r1 = provider.commit_and_open_pr(
+        repo_url=target_repo,
+        branch="demand/111",
+        files=[{"path": "src/a.py", "content": "A = 1\n"}],
+        title="Primeira",
+        body="body",
+    )
+    assert r1["branch"] == "demand/111"
+
+    # 2ª demanda — deve partir de main, não da branch demand/111
+    r2 = provider.commit_and_open_pr(
+        repo_url=target_repo,
+        branch="demand/222",
+        files=[{"path": "src/b.py", "content": "B = 2\n"}],
+        title="Segunda",
+        body="body",
+    )
+    assert r2["branch"] == "demand/222"
+
+    # branch da 2ª não deve conter arquivos da 1ª (parte de main limpa)
+    files2 = subprocess.run(
+        ["git", "ls-tree", "-r", "--name-only", "demand/222"],
+        cwd=target_repo,
+        capture_output=True,
+        text=True,
+    ).stdout
+    assert "src/a.py" not in files2
+    assert "src/b.py" in files2
+
+
+def test_local_provider_rerun_mesma_demanda_reseta_branch(target_repo):
+    """Regressão: re-run da mesma demanda reseta a branch para a default antes de recomitar."""
+    from app.runner.git_ops import LocalGitProvider
+
+    provider = LocalGitProvider()
+
+    provider.commit_and_open_pr(
+        repo_url=target_repo,
+        branch="demand/333",
+        files=[{"path": "src/x.py", "content": "v1\n"}],
+        title="Primeiro run",
+        body="body",
+    )
+    # re-run com conteúdo novo — deve sobrescrever a branch
+    provider.commit_and_open_pr(
+        repo_url=target_repo,
+        branch="demand/333",
+        files=[{"path": "src/x.py", "content": "v2\n"}],
+        title="Segundo run",
+        body="body",
+    )
+
+    import subprocess
+
+    content = subprocess.run(
+        ["git", "show", "demand/333:src/x.py"],
+        cwd=target_repo,
+        capture_output=True,
+        text=True,
+    ).stdout
+    assert content == "v2\n"

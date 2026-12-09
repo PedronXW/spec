@@ -41,14 +41,14 @@ class LocalGitProvider(GitProvider):
         if not (base / ".git").is_dir():
             raise ValueError(f"repo local não é um git repo: {repo_url}")
 
-        # garante uma branch base estável (main) antes de criar a branch da demanda
-        current = self._run(["git", "branch", "--show-current"], base).strip()
-        base_branch = current if current and current != branch else "main"
-        if self._exists(["git", "rev-parse", "--verify", "--quiet", f"refs/heads/{base_branch}"], base):
-            self._run(["git", "checkout", "-q", base_branch], base)
+        # default branch (main/master) — base estável para toda branch de demanda
+        default = self._default_branch(base)
+        self._run(["git", "checkout", "-q", default], base)
 
         if self._exists(["git", "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"], base):
+            # re-run da mesma demanda: reseta a branch para a default (força atualização)
             self._run(["git", "checkout", "-q", branch], base)
+            self._run(["git", "reset", "-q", "--hard", default], base)
         else:
             self._run(["git", "checkout", "-q", "-b", branch], base)
 
@@ -78,6 +78,15 @@ class LocalGitProvider(GitProvider):
         )
 
         return {"branch": branch, "url": f"local://{branch}"}
+
+    @staticmethod
+    def _default_branch(base: Path) -> str:
+        """Detecta a default branch local (main → master → atual)."""
+        for candidate in ("main", "master"):
+            if LocalGitProvider._exists(["git", "rev-parse", "--verify", "--quiet", f"refs/heads/{candidate}"], base):
+                return candidate
+        current = LocalGitProvider._run(["git", "branch", "--show-current"], base).strip()
+        return current or "main"
 
     @staticmethod
     def _run(cmd: list[str], cwd: Path) -> str:
