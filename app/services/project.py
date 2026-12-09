@@ -17,6 +17,9 @@ from app.services.rbac import (
 def create_project(actor: User, name: str, repo_url: str, type: str) -> dict:
     if actor.company_id is None:
         raise PermissionDenied()
+    # apenas owner/admin da company criam projetos (member só cria demandas)
+    if actor.company_role not in {"owner", "admin"}:
+        raise PermissionDenied()
 
     with SessionLocal() as db:
         repo = ProjectRepository(db)

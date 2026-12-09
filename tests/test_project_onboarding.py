@@ -191,3 +191,27 @@ def test_scan_cross_company_404(target_repo):
 
     resp = client.post(f"/projects/{project_a['id']}/scan", headers=b_hdr)
     assert resp.status_code == 404
+
+
+def test_member_nao_cria_projeto_403(target_repo):
+    """RBAC: member da company não pode criar projeto (só owner/admin)."""
+    owner = _owner()
+    owner_hdr = _auth_header(owner["access_token"])
+
+    client.post(
+        "/company/members",
+        json={"email": "plain@acme.com", "password": "Str0ngPass!x", "company_role": "member"},
+        headers=owner_hdr,
+    )
+    plain = client.post(
+        "/auth/login",
+        json={"email": "plain@acme.com", "password": "Str0ngPass!x"},
+    ).json()
+    plain_hdr = _auth_header(plain["access_token"])
+
+    resp = client.post(
+        "/projects",
+        json={"name": "Core", "repo_url": target_repo, "type": "dev"},
+        headers=plain_hdr,
+    )
+    assert resp.status_code == 403
