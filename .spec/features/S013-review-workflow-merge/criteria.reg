@@ -1,0 +1,5 @@
+AC-001	U-001	review/start → in_review + auto-inicia preview	 T-WORKFLOW
+AC-002	U-002	review/approve → approved; merge auto/manual	 T-APPROVE
+AC-003	U-002	review/reject com feedback → rejected	 T-REJECT
+AC-004	U-003	merge_policy (auto/manual) decide merge	 T-APPROVE
+AC-005	U-004	GET /demands/{id} expõe review (status, verdict, merge_result)	 T-API

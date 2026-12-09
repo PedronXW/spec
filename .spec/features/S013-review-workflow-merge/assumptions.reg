@@ -1,0 +1,4 @@
+A-001	A	confirmada	só reviewed inicia; só in_review aprova/rejeita
+A-002	A	confirmada	merge auto usa GitProvider; LocalGitProvider simula merge
+A-003	A	confirmada	rejected não-terminal; retry em fases futuras
+Q-001	Q	confirmada	UI exposta via API/JSON nesta spec; UI web completa em versões futuras

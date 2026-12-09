@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	.venv/bin/python -m pytest tests/test_review_workflow.py::test_ac001_review_start_in_review	T-WORKFLOW	proven	e60aca3	0
+AC-002	.venv/bin/python -m pytest tests/test_review_workflow.py::test_ac002_review_approve_manual	T-APPROVE	proven	e60aca3	0
+AC-003	.venv/bin/python -m pytest tests/test_review_workflow.py::test_ac003_review_reject	T-REJECT	proven	e60aca3	0
+AC-004	.venv/bin/python -m pytest tests/test_review_workflow.py::test_ac004_merge_policy_auto_lida_do_config	T-APPROVE	proven	e60aca3	0
+AC-005	.venv/bin/python -m pytest tests/test_review_workflow.py::test_ac005_get_demands_expoe_review	T-API	proven	e60aca3	0
