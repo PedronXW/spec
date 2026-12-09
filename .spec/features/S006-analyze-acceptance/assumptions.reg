@@ -1,0 +1,4 @@
+A-001	A	confirmada	analyze usa knowledge do estado como contexto
+A-002	A	confirmada	AC tem forma {id, description}; testes por AC em S007/S008
+A-003	A	confirmada	fallback gera AC genérico a partir do título
+Q-001	Q	confirmada	LLM fake nos testes retorna ACs predefinidos

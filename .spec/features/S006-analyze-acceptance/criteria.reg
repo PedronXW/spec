@@ -1,0 +1,4 @@
+AC-001	U-001	nó analyze gera plano + acceptance_criteria via LLM (fallback)	 T-ANALYZE
+AC-002	U-002	ACs persistidos na demanda com id único + description	 T-PERSIST
+AC-003	U-002	demanda avança para analyzed; status_history registra	 T-PERSIST
+AC-004	U-003	GET /demands/{id} expõe plan e acceptance_criteria	 T-API
