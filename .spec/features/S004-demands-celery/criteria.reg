@@ -1,0 +1,6 @@
+AC-001	U-001	POST /demands cria demanda persistida (status created) vinculada ao projeto	 T-DEMAND
+AC-002	U-002	POST /demands/{id}/start cria Job queued e enfileira Celery	 T-JOB
+AC-003	U-002	task Celery (eager) atualiza status da demanda p/ queued	 T-JOB
+AC-004	U-003	GET /demands/{id} retorna demanda + job recente	 T-DEMAND
+AC-005	U-003	GET /demands?project_id= lista demandas do projeto	 T-DEMAND
+AC-006	U-004	member da Company A não vê demanda de outra company (404)	 T-MULTI

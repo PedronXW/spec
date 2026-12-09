@@ -1,0 +1,5 @@
+A-001	A	confirmada	Celery eager em testes (task_always_eager=True), broker Redis em runtime
+A-002	A	confirmada	S004 cria demanda/job/fila; esteira completa é S005 (task stub avança p/ queued)
+A-003	A	confirmada	Job guarda estado queued|running|completed|failed + referência à demanda
+A-004	A	confirmada	member com membership no projeto cria/dispara; owner/admin também
+Q-001	Q	confirmada	member sem acesso ao projeto → 403; projeto de outra company → 404
