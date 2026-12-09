@@ -154,6 +154,7 @@ class Demand(Base):
     review_results: Mapped[list] = mapped_column(JSON, default=list)
     review_verdict: Mapped[str] = mapped_column(String(30), default="")
     preview: Mapped[dict] = mapped_column(JSON, default=dict)
+    review: Mapped[dict] = mapped_column(JSON, default=dict)
     status_history: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(

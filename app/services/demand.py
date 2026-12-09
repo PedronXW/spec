@@ -109,5 +109,6 @@ def _demand_out(demand) -> dict:
         "review_results": list(demand.review_results or []),
         "review_verdict": demand.review_verdict or "",
         "preview": dict(demand.preview or {}),
+        "review": dict(demand.review or {}),
         "status_history": list(demand.status_history or []),
     }

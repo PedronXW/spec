@@ -120,6 +120,7 @@ class DemandOut(BaseModel):
     review_results: list = Field(default_factory=list)
     review_verdict: str = ""
     preview: dict = Field(default_factory=dict)
+    review: dict = Field(default_factory=dict)
     status_history: list = Field(default_factory=list)
 
 
@@ -151,6 +152,17 @@ class ReviewTypeUpdate(BaseModel):
     model: str | None = None
     temperature: float | None = None
     enabled: bool | None = None
+
+
+class RejectReviewRequest(BaseModel):
+    feedback: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("feedback")
+    @classmethod
+    def _feedback_not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("feedback não pode ser vazio")
+        return v.strip()
 
 
 class ReviewTypeOut(BaseModel):

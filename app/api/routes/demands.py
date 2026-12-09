@@ -4,7 +4,13 @@ from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import CurrentUserDep
 from app.api.routes.errors import raise_rbac_error
-from app.api.schemas import DemandCreate, DemandDetailOut, DemandOut, JobOut
+from app.api.schemas import (
+    DemandCreate,
+    DemandDetailOut,
+    DemandOut,
+    JobOut,
+    RejectReviewRequest,
+)
 from app.services.demand import (
     create_demand,
     get_demand,
@@ -13,6 +19,7 @@ from app.services.demand import (
 )
 from app.services.preview import PreviewNotAllowed, start_preview, stop_preview
 from app.services.rbac import NotFound, PermissionDenied
+from app.services.review import ReviewStateError, approve_review, reject_review, start_review
 
 router = APIRouter(prefix="/demands", tags=["demands"])
 
@@ -66,4 +73,33 @@ def preview_stop(demand_id: str, current: CurrentUserDep) -> dict:
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
     except PreviewNotAllowed as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
+
+@router.post("/{demand_id}/review/start")
+def review_start(demand_id: str, current: CurrentUserDep) -> dict:
+    try:
+        return start_review(current.user, demand_id)
+    except (PermissionDenied, NotFound) as e:
+        raise_rbac_error(e)
+    except ReviewStateError as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
+
+
+@router.post("/{demand_id}/review/approve")
+def review_approve(demand_id: str, current: CurrentUserDep) -> dict:
+    try:
+        return approve_review(current.user, demand_id)
+    except (PermissionDenied, NotFound) as e:
+        raise_rbac_error(e)
+    except ReviewStateError as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
+
+
+@router.post("/{demand_id}/review/reject")
+def review_reject(demand_id: str, payload: RejectReviewRequest, current: CurrentUserDep) -> dict:
+    try:
+        return reject_review(current.user, demand_id, payload.feedback)
+    except (PermissionDenied, NotFound) as e:
+        raise_rbac_error(e)
+    except ReviewStateError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
