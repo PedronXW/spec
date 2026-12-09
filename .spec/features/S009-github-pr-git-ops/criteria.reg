@@ -1,0 +1,5 @@
+AC-001	U-003	GitProvider ABC + LocalGitProvider + GitHubGitProvider	 T-GITOPS
+AC-002	U-001	nó pr cria branch/commit e abre PR; persiste pr{branch,url}	 T-PR
+AC-003	U-002	demanda avança para pr_ready com pr.url/branch; history	 T-PR
+AC-004	U-001	descrição do PR contém título, ACs e plano	 T-PR
+AC-005	U-002	verify falhou → pr não abre PR	 T-PR

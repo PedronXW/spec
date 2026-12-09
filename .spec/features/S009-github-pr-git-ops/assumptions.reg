@@ -1,0 +1,4 @@
+A-001	A	confirmada	GitHubGitProvider usa PyGithub (token settings); LocalGitProvider p/ testes
+A-002	A	confirmada	provider via factory (settings.github_provider: local|github); default testes local
+A-003	A	confirmada	LocalGitProvider usa target_repo de teste (repo git real)
+Q-001	Q	confirmada	implementação/testes aplicados ao repo-alvo e commitados; pytest real fase futura

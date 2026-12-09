@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	.venv/bin/python -m pytest tests/test_github_pr_git_ops.py::test_ac001_git_provider_abc_e_locais	T-GITOPS	proven	9f85b35	0
+AC-002	.venv/bin/python -m pytest tests/test_github_pr_git_ops.py::test_ac002_pr_abre_branch_commit_e_pr	T-PR	proven	9f85b35	0
+AC-003	.venv/bin/python -m pytest tests/test_github_pr_git_ops.py::test_ac003_pr_ready_com_url_e_branch	T-PR	proven	9f85b35	0
+AC-004	.venv/bin/python -m pytest tests/test_github_pr_git_ops.py::test_ac004_pr_descricao_contem_titulo_acs_e_plano	T-PR	proven	9f85b35	0
+AC-005	.venv/bin/python -m pytest tests/test_github_pr_git_ops.py::test_ac005_verify_falhou_pr_nao_abre	T-PR	proven	9f85b35	0
