@@ -3,6 +3,7 @@
 from app.db.models import User
 from app.db.session import SessionLocal
 from app.domain.enums import ProjectRole
+from app.projects.scanner import scan_repo
 from app.repositories.project import ProjectRepository
 from app.repositories.user import UserRepository
 from app.services.errors import DuplicateMembershipError
@@ -22,6 +23,7 @@ def create_project(actor: User, name: str, repo_url: str, type: str) -> dict:
         project = repo.create(actor.company_id, name, repo_url, type)
         # actor vira owner do projeto
         repo.add_member(project.id, actor.id, ProjectRole.owner.value)
+        repo.ensure_config(project.id)
         db.commit()
         return {
             "id": project.id,
@@ -107,4 +109,83 @@ def add_project_member(actor: User, project_id: str, email: str, role: str) -> d
             "project_id": membership.project_id,
             "user_id": membership.user_id,
             "role": membership.role,
+        }
+
+
+def _require_project_owner_or_admin(db, project_id: str, actor: User) -> None:
+    membership = ProjectRepository(db).get_membership(project_id, actor.id)
+    if membership is None or membership.role not in {"owner", "admin"}:
+        raise PermissionDenied()
+
+
+def scan_project(actor: User, project_id: str) -> dict:
+    # valida acesso e captura o repo_url ANTES do scan (fora da session longa)
+    with SessionLocal() as db:
+        project = get_project_or_404(db, project_id)
+        if project.company_id != actor.company_id:
+            raise NotFound()
+        _require_project_owner_or_admin(db, project_id, actor)
+        repo_url = project.repo_url
+
+    result = scan_repo(repo_url)
+
+    with SessionLocal() as db:
+        index = ProjectRepository(db).save_knowledge_index(
+            project_id, result.files, result.metadata, result.scanned_at
+        )
+        db.commit()
+        return {
+            "index": {
+                "files": index.files,
+                "metadata": index.meta,
+                "scanned_at": index.scanned_at.isoformat(),
+            }
+        }
+
+
+def get_project_config(actor: User, project_id: str) -> dict:
+    with SessionLocal() as db:
+        project = get_project_or_404(db, project_id)
+        if project.company_id != actor.company_id:
+            raise NotFound()
+        _require_project_owner_or_admin(db, project_id, actor)
+        config = ProjectRepository(db).ensure_config(project_id)
+        db.commit()
+        return {
+            "process_spec": config.process_spec,
+            "merge_policy": config.merge_policy,
+            "battery_level": config.battery_level,
+            "types": config.types,
+        }
+
+
+def update_project_config(
+    actor: User,
+    project_id: str,
+    process_spec: str | None = None,
+    merge_policy: str | None = None,
+    battery_level: str | None = None,
+    types: dict | None = None,
+) -> dict:
+    with SessionLocal() as db:
+        project = get_project_or_404(db, project_id)
+        if project.company_id != actor.company_id:
+            raise NotFound()
+        _require_project_owner_or_admin(db, project_id, actor)
+
+        config = ProjectRepository(db).ensure_config(project_id)
+        if process_spec is not None:
+            config.process_spec = process_spec
+        if merge_policy is not None:
+            config.merge_policy = merge_policy
+        if battery_level is not None:
+            config.battery_level = battery_level
+        if types is not None:
+            config.types = types
+        db.commit()
+        return {
+            "process_spec": config.process_spec,
+            "merge_policy": config.merge_policy,
+            "battery_level": config.battery_level,
+            "types": config.types,
         }

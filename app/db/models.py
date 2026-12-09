@@ -3,7 +3,7 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, UniqueConstraint
+from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
@@ -64,6 +64,47 @@ class Project(Base):
     memberships: Mapped[list["ProjectMembership"]] = relationship(
         back_populates="project", cascade="all, delete-orphan"
     )
+    config: Mapped["ProjectConfig"] = relationship(
+        back_populates="project", cascade="all, delete-orphan", uselist=False
+    )
+    knowledge_index: Mapped["ProjectKnowledgeIndex | None"] = relationship(
+        back_populates="project", cascade="all, delete-orphan", uselist=False
+    )
+
+
+class ProjectConfig(Base):
+    __tablename__ = "project_configs"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    project_id: Mapped[str] = mapped_column(
+        ForeignKey("projects.id"), nullable=False, unique=True
+    )
+    process_spec: Mapped[str] = mapped_column(Text, default="")
+    merge_policy: Mapped[str] = mapped_column(String(20), default="manual")
+    battery_level: Mapped[str] = mapped_column(String(20), default="full")
+    types: Mapped[dict] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, onupdate=_now
+    )
+
+    project: Mapped["Project"] = relationship(back_populates="config")
+
+
+class ProjectKnowledgeIndex(Base):
+    __tablename__ = "project_knowledge_indexes"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    project_id: Mapped[str] = mapped_column(
+        ForeignKey("projects.id"), nullable=False, unique=True
+    )
+    files: Mapped[list] = mapped_column(JSON, default=list)
+    meta: Mapped[dict] = mapped_column(JSON, default=dict)
+    scanned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, onupdate=_now
+    )
+
+    project: Mapped["Project"] = relationship(back_populates="knowledge_index")
 
 
 class ProjectMembership(Base):

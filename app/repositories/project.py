@@ -1,9 +1,18 @@
 """Repositório de projetos."""
 
+from datetime import datetime
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import Project, ProjectMembership, User
+from app.db.models import (
+    Project,
+    ProjectConfig,
+    ProjectKnowledgeIndex,
+    ProjectMembership,
+    User,
+)
+from app.projects.scanner import default_project_config_types
 
 
 class ProjectRepository:
@@ -59,3 +68,47 @@ class ProjectRepository:
                 .where(ProjectMembership.project_id == project_id)
             ).all()
         )
+
+    def ensure_config(self, project_id: str) -> ProjectConfig:
+        config = self.db.scalar(
+            select(ProjectConfig).where(ProjectConfig.project_id == project_id)
+        )
+        if config is None:
+            config = ProjectConfig(
+                project_id=project_id,
+                types=default_project_config_types(),
+            )
+            self.db.add(config)
+            self.db.flush()
+        return config
+
+    def get_config(self, project_id: str) -> ProjectConfig | None:
+        return self.db.scalar(
+            select(ProjectConfig).where(ProjectConfig.project_id == project_id)
+        )
+
+    def get_knowledge_index(self, project_id: str) -> ProjectKnowledgeIndex | None:
+        return self.db.scalar(
+            select(ProjectKnowledgeIndex).where(
+                ProjectKnowledgeIndex.project_id == project_id
+            )
+        )
+
+    def save_knowledge_index(
+        self, project_id: str, files: list[str], metadata: dict, scanned_at: str
+    ) -> ProjectKnowledgeIndex:
+        index = self.get_knowledge_index(project_id)
+        if index is None:
+            index = ProjectKnowledgeIndex(
+                project_id=project_id,
+                files=files,
+                meta=metadata,
+                scanned_at=datetime.fromisoformat(scanned_at),
+            )
+            self.db.add(index)
+        else:
+            index.files = files
+            index.meta = metadata
+            index.scanned_at = datetime.fromisoformat(scanned_at)
+        self.db.flush()
+        return index

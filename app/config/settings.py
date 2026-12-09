@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     github_api_url: str = "https://api.github.com"
 
     sandbox_image: str = "python:3.12-slim"
+    scan_allowed_local_dirs: str = "/tmp"
 
     celery_broker_url: str = "redis://localhost:6379/0"
     celery_result_backend: str = "redis://localhost:6379/0"

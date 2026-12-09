@@ -62,3 +62,21 @@ class ProjectMemberOut(BaseModel):
     project_id: str
     user_id: str
     role: ProjectRole
+
+
+class ProjectConfigOut(BaseModel):
+    process_spec: str
+    merge_policy: str
+    battery_level: str
+    types: dict
+
+
+class ProjectConfigUpdate(BaseModel):
+    process_spec: str | None = None
+    merge_policy: str | None = None
+    battery_level: str | None = None
+    types: dict | None = None
+
+
+class ScanResultOut(BaseModel):
+    index: dict
