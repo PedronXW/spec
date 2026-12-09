@@ -19,3 +19,26 @@ class DemandType(enum.StrEnum):
     dev = "dev"
     ml = "ml"
     data_engineering = "data_engineering"
+
+
+class DemandStatus(enum.StrEnum):
+    created = "created"
+    queued = "queued"
+    classified = "classified"
+    knowledge_ready = "knowledge_ready"
+    analyzed = "analyzed"
+    tests_authored = "tests_authored"
+    implemented = "implemented"
+    reviewed = "reviewed"
+    verified = "verified"
+    pr_ready = "pr_ready"
+    in_review = "in_review"
+    approved = "approved"
+    rejected = "rejected"
+
+
+class JobStatus(enum.StrEnum):
+    queued = "queued"
+    running = "running"
+    completed = "completed"
+    failed = "failed"

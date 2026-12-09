@@ -1,8 +1,14 @@
 """Schemas Pydantic da API."""
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
-from app.domain.enums import CompanyRole, DemandType, ProjectRole
+from app.domain.enums import (
+    CompanyRole,
+    DemandStatus,
+    DemandType,
+    JobStatus,
+    ProjectRole,
+)
 
 
 class RegisterRequest(BaseModel):
@@ -80,3 +86,35 @@ class ProjectConfigUpdate(BaseModel):
 
 class ScanResultOut(BaseModel):
     index: dict
+
+
+class DemandCreate(BaseModel):
+    title: str = Field(min_length=1)
+    description: str = ""
+    project_id: str
+
+    @field_validator("title")
+    @classmethod
+    def _title_not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("título não pode ser vazio")
+        return v.strip()
+
+
+class DemandOut(BaseModel):
+    id: str
+    company_id: str
+    project_id: str
+    title: str
+    description: str
+    status: DemandStatus
+
+
+class DemandDetailOut(DemandOut):
+    latest_job: dict | None = None
+
+
+class JobOut(BaseModel):
+    id: str
+    demand_id: str
+    status: JobStatus

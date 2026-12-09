@@ -1,4 +1,4 @@
-"""Configuração dos testes — usa SQLite em arquivo temporário por segurança."""
+"""Configuração dos testes — SQLite temporário + Celery eager."""
 
 import os
 import subprocess
@@ -13,12 +13,21 @@ os.environ["SCAN_ALLOWED_LOCAL_DIRS"] = _tempdir
 
 import pytest  # noqa: E402
 
-from app.db.models import Company, Project, ProjectMembership, User  # noqa: E402, F401
+from app.db.models import (  # noqa: E402, F401
+    Company,
+    Demand,
+    Job,
+    Project,
+    ProjectConfig,
+    ProjectKnowledgeIndex,
+    ProjectMembership,
+    User,
+)
 
 
 @pytest.fixture(scope="session", autouse=True)
 def target_repo():
-    """Cria um repo git de teste em diretório temporário (self-contained)."""
+    """Cria um repo git de teste em diretório temporário (para testes do scan)."""
     repo_dir = Path(_tempdir) / "target"
     repo_dir.mkdir(parents=True, exist_ok=True)
 
@@ -55,3 +64,13 @@ def _fresh_db():
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     yield
+
+
+@pytest.fixture(autouse=True)
+def _celery_eager():
+    """Roda tasks Celery de forma síncrona nos testes (sem Redis)."""
+    from app.jobs.celery_app import celery_app
+
+    celery_app.conf.task_always_eager = True
+    yield
+    celery_app.conf.task_always_eager = False

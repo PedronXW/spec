@@ -7,7 +7,13 @@ from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, UniqueConstrain
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
-from app.domain.enums import CompanyRole, DemandType, ProjectRole
+from app.domain.enums import (
+    CompanyRole,
+    DemandStatus,
+    DemandType,
+    JobStatus,
+    ProjectRole,
+)
 
 
 def _uuid() -> str:
@@ -27,6 +33,7 @@ class Company(Base):
 
     users: Mapped[list["User"]] = relationship(back_populates="company")
     projects: Mapped[list["Project"]] = relationship(back_populates="company")
+    demands: Mapped[list["Demand"]] = relationship(back_populates="company")
 
 
 class User(Base):
@@ -120,3 +127,45 @@ class ProjectMembership(Base):
 
     project: Mapped["Project"] = relationship(back_populates="memberships")
     user: Mapped["User"] = relationship(back_populates="memberships")
+
+
+class Demand(Base):
+    __tablename__ = "demands"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    company_id: Mapped[str] = mapped_column(
+        ForeignKey("companies.id"), nullable=False, index=True
+    )
+    project_id: Mapped[str] = mapped_column(
+        ForeignKey("projects.id"), nullable=False, index=True
+    )
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(30), default=DemandStatus.created.value)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, onupdate=_now
+    )
+
+    project: Mapped["Project"] = relationship()
+    company: Mapped["Company"] = relationship(back_populates="demands")
+    jobs: Mapped[list["Job"]] = relationship(
+        back_populates="demand", cascade="all, delete-orphan"
+    )
+
+
+class Job(Base):
+    __tablename__ = "jobs"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    demand_id: Mapped[str] = mapped_column(
+        ForeignKey("demands.id"), nullable=False, index=True
+    )
+    status: Mapped[str] = mapped_column(String(20), default=JobStatus.queued.value)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, onupdate=_now
+    )
+
+    demand: Mapped["Demand"] = relationship(back_populates="jobs")
