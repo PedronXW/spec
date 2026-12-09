@@ -1,4 +1,4 @@
-"""Grafo LangGraph da esteira (classify → knowledge → analyze → implement → test_author → verify)."""
+"""Grafo LangGraph da esteira (classify → ... → verify → pr)."""
 
 from functools import lru_cache
 
@@ -9,9 +9,16 @@ from app.pipeline.nodes.analyze import analyze
 from app.pipeline.nodes.classify import classify
 from app.pipeline.nodes.implement import implement
 from app.pipeline.nodes.knowledge import knowledge_node
+from app.pipeline.nodes.pr import pr
 from app.pipeline.nodes.test_author import test_author
 from app.pipeline.nodes.verify import verify
 from app.pipeline.state import PipelineState
+
+
+def _route_after_verify(state: PipelineState) -> str:
+    if state.status == "verified":
+        return "pr"
+    return END
 
 
 @lru_cache
@@ -23,6 +30,7 @@ def build_graph():
     graph.add_node("implement", implement)
     graph.add_node("test_author", test_author)
     graph.add_node("verify", verify)
+    graph.add_node("pr", pr)
 
     graph.add_edge(START, "classify")
     graph.add_edge("classify", "knowledge")
@@ -30,6 +38,7 @@ def build_graph():
     graph.add_edge("analyze", "implement")
     graph.add_edge("implement", "test_author")
     graph.add_edge("test_author", "verify")
-    graph.add_edge("verify", END)
+    graph.add_conditional_edges("verify", _route_after_verify, {"pr": "pr", END: END})
+    graph.add_edge("pr", END)
 
     return graph.compile(checkpointer=SqlAlchemyCheckpointSaver())

@@ -38,6 +38,7 @@ class Settings(BaseSettings):
 
     github_token: str = ""
     github_api_url: str = "https://api.github.com"
+    github_provider: str = "local"
 
     sandbox_image: str = "python:3.12-slim"
     scan_allowed_local_dirs: str = "/tmp"

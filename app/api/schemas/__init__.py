@@ -116,6 +116,7 @@ class DemandOut(BaseModel):
     implementation: dict = Field(default_factory=dict)
     tests: dict = Field(default_factory=dict)
     test_results: list = Field(default_factory=list)
+    pr: dict = Field(default_factory=dict)
     status_history: list = Field(default_factory=list)
 
 

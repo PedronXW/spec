@@ -63,4 +63,5 @@ class PipelineState(BaseModel):
     implementation: dict[str, Any] = Field(default_factory=dict)
     tests: dict[str, Any] = Field(default_factory=dict)
     test_results: list[dict[str, Any]] = Field(default_factory=list)
+    pr: dict[str, Any] = Field(default_factory=dict)
     messages: Annotated[list, add_messages] = Field(default_factory=list)

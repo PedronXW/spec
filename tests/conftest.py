@@ -11,6 +11,7 @@ os.environ["DATABASE_URL"] = f"sqlite:///{_db_path}"
 os.environ["JWT_SECRET"] = "test-secret-with-more-than-32-bytes-length-xyz"
 os.environ["SCAN_ALLOWED_LOCAL_DIRS"] = _tempdir
 os.environ["LLM_PROVIDER"] = "fake"
+os.environ["GITHUB_PROVIDER"] = "local"
 
 import pytest  # noqa: E402
 
@@ -26,9 +27,12 @@ from app.db.models import (  # noqa: E402, F401
 )
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture
 def target_repo():
-    repo_dir = Path(_tempdir) / "target"
+    repo_dir = Path(_tempdir) / f"target-{os.getpid()}-{id(os.environ)}"
+    import shutil
+
+    shutil.rmtree(repo_dir, ignore_errors=True)
     repo_dir.mkdir(parents=True, exist_ok=True)
     (repo_dir / "pyproject.toml").write_text(
         '[project]\nname = "target-app"\nversion = "0.1.0"\ndependencies = ["fastapi>=0.115"]\n'

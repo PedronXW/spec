@@ -80,10 +80,10 @@ def test_ac002_start_cria_job_queued_e_enfileira_celery():
         assert persisted.demand_id == demand["id"]
 
 
-def test_ac003_celery_eager_atualiza_status_da_demanda():
+def test_ac003_celery_eager_atualiza_status_da_demanda(target_repo):
     """AC-003: task Celery (eager) executa e avança a demanda até classified."""
     owner = _owner()
-    project = _project(owner)
+    project = _project(owner, target_repo)
     demand = _create_demand(owner, project["id"]).json()
 
     resp = client.post(
@@ -101,10 +101,10 @@ def test_ac003_celery_eager_atualiza_status_da_demanda():
     assert fetched["latest_job"]["status"] == "completed"
 
 
-def test_ac004_get_demands_retorna_demanda_e_job():
+def test_ac004_get_demands_retorna_demanda_e_job(target_repo):
     """AC-004: GET /demands/{id} retorna demanda com status e job recente."""
     owner = _owner()
-    project = _project(owner)
+    project = _project(owner, target_repo)
     demand = _create_demand(owner, project["id"]).json()
     hdr = _auth_header(owner["access_token"])
 
