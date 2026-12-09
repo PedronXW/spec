@@ -1,8 +1,9 @@
-"""Configuração dos testes — SQLite temporário + target_repo."""
+"""Configuração dos testes — SQLite temporário + target_repo + LLM fake."""
 
 import os
 import subprocess
 import tempfile
+import uuid
 from pathlib import Path
 
 _tempdir = tempfile.mkdtemp(prefix="dp-test-")
@@ -29,8 +30,6 @@ from app.db.models import (  # noqa: E402, F401
 
 @pytest.fixture
 def target_repo():
-    import uuid
-
     repo_dir = Path(_tempdir) / f"target-{uuid.uuid4().hex[:8]}"
     repo_dir.mkdir(parents=True, exist_ok=True)
     (repo_dir / "pyproject.toml").write_text(

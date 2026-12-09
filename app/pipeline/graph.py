@@ -1,4 +1,4 @@
-"""Grafo LangGraph da esteira (classify → ... → verify → pr)."""
+"""Grafo LangGraph da esteira (classify → ... → verify → pr → review_battery)."""
 
 from functools import lru_cache
 
@@ -10,6 +10,7 @@ from app.pipeline.nodes.classify import classify
 from app.pipeline.nodes.implement import implement
 from app.pipeline.nodes.knowledge import knowledge_node
 from app.pipeline.nodes.pr import pr
+from app.pipeline.nodes.review_battery import review_battery
 from app.pipeline.nodes.test_author import test_author
 from app.pipeline.nodes.verify import verify
 from app.pipeline.state import PipelineState
@@ -31,6 +32,7 @@ def build_graph():
     graph.add_node("test_author", test_author)
     graph.add_node("verify", verify)
     graph.add_node("pr", pr)
+    graph.add_node("review_battery", review_battery)
 
     graph.add_edge(START, "classify")
     graph.add_edge("classify", "knowledge")
@@ -39,6 +41,7 @@ def build_graph():
     graph.add_edge("implement", "test_author")
     graph.add_edge("test_author", "verify")
     graph.add_conditional_edges("verify", _route_after_verify, {"pr": "pr", END: END})
-    graph.add_edge("pr", END)
+    graph.add_edge("pr", "review_battery")
+    graph.add_edge("review_battery", END)
 
     return graph.compile(checkpointer=SqlAlchemyCheckpointSaver())

@@ -49,6 +49,19 @@ class TestResult(BaseModel):
     detail: str = Field(default="", description="motivo do fail/ok")
 
 
+class ReviewFinding(BaseModel):
+    severity: Literal["critical", "high", "medium", "low"] = Field(description="severidade")
+    file: str = Field(default="", description="arquivo")
+    issue: str = Field(description="problema")
+    suggestion: str = Field(default="", description="sugestão")
+
+
+class ReviewResult(BaseModel):
+    slug: str = Field(description="slug do ReviewType")
+    verdict: Literal["approved", "changes_required"] = Field(description="veredito da revisão")
+    findings: list[ReviewFinding] = Field(default_factory=list, description="achados")
+
+
 class PipelineState(BaseModel):
     demand_id: str
     project_id: str
@@ -64,4 +77,6 @@ class PipelineState(BaseModel):
     tests: dict[str, Any] = Field(default_factory=dict)
     test_results: list[dict[str, Any]] = Field(default_factory=list)
     pr: dict[str, Any] = Field(default_factory=dict)
+    review_results: list[dict[str, Any]] = Field(default_factory=list)
+    review_verdict: str = ""
     messages: Annotated[list, add_messages] = Field(default_factory=list)

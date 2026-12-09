@@ -102,7 +102,7 @@ def test_ac002_pr_abre_branch_commit_e_pr(fake_llm, target_repo):
     assert resp.status_code == 200, resp.text
 
     data = client.get(f"/demands/{demand['id']}", headers=hdr).json()
-    assert data["status"] == "pr_ready"
+    assert "pr_ready" in data["status_history"]
     assert data["pr"]["branch"]
     assert data["pr"]["url"].startswith("local://")
 
@@ -117,8 +117,7 @@ def test_ac003_pr_ready_com_url_e_branch(fake_llm, target_repo):
     client.post(f"/demands/{demand['id']}/start", headers=hdr)
     data = client.get(f"/demands/{demand['id']}", headers=hdr).json()
 
-    assert data["status"] == "pr_ready"
-    assert data["status_history"] == [
+    assert data["status_history"][:8] == [
         "queued",
         "classified",
         "knowledge_ready",

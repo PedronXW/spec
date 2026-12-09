@@ -106,5 +106,7 @@ def _demand_out(demand) -> dict:
         "tests": dict(demand.tests or {}),
         "test_results": list(demand.test_results or []),
         "pr": dict(demand.pr or {}),
+        "review_results": list(demand.review_results or []),
+        "review_verdict": demand.review_verdict or "",
         "status_history": list(demand.status_history or []),
     }

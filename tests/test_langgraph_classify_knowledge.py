@@ -188,4 +188,4 @@ def test_ac005_demand_status_avanca_ate_knowledge_ready(target_repo):
         "knowledge_ready",
         "analyzed",
     ]
-    assert data["status_history"][-1] == "pr_ready"
+    assert data["status_history"][-1] == "reviewed"

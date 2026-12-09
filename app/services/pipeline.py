@@ -30,6 +30,8 @@ class PipelineService:
                 tests=dict(demand.tests or {}),
                 test_results=list(demand.test_results or []),
                 pr=dict(demand.pr or {}),
+                review_results=list(demand.review_results or []),
+                review_verdict=demand.review_verdict or "",
             )
 
         graph = build_graph()
@@ -47,4 +49,6 @@ class PipelineService:
             "tests": result.get("tests", {}),
             "test_results": result.get("test_results", []),
             "pr": result.get("pr", {}),
+            "review_results": result.get("review_results", []),
+            "review_verdict": result.get("review_verdict", ""),
         }
