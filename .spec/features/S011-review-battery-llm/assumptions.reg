@@ -1,0 +1,4 @@
+A-001	A	confirmada	ReviewTypes ativos = enabled=true (todos seedados na v1)
+A-002	A	confirmada	review_battery usa implementation+tests como contexto; LLM fake nos testes
+A-003	A	confirmada	severidade bloqueante default por tipo vem de blocking_severities
+Q-001	Q	confirmada	review_failed não-terminal; auto-fix/retry em fases futuras

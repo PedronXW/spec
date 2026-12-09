@@ -1,0 +1,5 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	.venv/bin/python -m pytest tests/test_review_battery.py::test_ac001_review_battery_persiste_review_results	T-BATTERY	proven	7ea68a4	0
+AC-002	.venv/bin/python -m pytest tests/test_review_battery.py::test_ac002_consolida_veredito_approved	T-BATTERY	proven	7ea68a4	0
+AC-003	.venv/bin/python -m pytest tests/test_review_battery.py::test_ac003_review_failed_quando_changes_required	T-BATTERY	proven	7ea68a4	0
+AC-004	.venv/bin/python -m pytest tests/test_review_battery.py::test_ac004_get_demands_expoe_review_results	T-API	proven	7ea68a4	0

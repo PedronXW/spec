@@ -1,0 +1,4 @@
+AC-001	U-001	nó review_battery executa ReviewTypes via LLM; persiste review_results	 T-BATTERY
+AC-002	U-002	consolida veredito (blocking severity → changes_required; senão approved)	 T-BATTERY
+AC-003	U-002	demanda avança p/ reviewed ou review_failed; history	 T-BATTERY
+AC-004	U-003	GET /demands/{id} expõe review_results	 T-API
