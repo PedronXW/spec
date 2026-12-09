@@ -1,6 +1,6 @@
 """Rotas de demandas."""
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import CurrentUserDep
 from app.api.routes.errors import raise_rbac_error
@@ -11,6 +11,7 @@ from app.services.demand import (
     list_demands,
     start_demand,
 )
+from app.services.preview import PreviewNotAllowed, start_preview, stop_preview
 from app.services.rbac import NotFound, PermissionDenied
 
 router = APIRouter(prefix="/demands", tags=["demands"])
@@ -46,3 +47,23 @@ def start(demand_id: str, current: CurrentUserDep) -> dict:
         return start_demand(current.user, demand_id)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
+
+
+@router.post("/{demand_id}/preview/start")
+def preview_start(demand_id: str, current: CurrentUserDep) -> dict:
+    try:
+        return start_preview(current.user, demand_id)
+    except (PermissionDenied, NotFound) as e:
+        raise_rbac_error(e)
+    except PreviewNotAllowed as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
+
+
+@router.post("/{demand_id}/preview/stop")
+def preview_stop(demand_id: str, current: CurrentUserDep) -> dict:
+    try:
+        return stop_preview(current.user, demand_id)
+    except (PermissionDenied, NotFound) as e:
+        raise_rbac_error(e)
+    except PreviewNotAllowed as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None

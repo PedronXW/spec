@@ -1,4 +1,4 @@
-"""Configuração dos testes — SQLite temporário + target_repo + LLM fake."""
+"""Configuração dos testes — SQLite temporário + target_repo."""
 
 import os
 import subprocess

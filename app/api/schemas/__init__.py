@@ -119,6 +119,7 @@ class DemandOut(BaseModel):
     pr: dict = Field(default_factory=dict)
     review_results: list = Field(default_factory=list)
     review_verdict: str = ""
+    preview: dict = Field(default_factory=dict)
     status_history: list = Field(default_factory=list)
 
 
