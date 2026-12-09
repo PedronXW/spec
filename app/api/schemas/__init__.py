@@ -128,3 +128,35 @@ class JobOut(BaseModel):
     id: str
     demand_id: str
     status: JobStatus
+
+
+class ReviewTypeCreate(BaseModel):
+    slug: str = Field(min_length=1, max_length=50)
+    name: str = Field(min_length=1, max_length=100)
+    description: str = ""
+    prompt: str = Field(min_length=1)
+    blocking_severities: list[str] = Field(default_factory=list)
+    model: str | None = None
+    temperature: float = 0.0
+
+
+class ReviewTypeUpdate(BaseModel):
+    name: str | None = None
+    description: str | None = None
+    prompt: str | None = None
+    blocking_severities: list[str] | None = None
+    model: str | None = None
+    temperature: float | None = None
+    enabled: bool | None = None
+
+
+class ReviewTypeOut(BaseModel):
+    slug: str
+    name: str
+    description: str
+    prompt: str
+    blocking_severities: list
+    model: str | None
+    temperature: float
+    is_base: bool
+    enabled: bool

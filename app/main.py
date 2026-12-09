@@ -4,7 +4,7 @@ from importlib.metadata import version
 
 from fastapi import FastAPI
 
-from app.api.routes import auth, company, demands, projects
+from app.api.routes import auth, company, demands, projects, review_types
 from app.config.settings import get_settings
 
 
@@ -20,6 +20,7 @@ def create_app() -> FastAPI:
     app.include_router(company.router)
     app.include_router(projects.router)
     app.include_router(demands.router)
+    app.include_router(review_types.router)
 
     return app
 

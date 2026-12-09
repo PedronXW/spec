@@ -19,7 +19,7 @@ def _build_engine():
 
 
 engine = _build_engine()
-SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
+SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False, expire_on_commit=False)
 
 
 def get_db() -> Generator[Session, None, None]:
