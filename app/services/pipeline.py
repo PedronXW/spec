@@ -27,6 +27,8 @@ class PipelineService:
                 plan=demand.plan or "",
                 acceptance_criteria=list(demand.acceptance_criteria or []),
                 implementation=dict(demand.implementation or {}),
+                tests=dict(demand.tests or {}),
+                test_results=list(demand.test_results or []),
             )
 
         graph = build_graph()
@@ -41,4 +43,6 @@ class PipelineService:
             "plan": result.get("plan", ""),
             "acceptance_criteria": result.get("acceptance_criteria", []),
             "implementation": result.get("implementation", {}),
+            "tests": result.get("tests", {}),
+            "test_results": result.get("test_results", []),
         }

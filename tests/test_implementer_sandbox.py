@@ -95,7 +95,7 @@ def test_ac001_implement_produz_mudancas_e_persiste(fake_llm, target_repo):
     assert resp.status_code == 200, resp.text
 
     data = client.get(f"/demands/{demand['id']}", headers=hdr).json()
-    assert data["status"] == "implemented"
+    assert "implemented" in data["status_history"]
     assert data["implementation"]["files"]
     assert data["implementation"]["files"][0]["path"] == "src/feature.py"
 
@@ -125,7 +125,7 @@ def test_ac004_implement_avanca_para_implemented(fake_llm, target_repo):
     client.post(f"/demands/{demand['id']}/start", headers=hdr)
     data = client.get(f"/demands/{demand['id']}", headers=hdr).json()
 
-    assert data["status"] == "implemented"
+    assert "implemented" in data["status_history"]
     assert data["status_history"] == [
         "queued",
         "classified",
@@ -146,7 +146,7 @@ def test_implement_fallback_sem_llm(target_repo):
     assert resp.status_code == 200, resp.text
 
     data = client.get(f"/demands/{demand['id']}", headers=hdr).json()
-    assert data["status"] == "implemented"
+    assert "implemented" in data["status_history"]
     assert data["implementation"]["files"][0]["path"].endswith(".py")
 
 

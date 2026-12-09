@@ -114,6 +114,8 @@ class DemandOut(BaseModel):
     plan: str = ""
     acceptance_criteria: list = Field(default_factory=list)
     implementation: dict = Field(default_factory=dict)
+    tests: dict = Field(default_factory=dict)
+    test_results: list = Field(default_factory=list)
     status_history: list = Field(default_factory=list)
 
 

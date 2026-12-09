@@ -33,6 +33,22 @@ class Implementation(BaseModel):
     files: list[FileChange] = Field(min_length=1, description="arquivos criados/alterados")
 
 
+class TestFile(BaseModel):
+    path: str = Field(min_length=1, max_length=500, description="caminho do arquivo de teste")
+    content: str = Field(description="conteúdo do teste")
+    ac_id: str = Field(min_length=1, max_length=64, description="critério de aceite coberto")
+
+
+class Tests(BaseModel):
+    files: list[TestFile] = Field(min_length=1, description="arquivos de teste por AC")
+
+
+class TestResult(BaseModel):
+    ac_id: str = Field(description="critério de aceite")
+    status: Literal["ok", "fail"] = Field(description="resultado da verificação")
+    detail: str = Field(default="", description="motivo do fail/ok")
+
+
 class PipelineState(BaseModel):
     demand_id: str
     project_id: str
@@ -45,4 +61,6 @@ class PipelineState(BaseModel):
     plan: str = ""
     acceptance_criteria: list[dict[str, Any]] = Field(default_factory=list)
     implementation: dict[str, Any] = Field(default_factory=dict)
+    tests: dict[str, Any] = Field(default_factory=dict)
+    test_results: list[dict[str, Any]] = Field(default_factory=list)
     messages: Annotated[list, add_messages] = Field(default_factory=list)

@@ -103,5 +103,7 @@ def _demand_out(demand) -> dict:
         "plan": demand.plan or "",
         "acceptance_criteria": list(demand.acceptance_criteria or []),
         "implementation": dict(demand.implementation or {}),
+        "tests": dict(demand.tests or {}),
+        "test_results": list(demand.test_results or []),
         "status_history": list(demand.status_history or []),
     }

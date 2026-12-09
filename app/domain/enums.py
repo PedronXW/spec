@@ -31,6 +31,7 @@ class DemandStatus(enum.StrEnum):
     implemented = "implemented"
     reviewed = "reviewed"
     verified = "verified"
+    verified_failed = "verified_failed"
     pr_ready = "pr_ready"
     in_review = "in_review"
     approved = "approved"

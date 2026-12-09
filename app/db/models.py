@@ -148,6 +148,8 @@ class Demand(Base):
     plan: Mapped[str] = mapped_column(Text, default="")
     acceptance_criteria: Mapped[list] = mapped_column(JSON, default=list)
     implementation: Mapped[dict] = mapped_column(JSON, default=dict)
+    tests: Mapped[dict] = mapped_column(JSON, default=dict)
+    test_results: Mapped[list] = mapped_column(JSON, default=list)
     status_history: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(
