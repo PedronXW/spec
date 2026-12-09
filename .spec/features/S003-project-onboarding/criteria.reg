@@ -1,0 +1,6 @@
+AC-001	U-001	POST /projects cria projeto persistido na company	 T-PROJ
+AC-002	U-002	POST /projects/{id}/scan clona e gera índice de conhecimento	 T-SCAN
+AC-003	U-002	scan detecta tipo de projeto (linguagem/framework/deps)	 T-SCAN
+AC-004	U-003	ProjectConfig persistido com process_spec/merge_policy/battery_level/regras por tipo	 T-CONFIG
+AC-005	U-003	GET/PUT /projects/{id}/config (owner/admin) leem/atualizam config	 T-CONFIG
+AC-006	U-004	re-scan manual idempotente atualiza índice	 T-SCAN

@@ -1,0 +1,5 @@
+A-001	A	confirmada	scan síncrono; repos remotos privados podem falhar sem credenciais (não bloqueia criação)
+A-002	A	confirmada	índice = arquivos-chave + metadados JSON; embeddings/retrieval semântico em fases futuras
+A-003	A	confirmada	ProjectConfig nasce com defaults (merge_policy=manual, battery_level=full, process_spec vazio)
+A-004	A	confirmada	scan só no onboarding + re-scan manual (sem webhook na v1)
+Q-001	Q	confirmada	repo-alvo de teste = repo local Python+pytest
