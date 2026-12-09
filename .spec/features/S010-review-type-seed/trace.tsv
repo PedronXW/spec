@@ -1,0 +1,7 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	.venv/bin/python -m pytest tests/test_review_type_seed.py::test_ac001_review_type_modelo	T-MODEL	proven	f0d343d	0
+AC-002	.venv/bin/python -m pytest tests/test_review_type_seed.py::test_ac002_seed_cria_6_bases	T-SEED	proven	f0d343d	0
+AC-003	.venv/bin/python -m pytest tests/test_review_type_seed.py::test_ac003_get_review_types_lista	T-API	proven	f0d343d	0
+AC-004	.venv/bin/python -m pytest tests/test_review_type_seed.py::test_ac004_post_review_types_owner_ok_member_403	T-API	proven	f0d343d	0
+AC-005	.venv/bin/python -m pytest tests/test_review_type_seed.py::test_ac005_put_review_types_owner_ok_member_403	T-API	proven	f0d343d	0
+AC-006	.venv/bin/python -m pytest tests/test_review_type_seed.py::test_ac006_seed_idempotente	T-SEED	proven	f0d343d	0

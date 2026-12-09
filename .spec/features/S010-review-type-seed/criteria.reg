@@ -1,0 +1,6 @@
+AC-001	U-001	modelo ReviewType (slug unique, name, description, prompt, blocking, model, is_base)	 T-MODEL
+AC-002	U-002	POST /review-types/seed cria 6 bases idempotente	 T-SEED
+AC-003	U-001	GET /review-types lista (autenticado)	 T-API
+AC-004	U-003	POST /review-types owner/admin; member 403	 T-API
+AC-005	U-003	PUT /review-types/{slug} owner/admin; member 403	 T-API
+AC-006	U-001	seed idempotente (2x não duplica)	 T-SEED

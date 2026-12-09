@@ -1,0 +1,4 @@
+A-001	A	confirmada	ReviewType global por instalação na v1; por-company futuro
+A-002	A	confirmada	review:type_manage = owner/admin da company
+A-003	A	confirmada	6 base slugs: security, performance, correctness, quality, tests, compat
+Q-001	Q	confirmada	seed manual via endpoint; seleção por projeto em fases futuras
