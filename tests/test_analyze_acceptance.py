@@ -61,6 +61,8 @@ def fake_llm(monkeypatch):
                     {"id": "AC-002", "description": "testes verdes"},
                 ],
             )
+        if getattr(schema, "__name__", "") == "Implementation":
+            return schema(files=[{"path": "src/x.py", "content": "def x():\n    return 1\n"}])
         raise AssertionError(f"schema inesperado: {schema}")
 
     monkeypatch.setattr(LLMService, "structured_output", _structured)
@@ -82,7 +84,7 @@ def test_ac001_analyze_gera_plano_e_acs(fake_llm, target_repo):
         f"/demands/{demand['id']}",
         headers=_auth_header(owner["access_token"]),
     ).json()
-    assert data["status"] == "analyzed"
+    assert "analyzed" in data["status_history"]
     assert data["plan"]
     assert len(data["acceptance_criteria"]) == 2
 
@@ -114,8 +116,7 @@ def test_ac003_demanda_avanca_para_analyzed(fake_llm, target_repo):
     client.post(f"/demands/{demand['id']}/start", headers=hdr)
     data = client.get(f"/demands/{demand['id']}", headers=hdr).json()
 
-    assert data["status"] == "analyzed"
-    assert data["status_history"] == [
+    assert data["status_history"][:4] == [
         "queued",
         "classified",
         "knowledge_ready",
@@ -149,6 +150,6 @@ def test_analyze_fallback_sem_llm(target_repo):
     assert resp.status_code == 200, resp.text
 
     data = client.get(f"/demands/{demand['id']}", headers=hdr).json()
-    assert data["status"] == "analyzed"
+    assert "analyzed" in data["status_history"]
     assert data["acceptance_criteria"]
     assert "webhook" in data["acceptance_criteria"][0]["description"].lower()

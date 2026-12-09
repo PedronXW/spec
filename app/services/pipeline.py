@@ -9,7 +9,7 @@ from app.repositories.demand import DemandRepository
 
 class PipelineService:
     def run(self, demand_id: str) -> dict:
-        """Executa a esteira (classify → knowledge → analyze) para a demanda."""
+        """Executa a esteira (classify → knowledge → analyze → implement) para a demanda."""
         with SessionLocal() as db:
             demand = DemandRepository(db).get_by_id(demand_id)
             if demand is None:
@@ -26,6 +26,7 @@ class PipelineService:
                 knowledge=dict(demand.knowledge or {}),
                 plan=demand.plan or "",
                 acceptance_criteria=list(demand.acceptance_criteria or []),
+                implementation=dict(demand.implementation or {}),
             )
 
         graph = build_graph()
@@ -39,4 +40,5 @@ class PipelineService:
             "knowledge": result.get("knowledge", {}),
             "plan": result.get("plan", ""),
             "acceptance_criteria": result.get("acceptance_criteria", []),
+            "implementation": result.get("implementation", {}),
         }

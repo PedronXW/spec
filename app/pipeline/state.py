@@ -24,6 +24,15 @@ class Analysis(BaseModel):
     )
 
 
+class FileChange(BaseModel):
+    path: str = Field(min_length=1, max_length=500, description="caminho do arquivo relativo ao repo")
+    content: str = Field(description="conteúdo do arquivo")
+
+
+class Implementation(BaseModel):
+    files: list[FileChange] = Field(min_length=1, description="arquivos criados/alterados")
+
+
 class PipelineState(BaseModel):
     demand_id: str
     project_id: str
@@ -35,4 +44,5 @@ class PipelineState(BaseModel):
     knowledge: dict[str, Any] = Field(default_factory=dict)
     plan: str = ""
     acceptance_criteria: list[dict[str, Any]] = Field(default_factory=list)
+    implementation: dict[str, Any] = Field(default_factory=dict)
     messages: Annotated[list, add_messages] = Field(default_factory=list)

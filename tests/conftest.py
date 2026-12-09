@@ -28,10 +28,8 @@ from app.db.models import (  # noqa: E402, F401
 
 @pytest.fixture(scope="session", autouse=True)
 def target_repo():
-    """Cria um repo git de teste em diretório temporário."""
     repo_dir = Path(_tempdir) / "target"
     repo_dir.mkdir(parents=True, exist_ok=True)
-
     (repo_dir / "pyproject.toml").write_text(
         '[project]\nname = "target-app"\nversion = "0.1.0"\ndependencies = ["fastapi>=0.115"]\n'
         '[project.optional-dependencies]\ndev = ["pytest>=8.0"]\n'
@@ -47,14 +45,9 @@ def target_repo():
     specdir = repo_dir / ".spec"
     specdir.mkdir(exist_ok=True)
     (specdir / "constitution.md").write_text("# Constitution\n")
-
     subprocess.run(["git", "init", "-q", "-b", "main"], cwd=repo_dir, check=True)
     subprocess.run(["git", "-c", "user.email=t@l", "-c", "user.name=t", "add", "-A"], cwd=repo_dir, check=True)
-    subprocess.run(
-        ["git", "-c", "user.email=t@l", "-c", "user.name=t", "commit", "-qm", "init"],
-        cwd=repo_dir,
-        check=True,
-    )
+    subprocess.run(["git", "-c", "user.email=t@l", "-c", "user.name=t", "commit", "-qm", "init"], cwd=repo_dir, check=True)
     return str(repo_dir)
 
 
@@ -69,7 +62,6 @@ def _fresh_db():
 
 @pytest.fixture(autouse=True)
 def _celery_eager():
-    """Roda tasks Celery de forma síncrona nos testes (sem Redis)."""
     from app.jobs.celery_app import celery_app
 
     celery_app.conf.task_always_eager = True

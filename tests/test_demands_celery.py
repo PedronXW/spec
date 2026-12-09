@@ -97,7 +97,7 @@ def test_ac003_celery_eager_atualiza_status_da_demanda():
         f"/demands/{demand['id']}",
         headers=_auth_header(owner["access_token"]),
     ).json()
-    assert fetched["status"] == "analyzed"
+    assert "analyzed" in fetched["status_history"]
     assert fetched["latest_job"]["status"] == "completed"
 
 

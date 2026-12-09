@@ -60,6 +60,8 @@ def fake_llm_classify(monkeypatch):
                     {"id": "AC-001", "description": "X implementado"},
                 ],
             )
+        if getattr(schema, "__name__", "") == "Implementation":
+            return schema(files=[{"path": "src/x.py", "content": "def x():\n    return 1\n"}])
         raise AssertionError(f"schema inesperado: {schema}")
 
     monkeypatch.setattr(LLMService, "structured_output", _structured)
@@ -97,7 +99,7 @@ def test_ac002_classify_produz_setor_projeto_tipo(fake_llm_classify, target_repo
         f"/demands/{demand['id']}",
         headers=_auth_header(owner["access_token"]),
     ).json()
-    assert data["status"] == "analyzed"
+    assert "analyzed" in data["status_history"]
     classification = data["classification"]
     assert classification["sector"] == "pagamentos"
     assert classification["type"] == "dev"
@@ -119,7 +121,7 @@ def test_ac002_classify_fallback_sem_llm(target_repo):
         f"/demands/{demand['id']}",
         headers=_auth_header(owner["access_token"]),
     ).json()
-    assert data["status"] == "analyzed"
+    assert "analyzed" in data["status_history"]
     assert data["classification"]["type"] == "dev"
 
 
@@ -179,12 +181,11 @@ def test_ac005_demand_status_avanca_ate_knowledge_ready(target_repo):
         f"/demands/{demand['id']}",
         headers=_auth_header(owner["access_token"]),
     ).json()
-    assert data["status"] == "analyzed"
-
-    # histórico de status registrado: queued → classified → knowledge_ready → analyzed
-    assert data["status_history"] == [
+    # pipeline persiste as transições da S005: queued → classified → knowledge_ready
+    assert data["status_history"][:4] == [
         "queued",
         "classified",
         "knowledge_ready",
         "analyzed",
     ]
+    assert data["status_history"][-1] == "implemented"
