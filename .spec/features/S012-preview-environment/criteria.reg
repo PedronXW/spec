@@ -1,0 +1,6 @@
+AC-001	U-001	PreviewProvider ABC + LocalPreviewProvider (url simulada + token)	 T-PREVIEW
+AC-002	U-001	POST /demands/{id}/preview/start inicia e persiste preview{url,token,status}	 T-API
+AC-003	U-002	url do preview contém token por demanda	 T-PREVIEW
+AC-004	U-003	GET /demands/{id} expõe preview	 T-API
+AC-005	U-001	POST /demands/{id}/preview/stop encerra (stopped)	 T-API
+AC-006	U-001	preview/start em demanda não-pr_ready → erro	 T-API

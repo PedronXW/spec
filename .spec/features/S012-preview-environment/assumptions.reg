@@ -1,0 +1,4 @@
+A-001	A	confirmada	LocalPreviewProvider gera url simulada + token; Docker real em evolução
+A-002	A	confirmada	preview iniciado via start (não no fim do pipeline)
+A-003	A	confirmada	acesso exige member com acesso ao projeto (RBAC existente)
+Q-001	Q	confirmada	preview running até stop; stop marca stopped (sem teardown real na v1)
