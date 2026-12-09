@@ -92,12 +92,12 @@ def test_ac003_celery_eager_atualiza_status_da_demanda():
     )
     assert resp.status_code == 200
 
-    # eager executa síncrono até o fim da esteira S005: demand knowledge_ready, job completed
+    # eager executa síncrono até o fim da esteira: demand analyzed, job completed
     fetched = client.get(
         f"/demands/{demand['id']}",
         headers=_auth_header(owner["access_token"]),
     ).json()
-    assert fetched["status"] == "knowledge_ready"
+    assert fetched["status"] == "analyzed"
     assert fetched["latest_job"]["status"] == "completed"
 
 

@@ -47,14 +47,22 @@ def _demand(owner, project_id, title="Implementar X"):
 
 @pytest.fixture
 def fake_llm_classify(monkeypatch):
-    """Injeta um LLM fake determinístico para o nó classify."""
+    """Injeta um LLM fake determinístico para classify/analyze."""
     from app.integrations.llm import LLMService
 
-    class FakeClassifier:
-        def structured_output(self, schema, prompt):
+    def _structured(self, schema, prompt):
+        if getattr(schema, "__name__", "") == "Classification":
             return schema(sector="pagamentos", project="Core", type="dev")
+        if getattr(schema, "__name__", "") == "Analysis":
+            return schema(
+                plan="Implementar X.",
+                acceptance_criteria=[
+                    {"id": "AC-001", "description": "X implementado"},
+                ],
+            )
+        raise AssertionError(f"schema inesperado: {schema}")
 
-    monkeypatch.setattr(LLMService, "structured_output", FakeClassifier().structured_output)
+    monkeypatch.setattr(LLMService, "structured_output", _structured)
 
 
 def test_ac001_task_roda_pipeline_em_vez_de_stub(target_repo):
@@ -89,7 +97,7 @@ def test_ac002_classify_produz_setor_projeto_tipo(fake_llm_classify, target_repo
         f"/demands/{demand['id']}",
         headers=_auth_header(owner["access_token"]),
     ).json()
-    assert data["status"] == "knowledge_ready"
+    assert data["status"] == "analyzed"
     classification = data["classification"]
     assert classification["sector"] == "pagamentos"
     assert classification["type"] == "dev"
@@ -111,7 +119,7 @@ def test_ac002_classify_fallback_sem_llm(target_repo):
         f"/demands/{demand['id']}",
         headers=_auth_header(owner["access_token"]),
     ).json()
-    assert data["status"] == "knowledge_ready"
+    assert data["status"] == "analyzed"
     assert data["classification"]["type"] == "dev"
 
 
@@ -156,7 +164,7 @@ def test_ac004_grafo_usa_checkpointer_e_otel_best_effort():
 
 
 def test_ac005_demand_status_avanca_ate_knowledge_ready(target_repo):
-    """AC-005: Demand.status persiste as transições até knowledge_ready."""
+    """AC-005: Demand.status persiste as transições até o fim do pipeline."""
     owner = _owner()
     project = _project(owner, target_repo)
     demand = _demand(owner, project["id"])
@@ -171,7 +179,12 @@ def test_ac005_demand_status_avanca_ate_knowledge_ready(target_repo):
         f"/demands/{demand['id']}",
         headers=_auth_header(owner["access_token"]),
     ).json()
-    assert data["status"] == "knowledge_ready"
+    assert data["status"] == "analyzed"
 
-    # histórico de status registrado: queued → classified → knowledge_ready
-    assert data["status_history"] == ["queued", "classified", "knowledge_ready"]
+    # histórico de status registrado: queued → classified → knowledge_ready → analyzed
+    assert data["status_history"] == [
+        "queued",
+        "classified",
+        "knowledge_ready",
+        "analyzed",
+    ]

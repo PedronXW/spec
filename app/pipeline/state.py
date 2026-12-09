@@ -12,6 +12,18 @@ class Classification(BaseModel):
     type: Literal["dev", "ml", "data_engineering"] = Field(description="tipo da demanda")
 
 
+class AcceptanceCriterion(BaseModel):
+    id: str = Field(min_length=1, max_length=64, description="id único do critério")
+    description: str = Field(min_length=1, max_length=500, description="descrição do critério")
+
+
+class Analysis(BaseModel):
+    plan: str = Field(min_length=1, max_length=2000, description="o que precisa ser feito")
+    acceptance_criteria: list[AcceptanceCriterion] = Field(
+        min_length=1, description="critérios de aceite"
+    )
+
+
 class PipelineState(BaseModel):
     demand_id: str
     project_id: str
@@ -21,4 +33,6 @@ class PipelineState(BaseModel):
     status: str = "queued"
     classification: dict[str, Any] = Field(default_factory=dict)
     knowledge: dict[str, Any] = Field(default_factory=dict)
+    plan: str = ""
+    acceptance_criteria: list[dict[str, Any]] = Field(default_factory=list)
     messages: Annotated[list, add_messages] = Field(default_factory=list)

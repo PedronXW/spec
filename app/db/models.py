@@ -145,6 +145,8 @@ class Demand(Base):
     sector: Mapped[str | None] = mapped_column(String(100), nullable=True)
     classification: Mapped[dict] = mapped_column(JSON, default=dict)
     knowledge: Mapped[dict] = mapped_column(JSON, default=dict)
+    plan: Mapped[str] = mapped_column(Text, default="")
+    acceptance_criteria: Mapped[list] = mapped_column(JSON, default=list)
     status_history: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(

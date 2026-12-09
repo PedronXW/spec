@@ -1,5 +1,7 @@
 """Nó classify — determina setor, projeto e tipo da demanda."""
 
+from pydantic import ValidationError
+
 from app.db.session import SessionLocal
 from app.domain.enums import DemandStatus, DemandType
 from app.integrations.llm import LLMService, LLMUnavailableError
@@ -30,7 +32,7 @@ def classify(state: PipelineState) -> PipelineState:
                 f"Projeto de referência: {state.project_id}\n</demanda>"
             )
             classification = llm.structured_output(Classification, prompt)
-        except LLMUnavailableError:
+        except (LLMUnavailableError, ValidationError):
             classification = _fallback_classification(state)
 
         persist_status(

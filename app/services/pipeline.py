@@ -1,6 +1,7 @@
 """PipelineService — orquestra a esteira LangGraph."""
 
 from app.db.session import SessionLocal
+from app.domain.enums import DemandStatus
 from app.pipeline.graph import build_graph
 from app.pipeline.state import PipelineState
 from app.repositories.demand import DemandRepository
@@ -8,7 +9,7 @@ from app.repositories.demand import DemandRepository
 
 class PipelineService:
     def run(self, demand_id: str) -> dict:
-        """Executa a esteira (classify → knowledge) para a demanda."""
+        """Executa a esteira (classify → knowledge → analyze) para a demanda."""
         with SessionLocal() as db:
             demand = DemandRepository(db).get_by_id(demand_id)
             if demand is None:
@@ -20,9 +21,11 @@ class PipelineService:
                 company_id=demand.company_id,
                 title=demand.title,
                 description=demand.description,
-                status="queued",
+                status=DemandStatus.queued.value,
                 classification=dict(demand.classification or {}),
                 knowledge=dict(demand.knowledge or {}),
+                plan=demand.plan or "",
+                acceptance_criteria=list(demand.acceptance_criteria or []),
             )
 
         graph = build_graph()
@@ -31,7 +34,9 @@ class PipelineService:
 
         return {
             "demand_id": demand_id,
-            "status": result.get("status", "queued"),
+            "status": result.get("status", DemandStatus.queued.value),
             "classification": result.get("classification", {}),
             "knowledge": result.get("knowledge", {}),
+            "plan": result.get("plan", ""),
+            "acceptance_criteria": result.get("acceptance_criteria", []),
         }

@@ -111,6 +111,8 @@ class DemandOut(BaseModel):
     sector: str | None = None
     classification: dict = Field(default_factory=dict)
     knowledge: dict = Field(default_factory=dict)
+    plan: str = ""
+    acceptance_criteria: list = Field(default_factory=list)
     status_history: list = Field(default_factory=list)
 
 

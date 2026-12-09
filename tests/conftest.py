@@ -28,7 +28,7 @@ from app.db.models import (  # noqa: E402, F401
 
 @pytest.fixture(scope="session", autouse=True)
 def target_repo():
-    """Cria um repo git de teste em diretório temporário (para testes do scan)."""
+    """Cria um repo git de teste em diretório temporário."""
     repo_dir = Path(_tempdir) / "target"
     repo_dir.mkdir(parents=True, exist_ok=True)
 

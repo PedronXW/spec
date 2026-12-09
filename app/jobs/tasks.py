@@ -27,7 +27,7 @@ def start_demand_task(self, demand_id: str, job_id: str) -> dict:
             JobRepository(db).set_status(job_id, JobStatus.completed.value)
             db.commit()
 
-        return {"demand_id": demand_id, "status": result.get("status", DemandStatus.knowledge_ready.value)}
+        return {"demand_id": demand_id, "status": result.get("status", DemandStatus.analyzed.value)}
     except Exception as exc:  # noqa: BLE001
         with SessionLocal() as db:
             JobRepository(db).set_status(job_id, JobStatus.failed.value, error=str(exc))
