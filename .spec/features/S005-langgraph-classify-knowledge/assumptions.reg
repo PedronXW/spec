@@ -1,0 +1,5 @@
+A-001	A	confirmada	LLM agnóstico; em testes mockado/fake + fallback
+A-002	A	confirmada	PipelineService orquestra; nós chamam services/repos
+A-003	A	confirmada	grafo cobre classify/knowledge; demais nós em S006+
+A-004	A	confirmada	checkpointer SQLAlchemy + tracing OTel best-effort
+Q-001	Q	confirmada	setor livre; projeto resolve contra projetos da company

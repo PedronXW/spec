@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	.venv/bin/python -m pytest tests/test_langgraph_classify_knowledge.py::test_ac001_task_roda_pipeline_em_vez_de_stub	T-PIPE	proven	7b32896	0
+AC-002	.venv/bin/python -m pytest tests/test_langgraph_classify_knowledge.py::test_ac002_classify_produz_setor_projeto_tipo	T-CLASSIFY	proven	7b32896	0
+AC-003	.venv/bin/python -m pytest tests/test_langgraph_classify_knowledge.py::test_ac003_knowledge_carrega_indice_process_spec_e_regras	T-KNOWLEDGE	proven	7b32896	0
+AC-004	.venv/bin/python -m pytest tests/test_langgraph_classify_knowledge.py::test_ac004_grafo_usa_checkpointer_e_otel_best_effort	T-GRAPH	proven	7b32896	0
+AC-005	.venv/bin/python -m pytest tests/test_langgraph_classify_knowledge.py::test_ac005_demand_status_avanca_ate_knowledge_ready	T-PIPE	proven	7b32896	0

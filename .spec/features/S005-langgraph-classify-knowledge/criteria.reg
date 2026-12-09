@@ -1,0 +1,5 @@
+AC-001	U-001	task Celery roda PipelineService.run → grafo LangGraph (não stub)	 T-PIPE
+AC-002	U-002	nó classify produz setor/projeto/tipo (LLM estruturado; fallback)	 T-CLASSIFY
+AC-003	U-003	nó knowledge carrega índice + process_spec + regras do tipo	 T-KNOWLEDGE
+AC-004	U-004	grafo usa checkpointer + tracing OTel (best-effort)	 T-GRAPH
+AC-005	U-001	Demand.status atualizado a cada transição (queued→classified→knowledge_ready)	 T-PIPE
