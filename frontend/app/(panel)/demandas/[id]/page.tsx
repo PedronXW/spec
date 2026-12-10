@@ -237,6 +237,22 @@ export default function DemandDetailPage() {
         </Card>
       )}
 
+      {(d.status === "approved" || d.status === "rejected") && (
+        <Card className={d.status === "approved" ? "border-green-200 dark:border-green-800" : "border-red-200 dark:border-red-800"}>
+          <CardHeader
+            title="Resultado da revisão humana"
+            subtitle={d.status === "approved" ? "Demanda aprovada" : "Demanda rejeitada"}
+          />
+          <CardBody>
+            <p className="text-sm">
+              {d.status === "approved"
+                ? `Aprovada com merge ${(d.review as { merge_result?: string })?.merge_result ?? "—"}.`
+                : `Rejeitada: ${(d.review as { feedback?: string })?.feedback ?? "sem feedback."}`}
+            </p>
+          </CardBody>
+        </Card>
+      )}
+
       <Modal open={rejectOpen} title="Rejeitar demanda" onClose={() => setRejectOpen(false)}>
         <div className="space-y-3">
           <Textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} rows={4} placeholder="Feedback para o time de desenvolvimento..." />
