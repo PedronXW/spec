@@ -8,10 +8,19 @@ traces (Langfuse via OpenTelemetry).
 
 ## Status
 
-Roadmap **S001–S013 concluído e publicado na `main`** (91 testes via pytest).
+Roadmap **S001–S013 concluído e publicado na `main`** + **painel web (frontend Next.js)**.
 A esteira roda `created → … → pr_ready → reviewed → in_review → approved|rejected`,
 com bateria de revisões automáticas (ReviewType configuráveis), PR no GitHub e
 merge conforme `merge_policy`.
+
+## Frontend (painel web)
+
+- **`frontend/`** — Next.js 16 (App Router) + TypeScript + Tailwind, painel de apoio
+  ao consumo da API: login/registro, dashboard, demandas (criar/acompanhar/revisar),
+  projetos (scan/config/membros), revisões automáticas e membros.
+- Auth via **NextAuth/Auth.js v5** (provider custom contra o backend); dados com
+  **TanStack Query** (polling da esteira).
+- Como rodar: `cd frontend && npm install && cp .env.local.example .env.local && npm run dev`.
 
 ## Documentação
 
@@ -22,6 +31,7 @@ merge conforme `merge_policy`.
 Python 3.12 · FastAPI + Typer · LangGraph · SQLAlchemy · Postgres ·
 Redis · Celery · Docker · PyGithub · LangChain (LLM agnóstico, default Ollama) ·
 OpenTelemetry + Langfuse (observabilidade) · Pydantic v2 · JWT + RBAC + Company.
+Frontend: Next.js · TypeScript · Tailwind · NextAuth/Auth.js · TanStack Query.
 
 ## Roadmap
 

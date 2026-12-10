@@ -322,14 +322,30 @@ Ordem de execução: **S001 → S002 → S003 → …**, uma spec por vez.
 
 ## 11. Estado atual (após S001–S013)
 
-Todas as 13 features do roadmap foram implementadas, testadas (91 testes via
+Todas as 13 features do roadmap foram implementadas, testadas (93 testes via
 pytest) e publicadas na `main`. A esteira completa roda
 `created → queued → classified → knowledge_ready → analyzed → implemented →
 tests_authored → verified → pr_ready → reviewed → in_review → approved|rejected`,
 com `verified_failed`/`review_failed`/`pr_failed` como estados de falha
 não-terminais.
 
-## 11. Perguntas resolvidas (Q-###)
+## 11a. Frontend (painel web) — Next.js
+
+- **`frontend/`**: Next.js 16 (App Router) + TypeScript + Tailwind; painel de
+  apoio ao consumo da API.
+- **Auth**: NextAuth/Auth.js v5 com provider custom (credentials) que autentica
+  contra `POST /auth/login`; sessão JWT carregando `accessToken`/`refreshToken`,
+  `company_id`, `company_role` (para chamadas autenticadas à API).
+- **Dados**: TanStack Query (fetch tipado em `lib/api/`, polling da esteira no
+  detalhe da demanda).
+- **Telas**: `/login`, `/register`, dashboard, `/projetos` (+`/[id]` com config
+  e membros), `/demandas` (+`/[id]` com timeline, ACs, testes, PR, review
+  automática, preview e aprovar/rejeitar), `/revisoes`, `/membros`.
+- **Integração**: proxy de dev `/api/backend/* → API` via `next.config.ts`
+  rewrites; backend com CORS (F1). Setup: `cd frontend && npm install &&
+  cp .env.local.example .env.local && npm run dev`.
+
+## 11b. Perguntas resolvidas (Q-###)
 
 | Q | Resolução |
 |---|-----------|
@@ -348,8 +364,8 @@ não-terminais.
   (sem credenciais); validar com repo real.
 - **`ProjectConfig` → seleção de ReviewTypes por projeto** (hoje a bateria usa
   todos os `enabled`).
-- **UI web de review** (produto/design + dev): hoje o estado é exposto via
-  API/JSON; UI completa fica para versão futura.
+- **Frontend**: testes automatizados (vitest/playwright), adicionar membros a
+  projeto pela tela, paginação de demandas/membros.
 - **Langfuse/OTel**: tracing implementado (best-effort); configurar backend real
   (host/keys + endpoint OTLP).
 - **Docker preview real** (S012 v1 usa URL simulada + token) e **sandbox Docker**
