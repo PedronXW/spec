@@ -19,7 +19,7 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    const api = `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/auth/register`;
+    const api = "/api/backend/auth/register";
     const res = await fetch(api, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
