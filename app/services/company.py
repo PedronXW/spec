@@ -53,3 +53,27 @@ def add_company_member(
             "company_id": user.company_id,
             "company_role": user.company_role,
         }
+
+
+def list_company_members(actor: User) -> list[dict]:
+    """Lista os membros da company (owner/admin)."""
+    from sqlalchemy import select
+
+    if actor.company_id is None:
+        raise PermissionDenied()
+    if actor.company_role not in {CompanyRole.owner.value, CompanyRole.admin.value}:
+        raise PermissionDenied()
+
+    with SessionLocal() as db:
+        users = db.scalars(
+            select(User).where(User.company_id == actor.company_id).order_by(User.email)
+        ).all()
+        return [
+            {
+                "id": u.id,
+                "email": u.email,
+                "company_id": u.company_id,
+                "company_role": u.company_role,
+            }
+            for u in users
+        ]

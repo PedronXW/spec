@@ -9,6 +9,7 @@ from app.api.schemas import (
     ProjectConfigOut,
     ProjectConfigUpdate,
     ProjectCreate,
+    ProjectMemberListOut,
     ProjectMemberOut,
     ProjectOut,
     ScanResultOut,
@@ -21,6 +22,7 @@ from app.services.project import (
     delete_project,
     get_project,
     get_project_config,
+    list_project_members,
     list_projects,
     scan_project,
     update_project_config,
@@ -115,5 +117,13 @@ def put_config(
             battery_level=payload.battery_level,
             types=payload.types,
         )
+    except (PermissionDenied, NotFound) as e:
+        raise_rbac_error(e)
+
+
+@router.get("/{project_id}/members", response_model=list[ProjectMemberListOut])
+def list_members(project_id: str, current: CurrentUserDep) -> list[dict]:
+    try:
+        return list_project_members(current.user, project_id)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)

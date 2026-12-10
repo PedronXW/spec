@@ -192,3 +192,17 @@ def update_project_config(
             "battery_level": config.battery_level,
             "types": config.types,
         }
+
+def list_project_members(actor: User, project_id: str) -> list[dict]:
+    """Lista os membros de um projeto com role (owner/admin do projeto)."""
+    with SessionLocal() as db:
+        project = get_project_or_404(db, project_id)
+        if project.company_id != actor.company_id:
+            raise NotFound()
+        _require_project_owner_or_admin(db, project_id, actor)
+
+        rows = ProjectRepository(db).member_users_with_role(project_id)
+        return [
+            {"id": u.id, "email": u.email, "role": role}
+            for u, role in rows
+        ]

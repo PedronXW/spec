@@ -69,6 +69,16 @@ class ProjectRepository:
             ).all()
         )
 
+    def member_users_with_role(self, project_id: str) -> list[tuple[User, str]]:
+        """Retorna (user, role) dos membros num único join (evita N+1)."""
+        rows = self.db.execute(
+            select(User, ProjectMembership.role)
+            .join(ProjectMembership, ProjectMembership.user_id == User.id)
+            .where(ProjectMembership.project_id == project_id)
+            .order_by(User.email)
+        ).all()
+        return [(u, role) for u, role in rows]
+
     def ensure_config(self, project_id: str) -> ProjectConfig:
         config = self.db.scalar(
             select(ProjectConfig).where(ProjectConfig.project_id == project_id)

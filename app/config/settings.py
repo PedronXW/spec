@@ -17,6 +17,7 @@ class Settings(BaseSettings):
 
     app_name: str = "demand-pipeline"
     env: str = "dev"
+    cors_origins: str = "http://localhost:3000,http://localhost:5173"
 
     database_url: str = "postgresql://postgres:postgres@localhost:5432/demand_pipeline"
     redis_url: str = "redis://localhost:6379/0"
@@ -50,6 +51,10 @@ class Settings(BaseSettings):
     def _reject_insecure_secrets_outside_dev(self) -> "Settings":
         if self.env != "dev" and self.jwt_secret == "change-me":
             raise ValueError("JWT_SECRET must be set outside dev environment")
+        if self.env != "dev":
+            origins = [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+            if not origins or any("localhost" in o or "127.0.0.1" in o for o in origins):
+                raise ValueError("CORS_ORIGINS must be explicit (no localhost) outside dev")
         return self
 
 

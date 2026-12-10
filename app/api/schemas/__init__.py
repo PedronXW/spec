@@ -70,6 +70,12 @@ class ProjectMemberOut(BaseModel):
     role: ProjectRole
 
 
+class ProjectMemberListOut(BaseModel):
+    id: str
+    email: EmailStr
+    role: ProjectRole | None
+
+
 class ProjectConfigOut(BaseModel):
     process_spec: str
     merge_policy: str
