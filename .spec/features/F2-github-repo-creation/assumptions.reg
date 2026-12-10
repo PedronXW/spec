@@ -1,0 +1,4 @@
+A-001	A	confirmada	criação via POST /user/repos com token; requer github_provider=github
+A-002	A	confirmada	create_repo não dispara scan automaticamente
+A-003	A	confirmada	repo_private fica no ProjectConfig; não altera repos existentes
+Q-001	Q	confirmada	owner extraído do token; URL https://github.com/<owner>/<name>

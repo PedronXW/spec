@@ -1,0 +1,5 @@
+AC-001	U-001	POST /projects com create_repo cria repo no GitHub e usa URL resultante	 T-CREATE
+AC-002	U-002	repo criado privado por default (github_repos_private)	 T-CREATE
+AC-003	U-003	config expõe/atualiza repo_private, repo_name, repo_description	 T-CONFIG
+AC-004	U-001	sem token/provider local → 400 com mensagem clara	 T-CREATE
+AC-005	U-003	frontend oferece opção Criar repositório (privado) e não exige repo_url	 T-FRONT

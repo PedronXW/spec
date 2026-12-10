@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	.venv/bin/python -m pytest tests/test_github_repo_creation.py::test_ac001_create_repo_cria_projeto_com_url	T-CREATE	proven	711f49c	0
+AC-002	.venv/bin/python -m pytest tests/test_github_repo_creation.py::test_ac002_repo_privado_por_default	T-CREATE	proven	711f49c	0
+AC-003	.venv/bin/python -m pytest tests/test_github_repo_creation.py::test_ac003_config_expoe_repo_private	T-CONFIG	proven	711f49c	0
+AC-004	.venv/bin/python -m pytest tests/test_github_repo_creation.py::test_ac004_sem_token_da_400	T-CREATE	proven	711f49c	0
+AC-005	.venv/bin/python -m pytest tests/test_github_repo_creation.py::test_ac005_create_repo_frontend_payload	T-FRONT	proven	711f49c	0
