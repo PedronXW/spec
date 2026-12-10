@@ -26,17 +26,28 @@ export default function ProjectsPage() {
 
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
+  const [createRepoMode, setCreateRepoMode] = useState(false);
   const [repoUrl, setRepoUrl] = useState("");
+  const [repoName, setRepoName] = useState("");
+  const [repoDesc, setRepoDesc] = useState("");
   const [type, setType] = useState<DemandType>("dev");
   const [error, setError] = useState("");
 
   const create = useMutation({
-    mutationFn: () => api.createProject({ name, repo_url: repoUrl, type }),
+    mutationFn: () =>
+      api.createProject(
+        createRepoMode
+          ? { name, type, create_repo: { name: repoName, description: repoDesc, private: true } }
+          : { name, repo_url: repoUrl, type },
+      ),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["projects"] });
       setOpen(false);
       setName("");
       setRepoUrl("");
+      setRepoName("");
+      setRepoDesc("");
+      setCreateRepoMode(false);
       setType("dev");
     },
     onError: (e: Error) => setError(e.message),
@@ -97,10 +108,35 @@ export default function ProjectsPage() {
             <Label>Nome</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} required />
           </div>
-          <div>
-            <Label>Repo URL (ou caminho local)</Label>
-            <Input value={repoUrl} onChange={(e) => setRepoUrl(e.target.value)} required placeholder="/tmp/meu-repo" />
-          </div>
+
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={createRepoMode}
+              onChange={(e) => setCreateRepoMode(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300"
+            />
+            Criar novo repositório (privado)
+          </label>
+
+          {createRepoMode ? (
+            <>
+              <div>
+                <Label>Nome do repositório</Label>
+                <Input value={repoName} onChange={(e) => setRepoName(e.target.value)} required placeholder="meu-repo" />
+              </div>
+              <div>
+                <Label>Descrição (opcional)</Label>
+                <Input value={repoDesc} onChange={(e) => setRepoDesc(e.target.value)} placeholder="Descrição do repositório" />
+              </div>
+            </>
+          ) : (
+            <div>
+              <Label>Repo URL (ou caminho local)</Label>
+              <Input value={repoUrl} onChange={(e) => setRepoUrl(e.target.value)} required placeholder="/tmp/meu-repo" />
+            </div>
+          )}
+
           <div>
             <Label>Tipo</Label>
             <Select value={type} onChange={(e) => setType(e.target.value as DemandType)}>

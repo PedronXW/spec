@@ -17,6 +17,7 @@ from app.api.schemas import (
 from app.projects.scanner import ScanError
 from app.services.errors import DuplicateMembershipError
 from app.services.project import (
+    RepoCreationError,
     add_project_member,
     create_project,
     delete_project,
@@ -38,9 +39,17 @@ def create(
     current: CurrentUserDep,
 ) -> dict:
     try:
-        return create_project(current.user, payload.name, payload.repo_url, payload.type.value)
+        return create_project(
+            current.user,
+            payload.name,
+            payload.type.value,
+            repo_url=payload.repo_url,
+            create_repo=payload.create_repo.model_dump() if payload.create_repo else None,
+        )
     except PermissionDenied as e:
         raise_rbac_error(e)
+    except RepoCreationError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from None
 
 
 @router.get("", response_model=list[ProjectOut])
@@ -116,6 +125,9 @@ def put_config(
             merge_policy=payload.merge_policy,
             battery_level=payload.battery_level,
             types=payload.types,
+            repo_private=payload.repo_private,
+            repo_name=payload.repo_name,
+            repo_description=payload.repo_description,
         )
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)

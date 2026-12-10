@@ -1,11 +1,13 @@
 """Serviço de projetos."""
 
+from app.config.settings import Settings, get_settings
 from app.db.models import User
 from app.db.session import SessionLocal
 from app.domain.enums import ProjectRole
 from app.projects.scanner import scan_repo
 from app.repositories.project import ProjectRepository
 from app.repositories.user import UserRepository
+from app.runner.git_ops import get_git_provider
 from app.services.errors import DuplicateMembershipError
 from app.services.rbac import (
     NotFound,
@@ -14,19 +16,69 @@ from app.services.rbac import (
 )
 
 
-def create_project(actor: User, name: str, repo_url: str, type: str) -> dict:
+class RepoCreationError(Exception):
+    pass
+
+
+def _create_github_repo(settings: Settings, name: str, description: str, private: bool | None) -> str:
+    """Cria um repositório no GitHub e retorna a URL (privado por default)."""
+    if settings.github_provider != "github":
+        raise RepoCreationError("criação de repositório requer github_provider=github")
+    if not settings.github_token:
+        raise RepoCreationError("github_token não configurado")
+    # política da plataforma: se github_repos_private=True, ignora private=false do cliente
+    if settings.github_repos_private:
+        effective_private = True
+    else:
+        effective_private = True if private is None else private
+    provider = get_git_provider(settings)
+    try:
+        return provider.create_repository(
+            name=name,
+            description=description,
+            private=effective_private,
+        )
+    except Exception as e:  # noqa: BLE001 — GithubException e afins
+        raise RepoCreationError(f"falha ao criar repositório no GitHub: {type(e).__name__}") from None
+
+
+def create_project(
+    actor: User,
+    name: str,
+    type: str,
+    repo_url: str | None = None,
+    create_repo: dict | None = None,
+) -> dict:
     if actor.company_id is None:
         raise PermissionDenied()
     # apenas owner/admin da company criam projetos (member só cria demandas)
     if actor.company_role not in {"owner", "admin"}:
         raise PermissionDenied()
 
+    settings = get_settings()
+
+    # criação de repositório na plataforma
+    if create_repo:
+        repo_url = _create_github_repo(
+            settings,
+            name=create_repo["name"],
+            description=create_repo.get("description", ""),
+            private=create_repo.get("private"),
+        )
+    elif not repo_url:
+        raise RepoCreationError("informe repo_url ou create_repo")
+
     with SessionLocal() as db:
         repo = ProjectRepository(db)
         project = repo.create(actor.company_id, name, repo_url, type)
         # actor vira owner do projeto
         repo.add_member(project.id, actor.id, ProjectRole.owner.value)
-        repo.ensure_config(project.id)
+        config = repo.ensure_config(project.id)
+        if create_repo:
+            config.repo_name = create_repo["name"]
+            config.repo_description = create_repo.get("description", "")
+            # espelha a política efetiva (privado forçado quando github_repos_private)
+            config.repo_private = settings.github_repos_private if settings.github_repos_private else (True if create_repo.get("private") is None else create_repo["private"])
         db.commit()
         return {
             "id": project.id,
@@ -146,6 +198,18 @@ def scan_project(actor: User, project_id: str) -> dict:
         }
 
 
+def _config_out(config) -> dict:
+    return {
+        "process_spec": config.process_spec,
+        "merge_policy": config.merge_policy,
+        "battery_level": config.battery_level,
+        "types": config.types,
+        "repo_private": config.repo_private,
+        "repo_name": config.repo_name or "",
+        "repo_description": config.repo_description or "",
+    }
+
+
 def get_project_config(actor: User, project_id: str) -> dict:
     with SessionLocal() as db:
         project = get_project_or_404(db, project_id)
@@ -154,12 +218,7 @@ def get_project_config(actor: User, project_id: str) -> dict:
         _require_project_owner_or_admin(db, project_id, actor)
         config = ProjectRepository(db).ensure_config(project_id)
         db.commit()
-        return {
-            "process_spec": config.process_spec,
-            "merge_policy": config.merge_policy,
-            "battery_level": config.battery_level,
-            "types": config.types,
-        }
+        return _config_out(config)
 
 
 def update_project_config(
@@ -169,6 +228,9 @@ def update_project_config(
     merge_policy: str | None = None,
     battery_level: str | None = None,
     types: dict | None = None,
+    repo_private: bool | None = None,
+    repo_name: str | None = None,
+    repo_description: str | None = None,
 ) -> dict:
     with SessionLocal() as db:
         project = get_project_or_404(db, project_id)
@@ -185,13 +247,14 @@ def update_project_config(
             config.battery_level = battery_level
         if types is not None:
             config.types = types
+        if repo_private is not None:
+            config.repo_private = repo_private
+        if repo_name is not None:
+            config.repo_name = repo_name
+        if repo_description is not None:
+            config.repo_description = repo_description
         db.commit()
-        return {
-            "process_spec": config.process_spec,
-            "merge_policy": config.merge_policy,
-            "battery_level": config.battery_level,
-            "types": config.types,
-        }
+        return _config_out(config)
 
 def list_project_members(actor: User, project_id: str) -> list[dict]:
     """Lista os membros de um projeto com role (owner/admin do projeto)."""

@@ -49,10 +49,24 @@ class AddProjectMemberRequest(BaseModel):
     role: ProjectRole
 
 
+class CreateRepoRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=100, pattern=r"^[a-zA-Z0-9._-]+$")
+    description: str = ""
+    private: bool | None = None
+
+    @field_validator("name")
+    @classmethod
+    def _name_valid(cls, v: str) -> str:
+        if v in {".", ".."} or v.endswith(".git"):
+            raise ValueError("nome de repositório inválido para o GitHub")
+        return v
+
+
 class ProjectCreate(BaseModel):
     name: str = Field(min_length=1)
-    repo_url: str = Field(min_length=1)
+    repo_url: str | None = Field(default=None, min_length=1)
     type: DemandType = DemandType.dev
+    create_repo: CreateRepoRequest | None = None
 
 
 class ProjectOut(BaseModel):
@@ -81,12 +95,18 @@ class ProjectConfigOut(BaseModel):
     merge_policy: str
     battery_level: str
     types: dict
+    repo_private: bool = True
+    repo_name: str = ""
+    repo_description: str = ""
 
 
 class ProjectConfigUpdate(BaseModel):
     process_spec: str | None = None
     merge_policy: str | None = None
     battery_level: str | None = None
+    repo_private: bool | None = None
+    repo_name: str | None = None
+    repo_description: str | None = None
     types: dict | None = None
 
 

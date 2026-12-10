@@ -12,6 +12,8 @@ os.environ["DATABASE_URL"] = f"sqlite:///{_db_path}"
 os.environ["JWT_SECRET"] = "test-secret-with-more-than-32-bytes-length-xyz"
 os.environ["SCAN_ALLOWED_LOCAL_DIRS"] = _tempdir
 os.environ["LLM_PROVIDER"] = "fake"
+os.environ["GITHUB_PROVIDER"] = "local"
+os.environ["GITHUB_TOKEN"] = "test-token"
 
 import pytest  # noqa: E402
 

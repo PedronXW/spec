@@ -21,6 +21,10 @@ class GitProvider(ABC):
     ) -> dict:
         """Aplica arquivos, commita numa branch e abre PR. Retorna {branch, url}."""
 
+    def create_repository(self, name: str, description: str = "", private: bool = True) -> str:
+        """Cria um repositório remoto. Retorna a URL do repo."""
+        raise NotImplementedError("create_repository não suportado por este provider")
+
 
 class LocalGitProvider(GitProvider):
     """Provider local: opera num repo git real do filesystem (sem rede)."""
@@ -107,6 +111,23 @@ class GitHubGitProvider(GitProvider):
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
 
+    def _client(self):
+        if not self._settings.github_token:
+            raise RuntimeError("github_token não configurado")
+        from github import Github
+
+        return Github(self._settings.github_token)
+
+    def github_username(self) -> str:
+        return self._client().get_user().login
+
+    def create_repository(self, name: str, description: str = "", private: bool = True) -> str:
+        """Cria um repositório no GitHub (privado por default). Retorna a URL."""
+        client = self._client()
+        user = client.get_user()
+        repo = user.create_repo(name=name, description=description, private=private, auto_init=True)
+        return repo.html_url
+
     def commit_and_open_pr(
         self,
         repo_url: str,
@@ -115,12 +136,7 @@ class GitHubGitProvider(GitProvider):
         title: str,
         body: str,
     ) -> dict:
-        if not self._settings.github_token:
-            raise RuntimeError("github_token não configurado")
-
-        from github import Github
-
-        g = Github(self._settings.github_token)
+        g = self._client()
         repo_name = _repo_name_from_url(repo_url)
         repo = g.get_repo(repo_name)
 

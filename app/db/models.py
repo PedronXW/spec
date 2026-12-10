@@ -90,6 +90,9 @@ class ProjectConfig(Base):
     merge_policy: Mapped[str] = mapped_column(String(20), default="manual")
     battery_level: Mapped[str] = mapped_column(String(20), default="full")
     types: Mapped[dict] = mapped_column(JSON, default=dict)
+    repo_private: Mapped[bool] = mapped_column(default=True)
+    repo_name: Mapped[str] = mapped_column(String(100), default="")
+    repo_description: Mapped[str] = mapped_column(Text, default="")
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_now, onupdate=_now
     )

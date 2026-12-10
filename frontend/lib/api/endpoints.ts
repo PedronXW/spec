@@ -23,10 +23,16 @@ export interface RegisterPayload {
   password: string;
   company_name: string;
 }
+export interface CreateRepoPayload {
+  name: string;
+  description?: string;
+  private?: boolean;
+}
 export interface CreateProjectPayload {
   name: string;
-  repo_url: string;
+  repo_url?: string;
   type: string;
+  create_repo?: CreateRepoPayload;
 }
 export interface CreateDemandPayload {
   title: string;

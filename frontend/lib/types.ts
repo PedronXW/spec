@@ -66,6 +66,9 @@ export interface ProjectConfig {
   merge_policy: string;
   battery_level: string;
   types: Record<string, { requires_product_design_review: boolean }>;
+  repo_private: boolean;
+  repo_name: string;
+  repo_description: string;
 }
 
 export interface ScanResult {
