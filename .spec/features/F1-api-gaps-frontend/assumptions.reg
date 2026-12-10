@@ -1,0 +1,4 @@
+A-001	A	confirmada	CORS para todos métodos/headers com credenciais; origens via Settings.cors_origins
+A-002	A	confirmada	GET /company/members usa RBAC owner/admin (mesmo do POST)
+A-003	A	confirmada	GET /projects/{id}/members retorna [{id, email, role}]
+Q-001	Q	confirmada	sem paginação na v1

@@ -1,0 +1,4 @@
+AC-001	U-001	CORS habilitado com origens configuráveis via env	 T-CORS
+AC-002	U-002	GET /users/me retorna perfil; 401 sem token	 T-ME
+AC-003	U-003	GET /company/members (owner/admin); member 403	 T-MEMBERS
+AC-004	U-004	GET /projects/{id}/members (owner/admin); 403/404	 T-MEMBERS
