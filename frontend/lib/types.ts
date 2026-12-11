@@ -53,6 +53,7 @@ export interface Project {
   name: string;
   repo_url: string;
   type: DemandType;
+  description?: string;
 }
 
 export interface ProjectMember {
@@ -135,6 +136,7 @@ export interface Demand {
   preview: { url?: string; token?: string; status?: string };
   review: Record<string, unknown>;
   status_history: string[];
+  created_at?: string | null;
 }
 
 export interface DemandDetail extends Demand {

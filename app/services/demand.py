@@ -111,4 +111,5 @@ def _demand_out(demand) -> dict:
         "preview": dict(demand.preview or {}),
         "review": dict(demand.review or {}),
         "status_history": list(demand.status_history or []),
+        "created_at": demand.created_at.isoformat() if demand.created_at else None,
     }

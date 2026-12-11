@@ -3,7 +3,7 @@
 from datetime import datetime
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.db.models import (
     Project,
@@ -25,7 +25,26 @@ class ProjectRepository:
     def list_by_company(self, company_id: str) -> list[Project]:
         return list(
             self.db.scalars(
-                select(Project).where(Project.company_id == company_id)
+                select(Project)
+                .options(selectinload(Project.config))
+                .where(Project.company_id == company_id)
+            ).all()
+        )
+
+    def list_by_company_for_user(self, company_id: str, user_id: str) -> list[Project]:
+        """Lista projetos da company onde o usuário é membro (ProjectMembership)."""
+        return list(
+            self.db.scalars(
+                select(Project)
+                .options(selectinload(Project.config))
+                .join(
+                    ProjectMembership,
+                    ProjectMembership.project_id == Project.id,
+                )
+                .where(
+                    Project.company_id == company_id,
+                    ProjectMembership.user_id == user_id,
+                )
             ).all()
         )
 

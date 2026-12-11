@@ -49,6 +49,10 @@ export interface AddMemberPayload {
   password: string;
   company_role: string;
 }
+export interface ChangePasswordPayload {
+  current_password: string;
+  new_password: string;
+}
 
 export class ApiEndpoints {
   constructor(private api: ApiClient) {}
@@ -62,6 +66,9 @@ export class ApiEndpoints {
   }
   me() {
     return this.api.get<UserOut>("/users/me");
+  }
+  changePassword(p: ChangePasswordPayload) {
+    return this.api.post<{ status: string }>("/auth/change-password", p);
   }
 
   // company

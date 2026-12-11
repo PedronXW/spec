@@ -100,3 +100,18 @@ class AuthService:
                     "company_role": user.company_role,
                 },
             }
+
+    def change_password(self, user_id: str, current_password: str, new_password: str) -> None:
+        if not new_password:
+            raise AuthError("nova senha é obrigatória")
+        if len(new_password) < 8:
+            raise AuthError("nova senha deve ter pelo menos 8 caracteres")
+
+        with SessionLocal() as db:
+            user = UserRepository(db).get_by_id(user_id)
+            if user is None:
+                raise AuthError("usuário não encontrado")
+            if not verify_password(current_password, user.password_hash):
+                raise AuthError("senha atual incorreta")
+            user.password_hash = hash_password(new_password)
+            db.commit()

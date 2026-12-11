@@ -89,22 +89,30 @@ def create_project(
         }
 
 
+def _project_out(db, project) -> dict:
+    """Serializa um projeto com descrição (repo_description do config)."""
+    config = project.config if "config" in project.__dict__ else ProjectRepository(db).get_config(project.id)
+    return {
+        "id": project.id,
+        "company_id": project.company_id,
+        "name": project.name,
+        "repo_url": project.repo_url,
+        "type": project.type,
+        "description": config.repo_description if config else "",
+    }
+
+
 def list_projects(actor: User) -> list[dict]:
     if actor.company_id is None:
         raise PermissionDenied()
 
     with SessionLocal() as db:
-        projects = ProjectRepository(db).list_by_company(actor.company_id)
-        return [
-            {
-                "id": p.id,
-                "company_id": p.company_id,
-                "name": p.name,
-                "repo_url": p.repo_url,
-                "type": p.type,
-            }
-            for p in projects
-        ]
+        repo = ProjectRepository(db)
+        if actor.company_role in {"owner", "admin"}:
+            projects = repo.list_by_company(actor.company_id)
+        else:
+            projects = repo.list_by_company_for_user(actor.company_id, actor.id)
+        return [_project_out(db, p) for p in projects]
 
 
 def get_project(actor: User, project_id: str) -> dict:
@@ -112,13 +120,8 @@ def get_project(actor: User, project_id: str) -> dict:
         project = get_project_or_404(db, project_id)
         if project.company_id != actor.company_id:
             raise NotFound()
-        return {
-            "id": project.id,
-            "company_id": project.company_id,
-            "name": project.name,
-            "repo_url": project.repo_url,
-            "type": project.type,
-        }
+        _require_project_access(db, project_id, actor)
+        return _project_out(db, project)
 
 
 def delete_project(actor: User, project_id: str) -> None:
@@ -165,6 +168,15 @@ def add_project_member(actor: User, project_id: str, email: str, role: str) -> d
             "user_id": membership.user_id,
             "role": membership.role,
         }
+
+
+def _require_project_access(db, project_id: str, actor: User) -> None:
+    """Exige acesso ao projeto: owner/admin da company ou membro (membership)."""
+    if actor.company_role in {"owner", "admin"}:
+        return
+    membership = ProjectRepository(db).get_membership(project_id, actor.id)
+    if membership is None:
+        raise PermissionDenied()
 
 
 def _require_project_owner_or_admin(db, project_id: str, actor: User) -> None:
@@ -257,12 +269,12 @@ def update_project_config(
         return _config_out(config)
 
 def list_project_members(actor: User, project_id: str) -> list[dict]:
-    """Lista os membros de um projeto com role (owner/admin do projeto)."""
+    """Lista os membros de um projeto com role (acessível a quem tem acesso ao projeto)."""
     with SessionLocal() as db:
         project = get_project_or_404(db, project_id)
         if project.company_id != actor.company_id:
             raise NotFound()
-        _require_project_owner_or_admin(db, project_id, actor)
+        _require_project_access(db, project_id, actor)
 
         rows = ProjectRepository(db).member_users_with_role(project_id)
         return [

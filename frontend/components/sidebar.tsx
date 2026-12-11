@@ -9,9 +9,7 @@ import { cn } from "./ui";
 const NAV = [
   { href: "/", label: "Dashboard" },
   { href: "/projetos", label: "Projetos" },
-  { href: "/demandas", label: "Demandas" },
-  { href: "/revisoes", label: "Revisões automáticas" },
-  { href: "/membros", label: "Membros" },
+  { href: "/configuracoes", label: "Configurações de usuário" },
 ];
 
 export function Sidebar() {

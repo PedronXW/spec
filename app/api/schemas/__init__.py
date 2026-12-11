@@ -22,6 +22,11 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(min_length=1)
+    new_password: str = Field(min_length=8)
+
+
 class UserOut(BaseModel):
     id: str
     email: EmailStr
@@ -75,6 +80,7 @@ class ProjectOut(BaseModel):
     name: str
     repo_url: str
     type: DemandType
+    description: str = ""
 
 
 class ProjectMemberOut(BaseModel):
@@ -148,6 +154,7 @@ class DemandOut(BaseModel):
     preview: dict = Field(default_factory=dict)
     review: dict = Field(default_factory=dict)
     status_history: list = Field(default_factory=list)
+    created_at: str | None = None
 
 
 class DemandDetailOut(DemandOut):

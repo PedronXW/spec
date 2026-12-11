@@ -71,7 +71,7 @@ export default function DashboardPage() {
       )}
 
       <Card>
-        <CardHeader title="Demandas recentes" action={<Link href="/demandas" className="text-xs text-blue-600 hover:underline">Ver todas</Link>} />
+        <CardHeader title="Demandas recentes" action={<Link href="/projetos" className="text-xs text-blue-600 hover:underline">Ver projetos</Link>} />
         <CardBody>
           {allDemands.length === 0 ? (
             <EmptyState title="Nenhuma demanda ainda" description="Crie uma demanda para começar" />
