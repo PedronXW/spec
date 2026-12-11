@@ -40,9 +40,8 @@ export interface CreateDemandPayload {
   project_id: string;
 }
 export interface UpdateConfigPayload {
-  process_spec?: string;
+  review_slugs?: string[];
   merge_policy?: string;
-  battery_level?: string;
 }
 export interface AddMemberPayload {
   email: string;

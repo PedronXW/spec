@@ -53,16 +53,17 @@ _BASE_REVIEWS: list[dict[str, object]] = [
 ]
 
 
-def seed_base_reviews() -> list[ReviewType]:
-    """Cria os 6 ReviewTypes base (idempotente). Retorna os tipos base."""
+def seed_base_reviews(company_id: str) -> list[ReviewType]:
+    """Cria os 6 ReviewTypes base da empresa (idempotente). Retorna os tipos base."""
     with SessionLocal() as db:
         repo = ReviewTypeRepository(db)
         created: list[ReviewType] = []
         for spec in _BASE_REVIEWS:
             slug = str(spec["slug"])
-            existing = repo.get_by_slug(slug)
+            existing = repo.get_by_slug(company_id, slug)
             if existing is None:
                 rt = repo.create(
+                    company_id=company_id,
                     slug=slug,
                     name=str(spec["name"]),
                     description=str(spec["description"]),
@@ -77,9 +78,9 @@ def seed_base_reviews() -> list[ReviewType]:
         return created
 
 
-def list_review_types() -> list[ReviewType]:
+def list_review_types(company_id: str) -> list[ReviewType]:
     with SessionLocal() as db:
-        return ReviewTypeRepository(db).list_all()
+        return ReviewTypeRepository(db).list_all(company_id)
 
 
 def create_review_type(
@@ -99,9 +100,10 @@ def create_review_type(
 
     with SessionLocal() as db:
         repo = ReviewTypeRepository(db)
-        if repo.get_by_slug(slug) is not None:
+        if repo.get_by_slug(actor.company_id, slug) is not None:
             raise DuplicateReviewTypeError()
         rt = repo.create(
+            company_id=actor.company_id,
             slug=slug,
             name=name,
             description=description,
@@ -133,7 +135,7 @@ def update_review_type(
 
     with SessionLocal() as db:
         repo = ReviewTypeRepository(db)
-        rt = repo.get_by_slug(slug)
+        rt = repo.get_by_slug(actor.company_id, slug)
         if rt is None:
             raise ReviewTypeNotFound()
         if name is not None:

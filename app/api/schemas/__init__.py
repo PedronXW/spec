@@ -97,9 +97,8 @@ class ProjectMemberListOut(BaseModel):
 
 
 class ProjectConfigOut(BaseModel):
-    process_spec: str
+    review_slugs: list[str]
     merge_policy: str
-    battery_level: str
     types: dict
     repo_private: bool = True
     repo_name: str = ""
@@ -107,9 +106,8 @@ class ProjectConfigOut(BaseModel):
 
 
 class ProjectConfigUpdate(BaseModel):
-    process_spec: str | None = None
+    review_slugs: list[str] | None = None
     merge_policy: str | None = None
-    battery_level: str | None = None
     repo_private: bool | None = None
     repo_name: str | None = None
     repo_description: str | None = None
@@ -199,6 +197,7 @@ class RejectReviewRequest(BaseModel):
 
 
 class ReviewTypeOut(BaseModel):
+    company_id: str
     slug: str
     name: str
     description: str

@@ -1,4 +1,4 @@
-"""Nó knowledge — injeta índice do scan + process_spec + regras do tipo."""
+"""Nó knowledge — injeta índice do scan + review_slugs + regras do tipo."""
 
 from app.db.session import SessionLocal
 from app.domain.enums import DemandStatus, DemandType
@@ -6,6 +6,7 @@ from app.integrations.telemetry import get_tracer
 from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState
 from app.repositories.project import ProjectRepository
+from app.repositories.review_type import ReviewTypeRepository
 
 
 def _load_knowledge(state: PipelineState) -> dict:
@@ -27,9 +28,17 @@ def _load_knowledge(state: PipelineState) -> dict:
                 "metadata": index.meta if index else {},
             }
 
+        # None = não configurado → revisões habilitadas da empresa; [] = nenhuma.
+        if config is not None and config.review_slugs is not None:
+            review_slugs = config.review_slugs
+        else:
+            review_slugs = ReviewTypeRepository(db).list_slugs(
+                state.company_id, enabled_only=True
+            )
+
         return {
             "index": index_data,
-            "process_spec": config.process_spec if config else "",
+            "review_slugs": review_slugs,
             "rules": rules,
         }
 

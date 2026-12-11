@@ -21,7 +21,7 @@ demanda:
 1. **Recebe a demanda** (via API ou painel web).
 2. **Classifica** setor, projeto e tipo (`dev`, `ml`, `data_engineering`).
 3. **Injeta o contexto do projeto** — design patterns (índice do scan),
-   `process_spec` e regras de aprovação/revisão.
+   `review_slugs` (revisões selecionadas do projeto) e regras de aprovação/revisão.
 4. **Executa a esteira** com LangGraph:
    - define o que fazer + **critérios de aceite**;
    - escreve **testes** cobrindo cada critério;
@@ -201,7 +201,7 @@ O painel cobre o ciclo completo de operação:
 - **Login / Registro** (NextAuth contra a API; cria empresa + owner)
 - **Dashboard** — resumo de demandas por estado e alertas de falha
 - **Projetos** — criar (com opção de **criar repositório privado**), scan, config
-  (`process_spec`, `merge_policy`, `battery_level`, visibilidade do repo), membros
+  (`review_slugs`, `merge_policy`, visibilidade do repo), membros
 - **Demandas** — criar, disparar, acompanhar a **timeline da esteira** (polling),
   ver ACs, testes, PR, revisão automática, **preview** e **aprovar/rejeitar** com feedback
 - **Revisões automáticas** — listar/seedar/editar os ReviewTypes da bateria

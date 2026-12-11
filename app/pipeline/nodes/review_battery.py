@@ -9,18 +9,30 @@ from app.pipeline.state import PipelineState, ReviewResult
 from app.repositories.review_type import ReviewTypeRepository
 
 
-def _active_review_types() -> list[dict]:
+def _selected_review_types(state: PipelineState) -> list[dict]:
+    """Revisões ativas selecionadas pelo projeto (escopo da empresa), em ordem."""
     with SessionLocal() as db:
-        return [
-            {
-                "slug": rt.slug,
-                "name": rt.name,
-                "prompt": rt.prompt,
-                "blocking_severities": list(rt.blocking_severities or []),
-            }
-            for rt in ReviewTypeRepository(db).list_all()
-            if rt.enabled
-        ]
+        repo = ReviewTypeRepository(db)
+        slugs = state.knowledge.get("review_slugs")
+        if slugs is None:
+            slugs = repo.list_slugs(state.company_id, enabled_only=True)
+        types = repo.list_all(state.company_id)
+        by_slug = {rt.slug: rt for rt in types}
+        seen: set[str] = set()
+        selected: list[dict] = []
+        for s in slugs:
+            rt = by_slug.get(s)
+            if rt is not None and rt.enabled and s not in seen:
+                seen.add(s)
+                selected.append(
+                    {
+                        "slug": rt.slug,
+                        "name": rt.name,
+                        "prompt": rt.prompt,
+                        "blocking_severities": list(rt.blocking_severities or []),
+                    }
+                )
+        return selected
 
 
 def _build_context(state: PipelineState) -> str:
@@ -55,7 +67,7 @@ def review_battery(state: PipelineState) -> PipelineState:
         if state.status != DemandStatus.pr_ready.value:
             return state
 
-        review_types = _active_review_types()
+        review_types = _selected_review_types(state)
         context = _build_context(state)
 
         results: list[dict] = []

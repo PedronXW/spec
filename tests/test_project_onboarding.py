@@ -87,9 +87,10 @@ def test_ac004_project_config_defaults(target_repo):
         f"/projects/{project['id']}/config",
         headers=_auth_header(owner["access_token"]),
     ).json()
-    assert config["process_spec"] == ""
+    assert "process_spec" not in config
+    assert "battery_level" not in config
+    assert config["review_slugs"] == []
     assert config["merge_policy"] == "manual"
-    assert config["battery_level"] == "full"
     assert config["types"]["ml"]["requires_product_design_review"] is False
     assert config["types"]["data_engineering"]["requires_product_design_review"] is False
     assert config["types"]["dev"]["requires_product_design_review"] is True
@@ -98,6 +99,7 @@ def test_ac004_project_config_defaults(target_repo):
 def test_ac005_get_put_config_owner_admin(target_repo):
     """AC-005: GET/PUT /projects/{id}/config (owner/admin) leem/atualizam."""
     owner = _owner()
+    client.post("/review-types/seed", headers=_auth_header(owner["access_token"]))
     project = _create_project(owner, target_repo).json()
     project_id = project["id"]
     hdr = _auth_header(owner["access_token"])
@@ -105,19 +107,17 @@ def test_ac005_get_put_config_owner_admin(target_repo):
     update = client.put(
         f"/projects/{project_id}/config",
         json={
-            "process_spec": "Sempre TDD, revisão obrigatória.",
+            "review_slugs": ["security", "tests"],
             "merge_policy": "auto",
-            "battery_level": "reduced",
         },
         headers=hdr,
     )
     assert update.status_code == 200, update.text
-    assert update.json()["process_spec"] == "Sempre TDD, revisão obrigatória."
+    assert update.json()["review_slugs"] == ["security", "tests"]
     assert update.json()["merge_policy"] == "auto"
-    assert update.json()["battery_level"] == "reduced"
 
     fetched = client.get(f"/projects/{project_id}/config", headers=hdr)
-    assert fetched.json()["process_spec"] == "Sempre TDD, revisão obrigatória."
+    assert fetched.json()["review_slugs"] == ["security", "tests"]
 
 
 def test_ac005_put_config_member_403(target_repo):
@@ -138,7 +138,7 @@ def test_ac005_put_config_member_403(target_repo):
     ).json()
     plain_hdr = _auth_header(plain["access_token"])
 
-    put = client.put(f"/projects/{project_id}/config", json={"process_spec": "hack"}, headers=plain_hdr)
+    put = client.put(f"/projects/{project_id}/config", json={"review_slugs": ["hack"]}, headers=plain_hdr)
     assert put.status_code == 403
 
     get = client.get(f"/projects/{project_id}/config", headers=plain_hdr)

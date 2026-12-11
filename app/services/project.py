@@ -6,6 +6,7 @@ from app.db.session import SessionLocal
 from app.domain.enums import ProjectRole
 from app.projects.scanner import scan_repo
 from app.repositories.project import ProjectRepository
+from app.repositories.review_type import ReviewTypeRepository
 from app.repositories.user import UserRepository
 from app.runner.git_ops import get_git_provider
 from app.services.errors import DuplicateMembershipError
@@ -210,11 +211,25 @@ def scan_project(actor: User, project_id: str) -> dict:
         }
 
 
-def _config_out(config) -> dict:
+class InvalidReviewSlugsError(Exception):
+    """Slugs de revisão desconhecidos ou de outra empresa."""
+
+
+def _default_review_slugs(db, company_id: str) -> list[str]:
+    return ReviewTypeRepository(db).list_slugs(company_id, enabled_only=True)
+
+
+def _resolved_review_slugs(db, company_id: str, config) -> list[str]:
+    """None = não configurado (usa as revisões habilitadas da empresa); [] = nenhuma."""
+    if config.review_slugs is None:
+        return _default_review_slugs(db, company_id)
+    return config.review_slugs
+
+
+def _config_out(db, config) -> dict:
     return {
-        "process_spec": config.process_spec,
+        "review_slugs": _resolved_review_slugs(db, config.project.company_id, config),
         "merge_policy": config.merge_policy,
-        "battery_level": config.battery_level,
         "types": config.types,
         "repo_private": config.repo_private,
         "repo_name": config.repo_name or "",
@@ -229,16 +244,14 @@ def get_project_config(actor: User, project_id: str) -> dict:
             raise NotFound()
         _require_project_owner_or_admin(db, project_id, actor)
         config = ProjectRepository(db).ensure_config(project_id)
-        db.commit()
-        return _config_out(config)
+        return _config_out(db, config)
 
 
 def update_project_config(
     actor: User,
     project_id: str,
-    process_spec: str | None = None,
+    review_slugs: list[str] | None = None,
     merge_policy: str | None = None,
-    battery_level: str | None = None,
     types: dict | None = None,
     repo_private: bool | None = None,
     repo_name: str | None = None,
@@ -251,12 +264,13 @@ def update_project_config(
         _require_project_owner_or_admin(db, project_id, actor)
 
         config = ProjectRepository(db).ensure_config(project_id)
-        if process_spec is not None:
-            config.process_spec = process_spec
+        if review_slugs is not None:
+            valid = set(ReviewTypeRepository(db).list_slugs(project.company_id))
+            if not set(review_slugs) <= valid:
+                raise InvalidReviewSlugsError()
+            config.review_slugs = review_slugs
         if merge_policy is not None:
             config.merge_policy = merge_policy
-        if battery_level is not None:
-            config.battery_level = battery_level
         if types is not None:
             config.types = types
         if repo_private is not None:
@@ -266,7 +280,8 @@ def update_project_config(
         if repo_description is not None:
             config.repo_description = repo_description
         db.commit()
-        return _config_out(config)
+        return _config_out(db, config)
+
 
 def list_project_members(actor: User, project_id: str) -> list[dict]:
     """Lista os membros de um projeto com role (acessível a quem tem acesso ao projeto)."""

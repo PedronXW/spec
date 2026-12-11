@@ -20,7 +20,7 @@ O sistema resolve o ciclo:
 3. **Classifica**: setor, projeto (contra um registry) e tipo de demanda
    (`dev`, `ml`, `data_engineering`).
 4. **Recupera conhecimento**: design patterns/estilos do projeto (índice do scan)
-   + `process_spec` (regras de desenvolvimento/aprovação de mudança/revisão) +
+   + `review_slugs` (revisões/prompts selecionados do projeto, do catálogo por empresa) +
    regras específicas do projeto/tipo.
 5. **Executa a esteira LangGraph** em background (via Celery):
    - Analisa o que precisa ser feito + define **critérios de aceite (ACs)**;
@@ -52,7 +52,7 @@ O sistema resolve o ciclo:
 | D10 | Multi-projeto: projetos são **adicionados na base**, recebem configuração e o onboarding dispara o **scan de patterns/estilos**. |
 | D11 | Onboarding via **CLI + API + scan automático**. |
 | D12 | Scan de patterns/estilos roda **só no onboarding** (re-scan manual via endpoint/comando; sem webhook de push na v1). |
-| D13 | Regras do processo de dev/aprovação/revisão ficam como **string no Postgres** (`ProjectConfig.process_spec`). |
+| D13 | Revisões/prompts do projeto são selecionadas de um **catálogo por empresa** (`ReviewType.company_id`) e guardadas em `ProjectConfig.review_slugs`. |
 | D14 | Regras de aprovação/revisão **variam por projeto e por tipo de demanda**: `ml`/`data_engineering` **não** exigem review de produto/design (sem alteração de UX/UI). |
 | D15 | Merge do PR: **configurável por projeto** (auto via API GitHub vs apenas sinalizar). |
 | D16 | **Controller → Service → Repository** em todas as camadas. |
@@ -101,7 +101,7 @@ O sistema resolve o ciclo:
 created
   → queued            (job Celery enfileirado)
     → classified      (setor, projeto, tipo)
-      → knowledge_ready (patterns/estilos + process_spec + regras)
+      → knowledge_ready (patterns/estilos + review_slugs + regras)
         → analyzed    (o que fazer + critérios de aceite)
           → tests_authored (testes cobrindo todos os ACs)
             → implemented  (sandbox Docker)
@@ -139,11 +139,11 @@ created
   clona o repo, roda o **scan de patterns/estilos** (README, `ARCHITECTURE.md`,
   `docs/`, `.spec/*.md`, layout/deps), gera o índice de conhecimento e **ativa**
   o projeto.
-- `ProjectConfig` (string + campos no Postgres):
-  - `process_spec: Text` — regras livres de desenvolvimento/aprovação de mudança/revisão;
+- `ProjectConfig` (campos no Postgres):
+  - `review_slugs: list[str]` — revisões/prompts selecionados do catálogo da empresa (`ReviewType.company_id`);
   - regras por tipo de demanda (`dev`, `ml`, `data_engineering`):
     - `requires_product_design_review` (default **false** para `ml`/`data_engineering`);
-    - `required_reviews`, `battery_level` (completa/reduzida);
+    - `required_reviews`;
   - `merge_policy`: `auto` (API GitHub) ou `manual` (apenas sinaliza);
   - `llm_model`;
   - `preview`: `enabled`, `port`, `command`, `env`, `image` (Dockerfile),
@@ -155,7 +155,7 @@ Nós: `classify`, `knowledge`, `analyze`, `test_author`, `implement`,
 `review_battery`, `verify`, `pr`.
 
 - `classify` — LLM com output estruturado Pydantic: setor, projeto, tipo.
-- `knowledge` — injeta índice do scan + `process_spec` + regras do projeto/tipo.
+- `knowledge` — injeta índice do scan + `review_slugs` + regras do projeto/tipo.
 - `analyze` — gera "o que precisa ser feito" + critérios de aceite (ACs)
   persistidos (structured output Pydantic).
 - `test_author` — escreve testes cobrindo cada AC (framework do repo-alvo).

@@ -17,6 +17,7 @@ from app.api.schemas import (
 from app.projects.scanner import ScanError
 from app.services.errors import DuplicateMembershipError
 from app.services.project import (
+    InvalidReviewSlugsError,
     RepoCreationError,
     add_project_member,
     create_project,
@@ -121,9 +122,8 @@ def put_config(
         return update_project_config(
             current.user,
             project_id,
-            process_spec=payload.process_spec,
+            review_slugs=payload.review_slugs,
             merge_policy=payload.merge_policy,
-            battery_level=payload.battery_level,
             types=payload.types,
             repo_private=payload.repo_private,
             repo_name=payload.repo_name,
@@ -131,6 +131,11 @@ def put_config(
         )
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
+    except InvalidReviewSlugsError:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="review_slugs contém slug de revisão desconhecido ou de outra empresa",
+        ) from None
 
 
 @router.get("/{project_id}/members", response_model=list[ProjectMemberListOut])

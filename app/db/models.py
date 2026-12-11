@@ -86,9 +86,8 @@ class ProjectConfig(Base):
     project_id: Mapped[str] = mapped_column(
         ForeignKey("projects.id"), nullable=False, unique=True
     )
-    process_spec: Mapped[str] = mapped_column(Text, default="")
+    review_slugs: Mapped[list | None] = mapped_column(JSON, nullable=True, default=None)
     merge_policy: Mapped[str] = mapped_column(String(20), default="manual")
-    battery_level: Mapped[str] = mapped_column(String(20), default="full")
     types: Mapped[dict] = mapped_column(JSON, default=dict)
     repo_private: Mapped[bool] = mapped_column(default=True)
     repo_name: Mapped[str] = mapped_column(String(100), default="")
@@ -189,9 +188,15 @@ class Job(Base):
 
 class ReviewType(Base):
     __tablename__ = "review_types"
+    __table_args__ = (
+        UniqueConstraint("company_id", "slug", name="uq_review_type_company_slug"),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    slug: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
+    company_id: Mapped[str] = mapped_column(
+        ForeignKey("companies.id"), nullable=False, index=True
+    )
+    slug: Mapped[str] = mapped_column(String(50), nullable=False)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[str] = mapped_column(Text, default="")
     prompt: Mapped[str] = mapped_column(Text, nullable=False)

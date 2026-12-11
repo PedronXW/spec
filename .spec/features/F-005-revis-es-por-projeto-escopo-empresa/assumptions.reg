@@ -1,0 +1,6 @@
+#id	tipo	status	texto
+A-001	A	confirmada	ReviewType ganha company_id (FK companies); revisões base (is_base) são seedadas por empresa e CRUD filtra por company_id do ator
+A-002	A	confirmada	Seleção de revisões do projeto = lista de slugs de ReviewType da mesma empresa; default = as 6 bases
+A-003	A	confirmada	Sem dados de produção relevantes em dev; process_spec legado vazio é apenas removido (sem migração de dados)
+Q-001	Q	confirmada	Empresa sem revisões seedadas: GET /review-types não retorna nada até POST /review-types/seed — seed permanece manual por endpoint (consistente com S010 A-001/Q-001)
+A-004	A	confirmada	Unicidade do slug passa a ser por (company_id, slug); remove unique global para permitir o mesmo slug em empresas diferentes

@@ -126,16 +126,17 @@ def test_ac002_classify_fallback_sem_llm(target_repo):
 
 
 def test_ac003_knowledge_carrega_indice_process_spec_e_regras(target_repo):
-    """AC-003: nó knowledge carrega índice + process_spec + regras do tipo."""
+    """AC-003: nó knowledge carrega índice + review_slugs + regras do tipo."""
     owner = _owner()
     project = _project(owner, target_repo)
     project_id = project["id"]
     hdr = _auth_header(owner["access_token"])
 
     client.post(f"/projects/{project_id}/scan", headers=hdr)
+    client.post("/review-types/seed", headers=hdr)
     client.put(
         f"/projects/{project_id}/config",
-        json={"process_spec": "Sempre TDD."},
+        json={"review_slugs": ["security", "tests"]},
         headers=hdr,
     )
 
@@ -146,7 +147,7 @@ def test_ac003_knowledge_carrega_indice_process_spec_e_regras(target_repo):
     knowledge = data["knowledge"]
     assert knowledge["index"] is not None
     assert "README.md" in knowledge["index"]["files"]
-    assert knowledge["process_spec"] == "Sempre TDD."
+    assert knowledge["review_slugs"] == ["security", "tests"]
     assert knowledge["rules"]["requires_product_design_review"] is True
 
 

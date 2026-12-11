@@ -37,22 +37,21 @@ export default function ProjectDetailPage() {
     enabled: !!id,
   });
 
-  const [processSpec, setProcessSpec] = useState("");
+  const [reviewSlugs, setReviewSlugs] = useState<string[]>([]);
   const [mergePolicy, setMergePolicy] = useState("manual");
-  const [batteryLevel, setBatteryLevel] = useState("full");
   const [hydrated, setHydrated] = useState(false);
   const [configSaved, setConfigSaved] = useState(false);
+  const reviewTypes = useQuery({ queryKey: ["review-types"], queryFn: () => api.listReviewTypes() });
 
   if (config.data && !hydrated) {
-    setProcessSpec(config.data.process_spec ?? "");
+    setReviewSlugs(config.data.review_slugs ?? []);
     setMergePolicy(config.data.merge_policy ?? "manual");
-    setBatteryLevel(config.data.battery_level ?? "full");
     setHydrated(true);
   }
 
   const saveConfig = useMutation({
     mutationFn: () =>
-      api.updateProjectConfig(id, { process_spec: processSpec, merge_policy: mergePolicy, battery_level: batteryLevel }),
+      api.updateProjectConfig(id, { review_slugs: reviewSlugs, merge_policy: mergePolicy }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["project-config", id] });
       setConfigSaved(true);
@@ -183,21 +182,37 @@ export default function ProjectDetailPage() {
           ) : (
             <div className="space-y-3">
               <div>
-                <Label>process_spec</Label>
-                <Textarea value={processSpec} onChange={(e) => setProcessSpec(e.target.value)} rows={4} placeholder="Regras de desenvolvimento, aprovação e revisão..." />
+                <Label>Revisões (prompts)</Label>
+                <div className="space-y-1">
+                  {(reviewTypes.data ?? []).map((rt) => (
+                    <label key={rt.slug} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={reviewSlugs.includes(rt.slug)}
+                        onChange={(e) =>
+                          setReviewSlugs(
+                            e.target.checked
+                              ? [...reviewSlugs, rt.slug]
+                              : reviewSlugs.filter((s) => s !== rt.slug)
+                          )
+                        }
+                      />
+                      <span className="font-medium">{rt.name}</span>
+                      <span className="text-xs text-foreground-muted">{rt.slug}</span>
+                    </label>
+                  ))}
+                  {reviewTypes.data && reviewTypes.data.length === 0 && (
+                    <p className="text-xs text-foreground-muted">
+                      Nenhuma revisão configurada na empresa. Use a página de revisões para semear o catálogo.
+                    </p>
+                  )}
+                </div>
               </div>
               <div>
                 <Label>merge_policy</Label>
                 <Select value={mergePolicy} onChange={(e) => setMergePolicy(e.target.value)}>
                   <option value="manual">manual</option>
                   <option value="auto">auto</option>
-                </Select>
-              </div>
-              <div>
-                <Label>battery_level</Label>
-                <Select value={batteryLevel} onChange={(e) => setBatteryLevel(e.target.value)}>
-                  <option value="full">full</option>
-                  <option value="reduced">reduced</option>
                 </Select>
               </div>
               <div className="flex items-center gap-2">

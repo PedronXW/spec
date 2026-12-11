@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	.venv/bin/python -m pytest tests/test_project_reviews.py::test_ac001_review_type_escopado_por_empresa -q	T-SPEC	proven	ead48fc	0
+AC-002	.venv/bin/python -m pytest tests/test_project_reviews.py::test_ac002_process_spec_vira_selecao_de_revisoes -q	T-SPEC	proven	ead48fc	0
+AC-003	.venv/bin/python -m pytest tests/test_project_reviews.py::test_ac003_battery_level_removido -q	T-SPEC	proven	ead48fc	0
+AC-004	.venv/bin/python -m pytest tests/test_project_reviews.py::test_ac004_review_battery_roda_so_selecionadas -q	T-SPEC	proven	ead48fc	0
+AC-005	.venv/bin/python -m pytest tests/test_project_reviews.py::test_ac005_config_expõe_e_atualiza_seleção -q	T-SPEC	proven	ead48fc	0

@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-002	ReviewType escopado por empresa (company_id); seed e CRUD operam só na empresa do ator	 T-REVIEW
+AC-002	U-001	ProjectConfig.process_spec (texto) substituído por lista de revisões selecionadas (refs a ReviewType da empresa)	 T-CONFIG
+AC-003	U-001	ProjectConfig.battery_level removido em model/schema/service/frontend	 T-CONFIG
+AC-004	U-003	review_battery roda apenas as revisões selecionadas pelo projeto (não list_all global)	 T-BATTERY
+AC-005	U-001	GET/PUT /projects/{id}/config expõe e atualiza a seleção de revisões; frontend refletido	 T-CONFIG

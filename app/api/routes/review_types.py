@@ -23,6 +23,7 @@ router = APIRouter(prefix="/review-types", tags=["review-types"])
 
 def _out(rt) -> dict:
     return {
+        "company_id": rt.company_id,
         "slug": rt.slug,
         "name": rt.name,
         "description": rt.description,
@@ -39,12 +40,12 @@ def _out(rt) -> dict:
 def seed(current: CurrentUserDep) -> list[dict]:
     if current.company_role not in {"owner", "admin"}:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="permissão insuficiente") from None
-    return [_out(rt) for rt in seed_base_reviews()]
+    return [_out(rt) for rt in seed_base_reviews(current.user.company_id)]
 
 
 @router.get("", response_model=list[ReviewTypeOut])
 def list_all(current: CurrentUserDep) -> list[dict]:
-    return [_out(rt) for rt in list_review_types()]
+    return [_out(rt) for rt in list_review_types(current.user.company_id)]
 
 
 @router.post("", response_model=ReviewTypeOut)

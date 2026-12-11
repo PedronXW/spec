@@ -70,7 +70,9 @@ export default function DemandDetailPage() {
   const sector = String(d.classification?.sector ?? "—");
   const projectName = String(d.classification?.project ?? "—");
   const demandType = String(d.classification?.type ?? "—");
-  const processSpec = String((d.knowledge as Record<string, unknown>)?.process_spec ?? "");
+  const reviewSlugs: string[] = Array.isArray((d.knowledge as Record<string, unknown>)?.review_slugs)
+    ? ((d.knowledge as Record<string, unknown>).review_slugs as string[])
+    : [];
 
   return (
     <div className="space-y-6">
@@ -133,9 +135,9 @@ export default function DemandDetailPage() {
             <p><span className="text-foreground-muted">Setor:</span> {sector}</p>
             <p><span className="text-foreground-muted">Projeto:</span> {projectName}</p>
             <p><span className="text-foreground-muted">Tipo:</span> {demandType}</p>
-            {processSpec && (
+            {reviewSlugs.length > 0 && (
               <div className="rounded-md bg-surface-2 p-2 text-xs">
-                <span className="font-medium">process_spec:</span> {processSpec}
+                <span className="font-medium">Revisões:</span> {reviewSlugs.join(", ")}
               </div>
             )}
           </CardBody>

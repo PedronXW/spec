@@ -63,9 +63,8 @@ export interface ProjectMember {
 }
 
 export interface ProjectConfig {
-  process_spec: string;
+  review_slugs: string[];
   merge_policy: string;
-  battery_level: string;
   types: Record<string, { requires_product_design_review: boolean }>;
   repo_private: boolean;
   repo_name: string;
@@ -144,6 +143,7 @@ export interface DemandDetail extends Demand {
 }
 
 export interface ReviewType {
+  company_id: string;
   slug: string;
   name: string;
   description: string;
