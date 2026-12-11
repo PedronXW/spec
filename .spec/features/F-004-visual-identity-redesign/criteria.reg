@@ -1,0 +1,13 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	globals.css define paleta dark-only violeta/índigo com tokens @theme; fallback light removido	 T-SPEC
+AC-002	U-001	Fonte Inter via next/font/google aplicada como --font-sans	 T-SPEC
+AC-003	U-002	ui.tsx exporta Button/Card/CardHeader/CardBody/Badge/Input/Textarea/Select/Label/Spinner/EmptyState/Modal no tema dark	 T-SPEC
+AC-004	U-003	sidebar.tsx usa ícones lucide e item ativo violeta/índigo; sem light mode	 T-SPEC
+AC-005	U-003	(panel)/layout.tsx mantém painel com fundo escuro usando novo Sidebar	 T-SPEC
+AC-006	U-004	login e register em split-screen com branding violeta/índigo	 T-SPEC
+AC-007	U-005	page.tsx global, projetos/page.tsx e projetos/[id]/page.tsx usam componentes/cards do tema dark	 T-SPEC
+AC-008	U-005	project-charts.tsx usa cores do tema (stroke/fill violeta, tooltip dark)	 T-SPEC
+AC-009	U-006	demandas/[id]/page.tsx estilizada no novo tema	 T-SPEC
+AC-010	U-001	lib/status.ts repaleta os 13 status para o tema dark (labels preservados)	 T-SPEC
+AC-011	U-002	lucide-react adicionado ao package.json e usado em sidebar/empty states/modal	 T-SPEC
+AC-012	U-001	Frontend compila e passa no lint (build+lint) com a nova identidade	 T-SPEC

@@ -1,0 +1,11 @@
+#id	tipo	status	texto
+A-001	A	confirmada	Prova mecânica dos ACs = npm run build + npm run lint (sem infra E2E; testes unitários leves se necessário)
+A-002	A	confirmada	lucide-react (tree-shakeable) para ícones; next/font/google para Inter
+A-003	A	confirmada	Dark-only: fallback prefers-color-scheme light removido
+A-004	A	confirmada	Páginas usam apenas componentes de ui.tsx; gráficos recharts com cores do tema
+A-005	A	confirmada	Backend não muda; frontend/lib/auth.ts (pré-existente) não é tocado
+Q-001	Q	confirmada	Direção dark moderno, primária violeta/índigo, fonte Inter, ícones lucide-react
+Q-002	Q	confirmada	Dark-only (sem light fallback)
+Q-003	Q	confirmada	Auth em split-screen com branding
+Q-004	Q	confirmada	Prova por build+lint
+Q-005	Q	confirmada	1 spec única cobrindo todo o redesign
