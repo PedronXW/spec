@@ -1,0 +1,10 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	.venv/bin/python -m pytest tests/test_compose_stack.py::test_ac001_servicos_completos_e_sem_ollama	T-COMPOSE	proven	f83fd84	0
+AC-002	.venv/bin/python -m pytest tests/test_compose_stack.py::test_ac002_mapeamento_de_portas	T-COMPOSE	proven	f83fd84	0
+AC-003	.venv/bin/python -m pytest tests/test_compose_stack.py::test_ac003_imagens_backend_worker_frontend	T-DOCKER	proven	f83fd84	0
+AC-004	.venv/bin/python -m pytest tests/test_compose_stack.py::test_ac004_depends_on_e_healthchecks	T-COMPOSE	proven	f83fd84	0
+AC-005	.venv/bin/python -m pytest tests/test_compose_stack.py::test_ac005_sem_credential_hardcoded	T-SECRETS	proven	f83fd84	0
+AC-006	.venv/bin/python -m pytest tests/test_compose_stack.py::test_ac006_env_example_documenta_variaveis	T-ENV	proven	f83fd84	0
+AC-007	.venv/bin/python -m pytest tests/test_compose_stack.py::test_ac007_compose_parsiavel_e_validavel	T-TEST	proven	f83fd84	0
+AC-008	.venv/bin/python -m pytest tests/test_compose_stack.py::test_ac008_wiring_de_env	T-ENV	proven	f83fd84	0
+AC-009	.venv/bin/python -m pytest tests/test_compose_stack.py::test_ac009_documentacao_compose	T-DOCS	proven	f83fd84	0

@@ -1,0 +1,9 @@
+AC-001	U-001	docker-compose.yaml na raiz com serviços postgres/redis/langfuse/langfuse-worker/clickhouse/minio/backend/worker/frontend e sem serviço ollama	 T-COMPOSE
+AC-002	U-001	mapeamentos de porta 5433:5432, 6379:6379, 3000:3000, 8000:8000, 3001:3000	 T-COMPOSE
+AC-003	U-002	backend/worker usam mesma imagem (Dockerfile raiz); frontend usa frontend/Dockerfile	 T-DOCKER
+AC-004	U-002	depends_on + healthcheck: backend/worker→postgres+redis; langfuse*→postgres+redis+clickhouse+minio	 T-COMPOSE
+AC-005	U-003	sem credencial hardcoded no compose nem nos Dockerfiles; valores via interpolação ${VAR:-default}	 T-SECRETS
+AC-006	U-003	.env.example na raiz documenta variáveis consumidas pelo compose	 T-ENV
+AC-007	U-004	teste de estrutura parseia docker-compose.yaml e valida serviços/portas/healthchecks/depends_on/sem segredo; roda via pytest sem Docker	 T-TEST
+AC-008	U-002	backend/worker conectam via nomes dos serviços; frontend com NEXT_PUBLIC_API_URL e NEXTAUTH_URL corretos	 T-ENV
+AC-009	U-001	docs/features/F-001-compose-full-stack.md + README documentam subida, endpoints e LLM externo (Ollama)	 T-DOCS

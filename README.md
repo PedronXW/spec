@@ -83,6 +83,25 @@ npm run dev                         # http://localhost:3000
 
 O painel usa um proxy (`/api/backend/*`) para a API — sem conflito de CORS.
 
+### Subida com Docker Compose (tudo em um comando)
+
+Com Docker + Compose v2 e o **Ollama rodando no host** (`:11434`), suba a stack
+completa — Postgres, Redis, Langfuse, backend, worker e frontend:
+
+```bash
+cp .env.example .env   # ajuste JWT_SECRET, GITHUB_TOKEN, NEXTAUTH_SECRET
+docker compose up --build
+```
+
+Endpoints: API `http://localhost:8000/docs` · painel `http://localhost:3001` ·
+Langfuse `http://localhost:3000`. Portas: postgres `5433`, redis `6379`,
+langfuse `3000`, backend `8000`, frontend `3001`. O Ollama é alcançado via
+`host.docker.internal:11434` (fica fora do compose). Detalhes em
+[`docs/features/F-001-compose-full-stack.md`](./docs/features/F-001-compose-full-stack.md).
+
+> O compose ocupa a porta `3000` (Langfuse) e `5433` (Postgres) — pare o dev
+> local (`uvicorn`/`npm run dev`/containers antigos) antes de subir.
+
 ### 3. Testes e qualidade
 
 ```bash

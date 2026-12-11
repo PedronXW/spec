@@ -1,0 +1,4 @@
+A-001	A	confirmed	Ollama fica fora do compose; containers alcançam o host via host.docker.internal (extra_hosts host-gateway)
+A-002	A	confirmed	frontend publica em 3001 porque 3000 é usada pelo Langfuse
+A-003	A	confirmed	Postgres publica em 5433 (host) por convenção local existente
+Q-001	Q	confirmed	Stack Langfuse (web + worker + clickhouse + minio) segue o padrão oficial v4
