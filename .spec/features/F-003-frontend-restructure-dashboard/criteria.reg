@@ -1,0 +1,10 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	Menu lateral exibe apenas Dashboard, Projetos e Configurações de usuário	 T-SPEC
+AC-002	U-002	GET /projects filtra por acesso do usuário (owner/admin empresa vê tudo; demais só membership)	 T-SPEC
+AC-003	U-003	Dashboard /projetos/[id] exibe nome, repo_description, repo_url, contadores e gráficos	 T-SPEC
+AC-004	U-003	Dashboard do projeto lista demandas do projeto com ação Nova demanda	 T-SPEC
+AC-005	U-005	Dashboard do projeto dá acesso aos membros do projeto	 T-SPEC
+AC-006	U-004	Página /configuracoes exibe perfil (email e cargo) via GET /users/me	 T-SPEC
+AC-007	U-004	POST /auth/change-password atualiza senha com atual correta; senha incorreta falha	 T-SPEC
+AC-008	U-004	Página /configuracoes permite Sair (signOut para /login)	 T-SPEC
+AC-009	U-003	Frontend compila e passa no lint com gráficos (recharts) e novas rotas	 T-SPEC

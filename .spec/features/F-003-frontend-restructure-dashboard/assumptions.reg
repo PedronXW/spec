@@ -1,0 +1,9 @@
+#id	tipo	status	texto
+A-001	A	confirmada	A descrição do projeto vem de repo_description do ProjectConfig (sem campo novo em projects)
+A-002	A	confirmada	Prova mecânica de frontend = npm run build + npm run lint; backend = pytest
+A-003	A	confirmada	Gráficos implementados com recharts (nova dependência no frontend)
+A-004	A	confirmada	Filtro de acesso do GET /projects: owner/admin da empresa vêem todos; demais só membership
+A-005	A	confirmada	Dashboard do projeto acessível a quem tem acesso (member inclui); config restrita a owner/admin
+Q-001	Q	confirmada	Dividir em 2 specs (Spec 1 = sidebar+dashboard+config+filtro; Spec 2 = revisões por projeto)
+Q-002	Q	confirmada	Revisões e membros devem ser por projeto, não globais; revisões ficam na Spec 2
+Q-003	Q	confirmada	Descrição do projeto vem de repo_description
