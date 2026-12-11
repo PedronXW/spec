@@ -88,9 +88,9 @@ export default function ProjectDetailPage() {
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-xl font-bold">{project.data?.name}</h1>
-          <p className="text-sm text-slate-500">{project.data?.repo_url}</p>
+          <p className="text-sm text-foreground-muted">{project.data?.repo_url}</p>
           {project.data?.description && (
-            <p className="mt-1 text-sm text-slate-600">{project.data.description}</p>
+            <p className="mt-1 text-sm text-foreground-muted">{project.data.description}</p>
           )}
         </div>
         <Button onClick={() => setOpen(true)}>Nova demanda</Button>
@@ -132,16 +132,16 @@ export default function ProjectDetailPage() {
           ) : allDemands.length === 0 ? (
             <EmptyState title="Nenhuma demanda neste projeto" description="Crie a primeira demanda" />
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="divide-y divide-edge-soft">
               {allDemands.map((d) => (
                 <Link
                   key={d.id}
                   href={`/demandas/${d.id}`}
-                  className="flex items-center justify-between py-2 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  className="flex items-center justify-between py-2 hover:bg-surface-2"
                 >
                   <div>
                     <p className="text-sm font-medium">{d.title}</p>
-                    <p className="text-xs text-slate-500">{d.sector || "sem setor"}</p>
+                    <p className="text-xs text-foreground-muted">{d.sector || "sem setor"}</p>
                   </div>
                   <StatusBadge status={d.status} />
                 </Link>
@@ -157,15 +157,15 @@ export default function ProjectDetailPage() {
           {members.isLoading ? (
             <Spinner />
           ) : members.isError ? (
-            <p className="text-sm text-slate-500">Sem acesso à lista de membros.</p>
+            <p className="text-sm text-foreground-muted">Sem acesso à lista de membros.</p>
           ) : members.data?.length === 0 ? (
             <EmptyState title="Nenhum membro" />
           ) : (
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+            <ul className="divide-y divide-edge-soft">
               {members.data?.map((m) => (
                 <li key={m.id} className="flex items-center justify-between py-2">
                   <span className="text-sm">{m.email}</span>
-                  <span className="text-xs text-slate-500">{m.role}</span>
+                  <span className="text-xs text-foreground-muted">{m.role}</span>
                 </li>
               ))}
             </ul>
@@ -179,7 +179,7 @@ export default function ProjectDetailPage() {
           {config.isLoading ? (
             <Spinner />
           ) : config.isError ? (
-            <p className="text-sm text-slate-500">Sem acesso à configuração do projeto.</p>
+            <p className="text-sm text-foreground-muted">Sem acesso à configuração do projeto.</p>
           ) : (
             <div className="space-y-3">
               <div>
@@ -204,7 +204,7 @@ export default function ProjectDetailPage() {
                 <Button onClick={() => saveConfig.mutate()} disabled={saveConfig.isPending}>
                   {saveConfig.isPending ? "Salvando..." : "Salvar"}
                 </Button>
-                {configSaved && <span className="text-xs text-emerald-600">Salvo ✓</span>}
+                {configSaved && <span className="text-xs text-success">Salvo ✓</span>}
               </div>
             </div>
           )}
@@ -227,7 +227,7 @@ export default function ProjectDetailPage() {
             <Label>Descrição</Label>
             <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} />
           </div>
-          {error && <p className="text-xs text-red-600">{error}</p>}
+          {error && <p className="text-xs text-danger">{error}</p>}
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setOpen(false)}>Cancelar</Button>
             <Button type="submit" disabled={create.isPending}>{create.isPending ? "Criando..." : "Criar"}</Button>
@@ -243,7 +243,7 @@ function StatCard({ label, value }: { label: string; value: number }) {
     <Card>
       <CardBody>
         <p className="text-2xl font-bold">{value}</p>
-        <p className="text-xs text-slate-500">{label}</p>
+        <p className="text-xs text-foreground-muted">{label}</p>
       </CardBody>
     </Card>
   );

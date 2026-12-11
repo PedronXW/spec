@@ -6,10 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:theme": "node scripts/check-theme-tokens.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
+    "lucide-react": "^0.511.0",
     "next": "16.5.1",
     "next-auth": "^5.0.0-beta.32",
     "react": "19.3.1",

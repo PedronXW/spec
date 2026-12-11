@@ -62,7 +62,7 @@ export default function ReviewTypesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold">Revisões automáticas</h1>
-          <p className="text-sm text-slate-500">Tipos de revisão executados pela bateria na esteira</p>
+          <p className="text-sm text-foreground-muted">Tipos de revisão executados pela bateria na esteira</p>
         </div>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={() => seed.mutate()} disabled={seed.isPending}>
@@ -92,9 +92,9 @@ export default function ReviewTypesPage() {
                   {rt.blocking_severities.map((sev: string) => (
                     <Badge key={sev} className={severityColor(sev)}>bloqueia {sev}</Badge>
                   ))}
-                  {rt.blocking_severities.length === 0 && <span className="text-xs text-slate-400">não bloqueia</span>}
+                  {rt.blocking_severities.length === 0 && <span className="text-xs text-foreground-dim">não bloqueia</span>}
                 </div>
-                <p className="line-clamp-2 text-xs text-slate-500">{rt.prompt}</p>
+                <p className="line-clamp-2 text-xs text-foreground-muted">{rt.prompt}</p>
               </CardBody>
             </Card>
           ))}
@@ -125,7 +125,7 @@ export default function ReviewTypesPage() {
             <Label>Prompt</Label>
             <Textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} required />
           </div>
-          {error && <p className="text-xs text-red-600">{error}</p>}
+          {error && <p className="text-xs text-danger">{error}</p>}
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setOpen(false)}>Cancelar</Button>
             <Button type="submit" disabled={create.isPending}>{create.isPending ? "Criando..." : "Criar"}</Button>

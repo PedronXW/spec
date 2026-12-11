@@ -43,19 +43,19 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-bold">Configurações de usuário</h1>
-        <p className="text-sm text-slate-500">Perfil, senha e sessão</p>
+        <p className="text-sm text-foreground-muted">Perfil, senha e sessão</p>
       </div>
 
       <Card>
         <CardHeader title="Perfil" />
         <CardBody className="space-y-2">
           <p className="text-sm">
-            <span className="text-slate-500">Email:</span>{" "}
+            <span className="text-foreground-muted">Email:</span>{" "}
             <span className="font-medium">{me.data?.email}</span>
           </p>
           <p className="text-sm">
-            <span className="text-slate-500">Cargo na empresa:</span>{" "}
-            <Badge className="bg-blue-100 text-blue-700">{me.data?.company_role ?? "—"}</Badge>
+            <span className="text-foreground-muted">Cargo na empresa:</span>{" "}
+            <Badge className="bg-primary-soft text-primary">{me.data?.company_role ?? "—"}</Badge>
           </p>
         </CardBody>
       </Card>
@@ -89,12 +89,12 @@ export default function SettingsPage() {
                 minLength={8}
               />
             </div>
-            {error && <p className="text-xs text-red-600">{error}</p>}
+            {error && <p className="text-xs text-danger">{error}</p>}
             <div className="flex items-center gap-2">
               <Button type="submit" disabled={change.isPending}>
                 {change.isPending ? "Alterando..." : "Alterar senha"}
               </Button>
-              {saved && <span className="text-xs text-emerald-600">Salvo ✓</span>}
+              {saved && <span className="text-xs text-success">Salvo ✓</span>}
             </div>
           </form>
         </CardBody>

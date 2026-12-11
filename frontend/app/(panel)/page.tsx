@@ -1,8 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { FolderOpen, GitPullRequest, Inbox, Rocket } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import type { ReactNode } from "react";
 
 import { Card, CardBody, CardHeader, EmptyState, Spinner } from "@/components/ui";
 import { StatusBadge } from "@/components/status-badge";
@@ -39,28 +41,28 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold">Dashboard</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-xl font-bold text-foreground">Dashboard</h1>
+        <p className="text-sm text-foreground-muted">
           Bem-vindo, {session?.user?.email}
         </p>
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Projetos" value={projects.data?.length ?? 0} />
-        <StatCard label="Demandas ativas" value={active.length} />
-        <StatCard label="Em revisão humana" value={inReview.length} />
-        <StatCard label="Aprovadas" value={approved.length} />
+        <StatCard icon={<FolderOpen className="h-4 w-4" />} label="Projetos" value={projects.data?.length ?? 0} />
+        <StatCard icon={<Rocket className="h-4 w-4" />} label="Demandas ativas" value={active.length} />
+        <StatCard icon={<GitPullRequest className="h-4 w-4" />} label="Em revisão humana" value={inReview.length} />
+        <StatCard icon={<Inbox className="h-4 w-4" />} label="Aprovadas" value={approved.length} />
       </div>
 
       {failures.length > 0 && (
-        <Card className="border-amber-300">
+        <Card className="border-warning/40">
           <CardHeader title="Precisa de atenção" subtitle="Demandas com falha na esteira ou revisão pediu mudanças" />
           <CardBody>
             <ul className="space-y-2">
               {failures.slice(0, 5).map((d) => (
                 <li key={d.id}>
-                  <Link href={`/demandas/${d.id}`} className="flex items-center justify-between rounded-md p-2 hover:bg-slate-50 dark:hover:bg-slate-800">
-                    <span className="text-sm">{d.title}</span>
+                  <Link href={`/demandas/${d.id}`} className="flex items-center justify-between rounded-lg p-2 hover:bg-surface-2">
+                    <span className="text-sm text-foreground">{d.title}</span>
                     <StatusBadge status={d.status} />
                   </Link>
                 </li>
@@ -71,17 +73,17 @@ export default function DashboardPage() {
       )}
 
       <Card>
-        <CardHeader title="Demandas recentes" action={<Link href="/projetos" className="text-xs text-blue-600 hover:underline">Ver projetos</Link>} />
+        <CardHeader title="Demandas recentes" action={<Link href="/projetos" className="text-xs text-primary hover:underline">Ver projetos</Link>} />
         <CardBody>
           {allDemands.length === 0 ? (
             <EmptyState title="Nenhuma demanda ainda" description="Crie uma demanda para começar" />
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="divide-y divide-edge-soft">
               {allDemands.slice(0, 8).map((d) => (
-                <Link key={d.id} href={`/demandas/${d.id}`} className="flex items-center justify-between py-2 hover:bg-slate-50 dark:hover:bg-slate-800">
+                <Link key={d.id} href={`/demandas/${d.id}`} className="flex items-center justify-between py-2 hover:bg-surface-2">
                   <div>
-                    <p className="text-sm font-medium">{d.title}</p>
-                    <p className="text-xs text-slate-500">{d.sector || "—"}</p>
+                    <p className="text-sm font-medium text-foreground">{d.title}</p>
+                    <p className="text-xs text-foreground-muted">{d.sector || "—"}</p>
                   </div>
                   <StatusBadge status={d.status} />
                 </Link>
@@ -94,12 +96,15 @@ export default function DashboardPage() {
   );
 }
 
-function StatCard({ label, value }: { label: string; value: number }) {
+function StatCard({ label, value, icon }: { label: string; value: number; icon: ReactNode }) {
   return (
     <Card>
       <CardBody>
-        <p className="text-2xl font-bold">{value}</p>
-        <p className="text-xs text-slate-500">{label}</p>
+        <div className="flex items-center gap-2 text-foreground-muted">
+          {icon}
+          <p className="text-xs">{label}</p>
+        </div>
+        <p className="mt-2 text-2xl font-bold text-foreground">{value}</p>
       </CardBody>
     </Card>
   );

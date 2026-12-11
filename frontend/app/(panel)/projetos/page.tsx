@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FolderPlus, ScanLine } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -64,10 +65,13 @@ export default function ProjectsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold">Projetos</h1>
-          <p className="text-sm text-slate-500">Projetos cadastrados na sua empresa</p>
+          <h1 className="text-xl font-bold text-foreground">Projetos</h1>
+          <p className="text-sm text-foreground-muted">Projetos cadastrados na sua empresa</p>
         </div>
-        <Button onClick={() => setOpen(true)}>Novo projeto</Button>
+        <Button onClick={() => setOpen(true)}>
+          <FolderPlus className="h-4 w-4" />
+          Novo projeto
+        </Button>
       </div>
 
       {projects.data?.length === 0 ? (
@@ -81,13 +85,14 @@ export default function ProjectsPage() {
                 subtitle={p.repo_url}
                 action={
                   <Button variant="secondary" onClick={() => scan.mutate(p.id)} disabled={scan.isPending}>
+                    <ScanLine className="h-4 w-4" />
                     {scan.isPending ? "Escaneando..." : "Scan"}
                   </Button>
                 }
               />
               <CardBody>
-                <p className="mb-2 text-xs text-slate-500">Tipo: {p.type}</p>
-                <Link href={`/projetos/${p.id}`} className="text-xs text-blue-600 hover:underline">
+                <p className="mb-2 text-xs text-foreground-muted">Tipo: {p.type}</p>
+                <Link href={`/projetos/${p.id}`} className="text-xs text-primary hover:underline">
                   Ver detalhes e config →
                 </Link>
               </CardBody>
@@ -114,7 +119,7 @@ export default function ProjectsPage() {
               type="checkbox"
               checked={createRepoMode}
               onChange={(e) => setCreateRepoMode(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300"
+              className="h-4 w-4 rounded border-edge"
             />
             Criar novo repositório (privado)
           </label>
@@ -145,7 +150,7 @@ export default function ProjectsPage() {
               <option value="data_engineering">data_engineering</option>
             </Select>
           </div>
-          {error && <p className="text-xs text-red-600">{error}</p>}
+          {error && <p className="text-xs text-danger">{error}</p>}
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setOpen(false)}>Cancelar</Button>
             <Button type="submit" disabled={create.isPending}>{create.isPending ? "Criando..." : "Criar"}</Button>

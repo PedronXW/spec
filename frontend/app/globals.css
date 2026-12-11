@@ -1,26 +1,60 @@
 @import "tailwindcss";
 
+/* ============================================================
+   Identidade visual — dark-only, primária violeta/índigo.
+   Tokens @theme do Tailwind v4 (classes bg-, text-, border-).
+   ============================================================ */
+
+@theme {
+  /* fundos */
+  --color-background: #0b0b14;
+  --color-surface: #131322;
+  --color-surface-2: #1a1a2e;
+
+  /* bordas / linhas */
+  --color-edge: #26263f;
+  --color-edge-soft: #1f1f36;
+
+  /* texto */
+  --color-foreground: #e8e8f0;
+  --color-foreground-muted: #9b9bb0;
+  --color-foreground-dim: #6f6f85;
+
+  /* primária violeta/índigo */
+  --color-primary: #7c5cff;
+  --color-primary-hover: #8f72ff;
+  --color-primary-soft: rgba(124, 92, 255, 0.16);
+  --color-primary-glow: rgba(124, 92, 255, 0.45);
+
+  /* sucesso / atenção / erro */
+  --color-success: #34d399;
+  --color-success-soft: rgba(52, 211, 153, 0.16);
+  --color-success-strong: #059669;
+  --color-warning: #fbbf24;
+  --color-warning-soft: rgba(251, 191, 36, 0.16);
+  --color-danger: #fb7185;
+  --color-danger-soft: rgba(251, 113, 133, 0.16);
+  --color-danger-strong: #e11d48;
+
+  /* info / neutros */
+  --color-info: #60a5fa;
+  --color-info-soft: rgba(96, 165, 250, 0.16);
+  --color-neutral: #94a3b8;
+  --color-neutral-soft: rgba(148, 163, 184, 0.16);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-primary-glow);
 }
