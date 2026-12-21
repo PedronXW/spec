@@ -1,6 +1,6 @@
 "use client";
 
-import { Boxes, LayoutGrid, LogOut, Settings } from "lucide-react";
+import { Boxes, Building2, FileCheck2, LayoutGrid, LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -10,6 +10,8 @@ import { cn } from "./cn";
 const NAV = [
   { href: "/", label: "Dashboard", icon: LayoutGrid },
   { href: "/projetos", label: "Projetos", icon: Boxes },
+  { href: "/empresa", label: "Empresa", icon: Building2 },
+  { href: "/revisoes", label: "Revisões", icon: FileCheck2 },
   { href: "/configuracoes", label: "Configurações de usuário", icon: Settings },
 ];
 

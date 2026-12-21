@@ -1,12 +1,18 @@
-"""Serviço de company (membros)."""
+"""Serviço de company (empresa e membros)."""
 
-from app.db.models import User
+from sqlalchemy import func, select
+
+from app.db.models import Company, User
 from app.db.session import SessionLocal
 from app.domain.enums import CompanyRole
 from app.repositories.user import UserRepository
 from app.services.auth import DuplicateEmailError
-from app.services.rbac import PermissionDenied
+from app.services.rbac import NotFound, PermissionDenied, require_company_role
 from app.services.security import hash_password
+
+
+class CompanyRuleError(Exception):
+    pass
 
 
 def _create_member_in_company(
@@ -57,8 +63,6 @@ def add_company_member(
 
 def list_company_members(actor: User) -> list[dict]:
     """Lista os membros da company (owner/admin)."""
-    from sqlalchemy import select
-
     if actor.company_id is None:
         raise PermissionDenied()
     if actor.company_role not in {CompanyRole.owner.value, CompanyRole.admin.value}:
@@ -77,3 +81,114 @@ def list_company_members(actor: User) -> list[dict]:
             }
             for u in users
         ]
+
+
+def get_company(actor: User) -> dict:
+    """Info da empresa do ator (qualquer membro autenticado)."""
+    if actor.company_id is None:
+        raise PermissionDenied()
+    with SessionLocal() as db:
+        company = db.get(Company, actor.company_id)
+        if company is None:
+            raise NotFound()
+        count = db.scalar(
+            select(func.count()).select_from(User).where(User.company_id == actor.company_id)
+        )
+        return {
+            "id": company.id,
+            "name": company.name,
+            "members_count": count or 0,
+        }
+
+
+def update_company(actor: User, name: str) -> dict:
+    """Atualiza o nome da empresa (owner/admin)."""
+    require_company_role(actor, {CompanyRole.owner.value, CompanyRole.admin.value})
+    with SessionLocal() as db:
+        company = db.get(Company, actor.company_id)
+        if company is None:
+            raise NotFound()
+        company.name = name
+        count = db.scalar(
+            select(func.count()).select_from(User).where(User.company_id == actor.company_id)
+        )
+        db.commit()
+        return {
+            "id": company.id,
+            "name": company.name,
+            "members_count": count or 0,
+        }
+
+
+def _count_owners(db, company_id: str) -> int:
+    return db.scalar(
+        select(func.count())
+        .select_from(User)
+        .where(User.company_id == company_id, User.company_role == CompanyRole.owner.value)
+    ) or 0
+
+
+def update_member_role(actor: User, target_user_id: str, new_role: str) -> dict:
+    """Muda o cargo de um membro da company (owner/admin, com regras)."""
+    require_company_role(actor, {CompanyRole.owner.value, CompanyRole.admin.value})
+    role = CompanyRole(new_role)
+    is_owner_actor = actor.company_role == CompanyRole.owner.value
+
+    if role is CompanyRole.owner and not is_owner_actor:
+        raise PermissionDenied("apenas o owner pode designar owners")
+    if role is CompanyRole.admin and not is_owner_actor:
+        raise PermissionDenied("apenas o owner pode designar admins")
+
+    with SessionLocal() as db:
+        target = UserRepository(db).get_by_id(target_user_id)
+        if target is None or target.company_id != actor.company_id:
+            raise NotFound()
+
+        if actor.id == target_user_id:
+            raise CompanyRuleError("não é possível mudar o próprio cargo")
+
+        if target.company_role == CompanyRole.owner.value and not is_owner_actor:
+            raise PermissionDenied("apenas o owner pode alterar o cargo de um owner")
+
+        if target.company_role == CompanyRole.owner.value and role is not CompanyRole.owner:
+            if _count_owners(db, actor.company_id) <= 1:
+                raise CompanyRuleError("não é possível rebaixar o último owner")
+
+        target.company_role = role.value
+        db.commit()
+        return {
+            "id": target.id,
+            "email": target.email,
+            "company_id": target.company_id,
+            "company_role": target.company_role,
+        }
+
+
+def remove_member(actor: User, target_user_id: str) -> dict:
+    """Remove um membro da company (owner/admin, com regras)."""
+    require_company_role(actor, {CompanyRole.owner.value, CompanyRole.admin.value})
+    is_owner_actor = actor.company_role == CompanyRole.owner.value
+
+    with SessionLocal() as db:
+        if actor.id == target_user_id:
+            raise CompanyRuleError("não é possível remover a si mesmo")
+
+        target = UserRepository(db).get_by_id(target_user_id)
+        if target is None or target.company_id != actor.company_id:
+            raise NotFound()
+
+        if target.company_role == CompanyRole.owner.value:
+            if not is_owner_actor:
+                raise PermissionDenied("apenas o owner pode remover um owner")
+            if _count_owners(db, actor.company_id) <= 1:
+                raise CompanyRuleError("não é possível remover o último owner")
+
+        result = {
+            "id": target.id,
+            "email": target.email,
+            "company_id": target.company_id,
+            "company_role": target.company_role,
+        }
+        db.delete(target)
+        db.commit()
+        return result

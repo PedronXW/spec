@@ -1,0 +1,10 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	GET /company retorna id, name e members_count da empresa do ator (qualquer membro autenticado)	 T-COMPANY
+AC-002	U-001	PUT /company atualiza o name (owner/admin); demais cargos 403; nome não vazio	 T-COMPANY
+AC-003	U-001	PUT /company/members/{user_id}/role muda cargo com regras (só owner designa owner/admin; não rebaixa o último owner)	 T-MEMBERS
+AC-004	U-001	DELETE /company/members/{user_id} remove membro (owner/admin; nunca a si mesmo nem o último owner); memberships removidas	 T-MEMBERS
+AC-005	U-002	DELETE /review-types/{slug} remove tipo da empresa e limpa o slug órfão dos ProjectConfig; 404 se não pertence à empresa	 T-REVIEWTYPES
+AC-006	U-001	Sidebar expõe "Empresa" (→ /empresa) e "Revisões" (→ /revisoes)	 T-FRONT
+AC-007	U-001	/empresa mostra nome (editável) e membros com adicionar/mudar cargo/remover	 T-FRONT
+AC-008	U-002	/revisoes ("Revisões (empresa)") permite criar/editar/excluir com confirmação; seed permanece	 T-FRONT
+AC-009	U-003	Página do projeto com abas e aba "Revisões" dedicada; aponta para /revisoes quando catálogo vazio	 T-FRONT

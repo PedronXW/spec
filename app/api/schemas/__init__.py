@@ -49,6 +49,28 @@ class AddCompanyMemberRequest(BaseModel):
     company_role: CompanyRole
 
 
+class CompanyOut(BaseModel):
+    id: str
+    name: str
+    members_count: int
+
+
+class CompanyUpdate(BaseModel):
+    name: str = Field(min_length=1)
+
+    @field_validator("name")
+    @classmethod
+    def _name_not_blank(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("nome não pode ser vazio")
+        return v
+
+
+class MemberRoleUpdate(BaseModel):
+    company_role: CompanyRole
+
+
 class AddProjectMemberRequest(BaseModel):
     email: EmailStr
     role: ProjectRole

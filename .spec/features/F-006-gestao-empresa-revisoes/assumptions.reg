@@ -1,0 +1,6 @@
+#id	tipo	status	texto
+A-001	A	confirmada	GET /company acessível a qualquer membro autenticado (exibe o nome da empresa); listar/editar membros continua exigindo owner/admin
+A-002	A	confirmada	Remover membro faz delete da row do user; ProjectMembership já tem cascade all, delete-orphan (demandas não referenciam o user criador)
+A-003	A	confirmada	DELETE /review-types/{slug} limpa o slug de ProjectConfig.review_slugs (JSON) de todos os projetos da mesma empresa; sem migração
+A-004	A	confirmada	A aba "Revisões" do projeto é reorganização visual da página existente (mesma API GET/PUT /projects/{id}/config)
+Q-001	Q	confirmada	Promover owner: apenas o owner cria/designa owner; regra segue add_company_member (owner não-owner bloqueado)

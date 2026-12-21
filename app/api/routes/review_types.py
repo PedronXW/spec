@@ -13,6 +13,7 @@ from app.services.review_type import (
     DuplicateReviewTypeError,
     ReviewTypeNotFound,
     create_review_type,
+    delete_review_type,
     list_review_types,
     seed_base_reviews,
     update_review_type,
@@ -87,3 +88,13 @@ def update(slug: str, payload: ReviewTypeUpdate, current: CurrentUserDep) -> dic
     except ReviewTypeNotFound:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="review type não encontrado") from None
     return _out(rt)
+
+
+@router.delete("/{slug}", response_model=ReviewTypeOut)
+def remove(slug: str, current: CurrentUserDep) -> dict:
+    try:
+        return delete_review_type(current.user, slug)
+    except PermissionDenied:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="permissão insuficiente") from None
+    except ReviewTypeNotFound:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="review type não encontrado") from None

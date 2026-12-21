@@ -2,6 +2,7 @@
 import { ApiClient } from "./client";
 import type {
   AuthResponse,
+  Company,
   Demand,
   DemandDetail,
   DemandStatus,
@@ -77,6 +78,18 @@ export class ApiEndpoints {
   listCompanyMembers() {
     return this.api.get<UserOut[]>("/company/members");
   }
+  getCompany() {
+    return this.api.get<Company>("/company");
+  }
+  updateCompany(name: string) {
+    return this.api.put<Company>("/company", { name });
+  }
+  updateCompanyMemberRole(userId: string, companyRole: string) {
+    return this.api.put<UserOut>(`/company/members/${userId}/role`, { company_role: companyRole });
+  }
+  removeCompanyMember(userId: string) {
+    return this.api.delete<UserOut>(`/company/members/${userId}`);
+  }
 
   // projects
   listProjects() {
@@ -151,5 +164,8 @@ export class ApiEndpoints {
   }
   updateReviewType(slug: string, p: Partial<ReviewType>) {
     return this.api.put<ReviewType>(`/review-types/${slug}`, p);
+  }
+  deleteReviewType(slug: string) {
+    return this.api.delete<ReviewType>(`/review-types/${slug}`);
   }
 }

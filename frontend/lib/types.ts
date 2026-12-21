@@ -40,6 +40,12 @@ export interface UserOut {
   company_role: CompanyRole;
 }
 
+export interface Company {
+  id: string;
+  name: string;
+  members_count: number;
+}
+
 export interface AuthResponse {
   access_token: string;
   refresh_token: string;

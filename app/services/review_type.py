@@ -156,6 +156,49 @@ def update_review_type(
         return rt
 
 
+def delete_review_type(actor, slug: str) -> dict:
+    """Remove um ReviewType da empresa e limpa o slug órfão dos ProjectConfig."""
+    from sqlalchemy import select
+
+    from app.db.models import Project, ProjectConfig
+    from app.services.rbac import can_manage_review_types
+
+    if not can_manage_review_types(actor):
+        raise PermissionDenied()
+
+    with SessionLocal() as db:
+        repo = ReviewTypeRepository(db)
+        rt = repo.get_by_slug(actor.company_id, slug)
+        if rt is None:
+            raise ReviewTypeNotFound()
+
+        result = {
+            "company_id": rt.company_id,
+            "slug": rt.slug,
+            "name": rt.name,
+            "description": rt.description,
+            "prompt": rt.prompt,
+            "blocking_severities": list(rt.blocking_severities or []),
+            "model": rt.model,
+            "temperature": rt.temperature,
+            "is_base": rt.is_base,
+            "enabled": rt.enabled,
+        }
+
+        configs = db.scalars(
+            select(ProjectConfig)
+            .join(Project, ProjectConfig.project_id == Project.id)
+            .where(Project.company_id == actor.company_id)
+        ).all()
+        for cfg in configs:
+            if cfg.review_slugs and slug in cfg.review_slugs:
+                cfg.review_slugs = [s for s in cfg.review_slugs if s != slug]
+
+        db.delete(rt)
+        db.commit()
+        return result
+
+
 class DuplicateReviewTypeError(Exception):
     pass
 
