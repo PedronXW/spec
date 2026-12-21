@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     jwt_expires_minutes: int = 60
     jwt_refresh_days: int = 7
 
+    telemetry_enabled: bool = False
     otel_service_name: str = "demand-pipeline"
     otel_exporter_otlp_endpoint: str = "http://localhost:4318"
     langfuse_public_key: str = ""

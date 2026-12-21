@@ -14,6 +14,7 @@ os.environ["SCAN_ALLOWED_LOCAL_DIRS"] = _tempdir
 os.environ["LLM_PROVIDER"] = "fake"
 os.environ["GITHUB_PROVIDER"] = "local"
 os.environ["GITHUB_TOKEN"] = "test-token"
+os.environ["TELEMETRY_ENABLED"] = "false"
 
 import pytest  # noqa: E402
 

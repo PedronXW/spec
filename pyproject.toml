@@ -14,6 +14,7 @@ dependencies = [
     "langchain>=0.2",
     "langchain-ollama>=0.2",
     "sqlalchemy>=2.0",
+    "greenlet>=3.0",
     "alembic>=1.13",
     "psycopg[binary]>=3.1",
     "redis>=5.0",
@@ -29,7 +30,7 @@ dependencies = [
     "opentelemetry-instrumentation-sqlalchemy",
     "opentelemetry-instrumentation-celery",
     "opentelemetry-instrumentation-httpx",
-    "langfuse>=2.0",
+    "langfuse>=5.0",
 ]
 
 [project.optional-dependencies]

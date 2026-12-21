@@ -1,0 +1,9 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	.venv/bin/pytest -q tests/test_telemetry.py::test_ac001_configure_provider_uses_langfuse_and_is_idempotent	T-TELEMETRY	proven	56d73d4	0
+AC-002	.venv/bin/pytest -q tests/test_telemetry.py::test_ac002_fallback_otlp_endpoint_and_disabled_is_noop	T-TELEMETRY	proven	56d73d4	0
+AC-003	.venv/bin/pytest -q tests/test_telemetry.py::test_ac003_llm_callbacks_only_when_telemetry_enabled	T-LLM	proven	56d73d4	0
+AC-004	.venv/bin/pytest -q tests/test_telemetry.py::test_ac004_app_and_worker_call_setup	T-WIRING	proven	56d73d4	0
+AC-005	.venv/bin/pytest -q tests/test_telemetry.py::test_ac005_compose_wires_otlp_to_langfuse	T-COMPOSE	proven	56d73d4	0
+AC-006	.venv/bin/pytest -q tests/test_telemetry.py::test_ac006_minio_init_creates_langfuse_buckets	T-COMPOSE	proven	56d73d4	0
+AC-007	.venv/bin/pytest -q tests/test_telemetry.py::test_ac007_env_example_documents_telemetry_and_langfuse_init	T-ENV	proven	56d73d4	0
+AC-008	.venv/bin/pytest -q tests/test_telemetry.py::test_ac008_greenlet_dependency_declared	T-DEPS	proven	56d73d4	0

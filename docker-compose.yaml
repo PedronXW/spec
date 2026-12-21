@@ -67,6 +67,27 @@ services:
       timeout: 5s
       retries: 10
 
+  # Langfuse v4 não cria os buckets S3 sozinho; sem eles o OTLP retorna 500.
+  minio-init:
+    image: amazon/aws-cli:latest@sha256:ac9e777bb646806860458cb4f10d89301e3208f3c0e8d44dc20fc47af12d0835
+    container_name: demand-pipeline-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-minio}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-minio123}
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: >
+      /bin/sh -c "
+      set -e;
+      aws --endpoint-url http://minio:9000 s3api head-bucket --bucket langfuse-events ||
+      aws --endpoint-url http://minio:9000 s3 mb s3://langfuse-events;
+      aws --endpoint-url http://minio:9000 s3api head-bucket --bucket langfuse-media ||
+      aws --endpoint-url http://minio:9000 s3 mb s3://langfuse-media
+      "
+    restart: "no"
+
   langfuse:
     image: langfuse/langfuse:4
     container_name: demand-pipeline-langfuse
@@ -79,6 +100,8 @@ services:
         condition: service_healthy
       minio:
         condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
     ports:
       - "3000:3000"
     environment:
@@ -113,9 +136,15 @@ services:
       SALT: ${LANGFUSE_SALT:-0000000000000000000000000000000000000000000000000000000000000000}
       NEXTAUTH_URL: http://localhost:3000
       NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:-dev-only-langfuse-secret}
+      LANGFUSE_INIT_ORG_ID: ${LANGFUSE_INIT_ORG_ID:-default-org}
+      LANGFUSE_INIT_ORG_NAME: ${LANGFUSE_INIT_ORG_NAME:-Default}
+      LANGFUSE_INIT_PROJECT_ID: ${LANGFUSE_INIT_PROJECT_ID:-default-project}
+      LANGFUSE_INIT_PROJECT_NAME: ${LANGFUSE_INIT_PROJECT_NAME:-Default}
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-pk-lf-local}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-sk-lf-local}
       LANGFUSE_INIT_USER_EMAIL: ${LANGFUSE_INIT_USER_EMAIL:-admin@example.com}
       LANGFUSE_INIT_USER_NAME: ${LANGFUSE_INIT_USER_NAME:-admin}
-      LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_INIT_USER_PASSWORD:-admin}
+      LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_INIT_USER_PASSWORD:-admin1234}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/public/health"]
       interval: 10s
@@ -134,6 +163,8 @@ services:
         condition: service_healthy
       minio:
         condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
     environment:
       LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse-events
       LANGFUSE_S3_EVENT_UPLOAD_PREFIX: ""
@@ -191,6 +222,7 @@ services:
     environment:
       APP_NAME: ${APP_NAME:-demand-pipeline}
       ENV: ${ENV:-dev}
+      TELEMETRY_ENABLED: ${TELEMETRY_ENABLED:-true}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:3001}
       DATABASE_URL: postgresql://${POSTGRES_USER:-specs}:${POSTGRES_PASSWORD:-specs}@postgres:5432/${POSTGRES_DB:-demand_pipeline}
       REDIS_URL: redis://redis:6379/0
@@ -203,9 +235,9 @@ services:
       LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434}
       LLM_MODEL: ${LLM_MODEL:-qwen2.5-coder}
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-demand-pipeline}
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://langfuse:4318
-      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
-      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://langfuse:3000/api/public/otel
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-pk-lf-local}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-sk-lf-local}
       LANGFUSE_HOST: http://langfuse:3000
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       GITHUB_API_URL: ${GITHUB_API_URL:-https://api.github.com}
@@ -233,6 +265,7 @@ services:
     environment:
       APP_NAME: ${APP_NAME:-demand-pipeline}
       ENV: ${ENV:-dev}
+      TELEMETRY_ENABLED: ${TELEMETRY_ENABLED:-true}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:3001}
       DATABASE_URL: postgresql://${POSTGRES_USER:-specs}:${POSTGRES_PASSWORD:-specs}@postgres:5432/${POSTGRES_DB:-demand_pipeline}
       REDIS_URL: redis://redis:6379/0
@@ -245,9 +278,9 @@ services:
       LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434}
       LLM_MODEL: ${LLM_MODEL:-qwen2.5-coder}
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-demand-pipeline}
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://langfuse:4318
-      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
-      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://langfuse:3000/api/public/otel
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-pk-lf-local}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-sk-lf-local}
       LANGFUSE_HOST: http://langfuse:3000
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       GITHUB_API_URL: ${GITHUB_API_URL:-https://api.github.com}

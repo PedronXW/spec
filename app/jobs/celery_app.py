@@ -1,8 +1,12 @@
 """Aplicação Celery."""
 
+from typing import Any
+
 from celery import Celery
+from celery.signals import worker_process_init, worker_process_shutdown
 
 from app.config.settings import get_settings
+from app.integrations.telemetry import setup_telemetry, shutdown_telemetry
 
 
 def build_celery_app() -> Celery:
@@ -24,3 +28,15 @@ def build_celery_app() -> Celery:
 
 
 celery_app = build_celery_app()
+
+
+@worker_process_init.connect
+def _init_worker_telemetry(**_kwargs: Any) -> None:
+    """Inicializa OTel no processo filho (após o fork do pool prefork)."""
+    setup_telemetry(instrument_celery=True)
+
+
+@worker_process_shutdown.connect
+def _shutdown_worker_telemetry(**_kwargs: Any) -> None:
+    """Faz flush/shutdown dos spans ao encerrar o processo filho."""
+    shutdown_telemetry()

@@ -1,5 +1,7 @@
 """Entrada do FastAPI."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from importlib.metadata import version
 
 from fastapi import FastAPI
@@ -8,11 +10,20 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.deps import CurrentUserDep
 from app.api.routes import auth, company, demands, projects, review_types
 from app.config.settings import get_settings
+from app.integrations.telemetry import setup_telemetry, shutdown_telemetry
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    yield
+    shutdown_telemetry()
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title=settings.app_name, version=version("demand-pipeline"))
+    app = FastAPI(title=settings.app_name, version=version("demand-pipeline"), lifespan=lifespan)
+
+    setup_telemetry(app)
 
     origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
     app.add_middleware(

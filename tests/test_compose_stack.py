@@ -121,7 +121,7 @@ def test_ac004_depends_on_e_healthchecks(compose: dict) -> None:
         assert required <= set(depends), f"{name}: depends_on deve cobrir {required}, tem {set(depends)}"
         conditions = {k: v.get("condition") if isinstance(v, dict) else None for k, v in depends.items()}
         for dep, cond in conditions.items():
-            assert cond in ("service_healthy", "service_started"), f"{name}->{dep}: condição inválida {cond}"
+            assert cond in ("service_healthy", "service_started", "service_completed_successfully"), f"{name}->{dep}: condição inválida {cond}"
         assert "healthcheck" in svc, f"{name}: falta healthcheck"
     for infra in ("postgres", "redis", "clickhouse", "minio", "langfuse"):
         assert "healthcheck" in service(compose, infra), f"{infra}: falta healthcheck"

@@ -1,0 +1,7 @@
+#id	tipo	status	texto
+A-001	A	confirmada	Langfuse v4 events_only: leitura via UI/eventos (/api/public/v2/observations); /api/public/traces responde 404 por design
+A-002	A	confirmada	SDK Langfuse v5 cria TracerProvider global e exporta via OTLP para LANGFUSE_HOST; should_export_span=True inclui spans da aplicação
+A-003	A	confirmada	Langfuse v4 não cria buckets MinIO; minio-init usa amazon/aws-cli para s3 mb
+A-004	A	confirmada	Credenciais admin@example.com/admin1234 são inicialização de dev; produção usa secrets
+Q-001	Q	confirmada	Endpoint OTLP correto é http://langfuse:3000/api/public/otel (porta 4318 não é exposta pelo Langfuse v4)
+A-005	A	confirmada	Celery roda em pool prefork: a telemetria é inicializada no worker_process_init (filho, após fork), não no import, para evitar threads herdadas quebradas

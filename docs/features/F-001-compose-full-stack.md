@@ -41,7 +41,7 @@ Endpoints principais:
 
 - API + Swagger: `http://localhost:8000/docs`
 - Painel web: `http://localhost:3001`
-- Langfuse (traces): `http://localhost:3000` (admin@example.com / admin)
+- Langfuse (traces): `http://localhost:3000` (admin@example.com / admin1234)
 
 ## Wiring
 

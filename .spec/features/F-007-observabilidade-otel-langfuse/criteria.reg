@@ -1,0 +1,9 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	setup_telemetry configura TracerProvider via SDK Langfuse, exporta todos os spans e é idempotente	T-TELEMETRY
+AC-002	U-001	sem chaves cai para exporter OTLP HTTP (/v1/traces); TELEMETRY_ENABLED=false é no-op	T-TELEMETRY
+AC-003	U-001	LLMService anexa CallbackHandler do Langfuse só com telemetria+chaves ativas	T-LLM
+AC-004	U-001	FastAPI chama setup_telemetry(app); worker Celery inicializa no worker_process_init (após fork) e encerra no worker_process_shutdown	T-WIRING
+AC-005	U-002	Backend/worker com OTLP em langfuse:3000/api/public/otel e LANGFUSE_HOST; langfuse depende de minio-init	T-COMPOSE
+AC-006	U-002	minio-init cria os buckets langfuse-events e langfuse-media no MinIO	T-COMPOSE
+AC-007	U-002	.env.example documenta TELEMETRY_ENABLED, LANGFUSE_INIT_ORG_ID/projeto e senha com >=8 caracteres	T-ENV
+AC-008	U-001	Dependência greenlet declarada no pyproject.toml para instrumentação SQLAlchemy	T-DEPS
