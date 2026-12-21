@@ -6,6 +6,7 @@ from app.domain.enums import DemandStatus
 from app.integrations.llm import LLMService, LLMUnavailableError
 from app.integrations.telemetry import get_tracer
 from app.pipeline.persistence import persist_status
+from app.pipeline.sanitize import strip_code_fences
 from app.pipeline.state import Implementation, PipelineState
 from app.runner.sandbox import LocalSandboxProvider
 
@@ -24,7 +25,9 @@ def _fallback_implementation(state: PipelineState) -> Implementation:
 
 
 def _parse_implementation(result: Implementation) -> list[dict]:
-    return [f.model_dump() for f in result.files]
+    return [
+        {"path": f.path, "content": strip_code_fences(f.content)} for f in result.files
+    ]
 
 
 def implement(state: PipelineState) -> PipelineState:

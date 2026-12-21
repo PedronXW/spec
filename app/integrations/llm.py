@@ -4,13 +4,11 @@ import logging
 from typing import Any, TypeVar
 
 from langchain_ollama import ChatOllama
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel
 
 from app.config.settings import Settings
 
 T = TypeVar("T", bound=BaseModel)
-
-MAX_OUTPUT_TOKENS = 1500
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +34,7 @@ class LLMService:
                 model=self.settings.llm_model,
                 temperature=0,
                 timeout=120,
-                num_predict=MAX_OUTPUT_TOKENS,
+                num_predict=self.settings.llm_max_output_tokens,
             )
         return self._model
 
@@ -78,8 +76,14 @@ class LLMService:
             structured = model.with_structured_output(schema, method="json_mode")
             result = self._invoke(structured, prompt)
             return schema.model_validate(result)  # type: ignore[no-any-return]
-        except (ValidationError, ValueError):
-            # fallback: function-calling (json_mode falhou de validar)
+        except Exception:  # noqa: BLE001 — json_mode pode falhar no parser/validação
+            pass
+        try:
+            # fallback: function-calling
             structured = model.with_structured_output(schema)
             result = self._invoke(structured, prompt)
             return schema.model_validate(result)  # type: ignore[no-any-return]
+        except Exception as exc:  # noqa: BLE001 — sinaliza indisponibilidade p/ fallback
+            raise LLMUnavailableError(
+                f"saída do LLM inválida/indisponível: {type(exc).__name__}"
+            ) from exc

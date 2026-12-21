@@ -6,6 +6,7 @@ from app.domain.enums import DemandStatus
 from app.integrations.llm import LLMService, LLMUnavailableError
 from app.integrations.telemetry import get_tracer
 from app.pipeline.persistence import persist_status
+from app.pipeline.sanitize import strip_code_fences
 from app.pipeline.state import PipelineState, Tests
 
 
@@ -46,6 +47,15 @@ def test_author(state: PipelineState) -> PipelineState:
         except (LLMUnavailableError, ValidationError):
             result = _fallback_tests(state)
 
-        tests = {"files": [f.model_dump() for f in result.files]}
+        tests = {
+            "files": [
+                {
+                    "path": f.path,
+                    "content": strip_code_fences(f.content),
+                    "ac_id": f.ac_id,
+                }
+                for f in result.files
+            ]
+        }
         persist_status(state.demand_id, DemandStatus.tests_authored.value, tests=tests)
         return state.model_copy(update={"tests": tests, "status": DemandStatus.tests_authored.value})

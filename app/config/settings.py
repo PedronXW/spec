@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     llm_provider: str = "ollama"
     llm_base_url: str = "http://localhost:11434"
     llm_model: str = "qwen2.5-coder"
+    llm_max_output_tokens: int = 1500
 
     jwt_secret: str = "change-me"
     jwt_algorithm: str = "HS256"
