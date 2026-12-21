@@ -31,6 +31,22 @@ def _fallback_tests(state: PipelineState) -> Tests:
     return Tests(files=files)
 
 
+def _compiles(content: str) -> bool:
+    """True se o conteúdo é Python válido (compila)."""
+    try:
+        compile(content, "<test>", "exec")
+        return True
+    except (SyntaxError, ValueError, TypeError):
+        return False
+
+
+def _as_files(files) -> list[dict]:
+    return [
+        {"path": f.path, "content": strip_code_fences(f.content), "ac_id": f.ac_id}
+        for f in files
+    ]
+
+
 def test_author(state: PipelineState) -> PipelineState:
     with get_tracer().start_as_current_span("test_author"):
         try:
@@ -47,15 +63,10 @@ def test_author(state: PipelineState) -> PipelineState:
         except (LLMUnavailableError, ValidationError):
             result = _fallback_tests(state)
 
-        tests = {
-            "files": [
-                {
-                    "path": f.path,
-                    "content": strip_code_fences(f.content),
-                    "ac_id": f.ac_id,
-                }
-                for f in result.files
-            ]
-        }
+        files = _as_files(result.files)
+        if not files or not all(_compiles(f["content"]) for f in files):
+            files = _as_files(_fallback_tests(state).files)
+
+        tests = {"files": files}
         persist_status(state.demand_id, DemandStatus.tests_authored.value, tests=tests)
         return state.model_copy(update={"tests": tests, "status": DemandStatus.tests_authored.value})
