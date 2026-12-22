@@ -88,10 +88,16 @@ def _build_results(state: PipelineState) -> list[dict]:
     impl = (state.implementation or {}).get("files", [])
     files = (state.tests or {}).get("files", [])
 
-    all_paths = [str(f.get("path", "")) for f in [*impl, *files]]
-    duplicates = {p for p in all_paths if all_paths.count(p) > 1}
-    if duplicates:
-        return _fail_all(ac_ids, f"caminhos duplicados: {sorted(duplicates)}")
+    merged: dict[str, dict] = {}
+    conflicts: set[str] = set()
+    for change in [*impl, *files]:
+        path = str(change.get("path", ""))
+        existing = merged.get(path)
+        if existing is not None and existing.get("content") != change.get("content"):
+            conflicts.add(path)
+        merged[path] = change
+    if conflicts:
+        return _fail_all(ac_ids, f"caminhos duplicados com conteúdo divergente: {sorted(conflicts)}")
 
     impl_errors = _compile_errors(impl)
     if impl_errors:
@@ -109,7 +115,7 @@ def _build_results(state: PipelineState) -> list[dict]:
             ok, error = _clone(repo_url, tmp)
             if not ok:
                 return _fail_all(ac_ids, f"falha ao clonar repositório: {error}")
-        provider.apply([*impl, *files])
+        provider.apply(list(merged.values()))
 
         for ac_id, test_files in by_ac.items():
             if ac_id not in ac_ids:

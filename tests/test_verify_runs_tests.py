@@ -74,7 +74,18 @@ def test_invalid_implementation_is_blocked(monkeypatch):
     assert "implementação inválida" in results[0]["detail"]
 
 
-def test_duplicate_paths_are_blocked(monkeypatch):
+def test_identical_duplicate_path_is_deduped(monkeypatch):
+    _no_repo(monkeypatch)
+    content = "def test_x():\n    assert True\n"
+    state = _state(
+        [{"path": "tests/test_x.py", "content": content}],
+        [{"path": "tests/test_x.py", "content": content, "ac_id": "1"}],
+    )
+    results = module._build_results(state)
+    assert results[0]["status"] == "ok"
+
+
+def test_divergent_duplicate_paths_are_blocked(monkeypatch):
     _no_repo(monkeypatch)
     state = _state(
         [{"path": "same.py", "content": "x = 1\n"}],
@@ -88,4 +99,4 @@ def test_duplicate_paths_are_blocked(monkeypatch):
     )
     results = module._build_results(state)
     assert results[0]["status"] == "fail"
-    assert "duplicados" in results[0]["detail"]
+    assert "divergente" in results[0]["detail"]
