@@ -1,5 +1,6 @@
 """Serviço de autenticação (registro, login, JWT)."""
 
+import uuid
 from datetime import UTC, datetime, timedelta
 
 import bcrypt
@@ -32,6 +33,7 @@ def _issue_tokens(user_id: str, company_id: str, company_role: str, settings: Se
         "sub": user_id,
         "company_id": company_id,
         "company_role": company_role,
+        "jti": uuid.uuid4().hex,
     }
     access = jwt.encode(
         {**payload, "exp": access_exp, "type": "access"},
@@ -91,6 +93,42 @@ class AuthService:
 
             assert user.company_id is not None
             tokens = _issue_tokens(user.id, user.company_id, user.company_role, self.settings)
+            return {
+                **tokens,
+                "user": {
+                    "id": user.id,
+                    "email": user.email,
+                    "company_id": user.company_id,
+                    "company_role": user.company_role,
+                },
+            }
+
+    def refresh(self, refresh_token: str) -> dict:
+        try:
+            payload = jwt.decode(
+                refresh_token,
+                self.settings.jwt_secret,
+                algorithms=[self.settings.jwt_algorithm],
+                options={"require": ["exp", "sub"]},
+            )
+        except jwt.ExpiredSignatureError:
+            raise AuthError("refresh token expirado") from None
+        except jwt.InvalidTokenError:
+            raise AuthError("refresh token inválido") from None
+
+        if payload.get("type") != "refresh":
+            raise AuthError("token não é refresh")
+        sub = payload.get("sub")
+        if not isinstance(sub, str):
+            raise AuthError("refresh token inválido")
+
+        with SessionLocal() as db:
+            user = UserRepository(db).get_by_id(sub)
+            if user is None or user.company_id is None:
+                raise AuthError("usuário não encontrado")
+            tokens = _issue_tokens(
+                user.id, user.company_id, user.company_role, self.settings
+            )
             return {
                 **tokens,
                 "user": {

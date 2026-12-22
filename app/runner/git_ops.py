@@ -4,6 +4,7 @@ import re
 import subprocess
 from abc import ABC, abstractmethod
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from app.config.settings import Settings
 
@@ -121,7 +122,7 @@ class GitHubGitProvider(GitProvider):
             raise RuntimeError("github_token não configurado")
         from github import Github
 
-        return Github(self._settings.github_token)
+        return Github(self._settings.github_token, base_url=self._settings.github_api_url)
 
     def github_username(self) -> str:
         return self._client().get_user().login
@@ -176,8 +177,8 @@ class GitHubGitProvider(GitProvider):
         return {"branch": branch, "url": pr.html_url}
 
     def merge_pull_request(self, pr_url: str) -> dict:
-        """Faz merge (squash) de um PR no GitHub."""
-        match = re.search(r"github\.com/([^/]+)/([^/]+)/pull/(\d+)", pr_url)
+        """Faz merge (squash) de um PR no GitHub/GHE."""
+        match = re.search(r"https?://[^/]+/([^/]+)/([^/]+)/pull/(\d+)", pr_url)
         if match is None:
             raise ValueError(f"url de PR inválida: {pr_url}")
         owner, name, number = match.group(1), match.group(2), int(match.group(3))
@@ -187,10 +188,16 @@ class GitHubGitProvider(GitProvider):
 
 
 def _repo_name_from_url(repo_url: str) -> str:
-    """Extrai 'owner/repo' de uma url https/ssh/git."""
+    """Extrai 'owner/repo' de url https/ssh (GitHub ou GHE)."""
     cleaned = repo_url.rstrip("/")
     if cleaned.endswith(".git"):
         cleaned = cleaned[:-4]
+    if "://" in cleaned:
+        parts = [p for p in urlsplit(cleaned).path.split("/") if p]
+        if len(parts) >= 2:
+            return "/".join(parts[-2:])
+    if cleaned.startswith("git@") and ":" in cleaned:
+        return cleaned.split("@", 1)[1].split(":", 1)[1].strip("/")
     for sep in ("github.com/", "git@github.com:"):
         if sep in cleaned:
             return cleaned.split(sep, 1)[1]

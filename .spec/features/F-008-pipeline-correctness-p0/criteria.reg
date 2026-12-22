@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	implement inclui contexto limitado do repo (arvore + trechos) e degrada sem erro se o clone falhar	T-001
+AC-002	U-001	verify executa pytest em venv isolada; instala o alvo apenas com VERIFY_INSTALL_TARGET=true; fallback registrado	T-002
+AC-003	U-002	GitHub provider respeita GITHUB_API_URL	T-003
+AC-004	U-002	POST /auth/refresh renova tokens; access/invalido/expirado 401	T-004
+AC-005	U-002	review battery usa model/temperature do ReviewType quando definidos	T-005

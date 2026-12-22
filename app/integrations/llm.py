@@ -20,10 +20,15 @@ class LLMUnavailableError(Exception):
 class LLMService:
     """Wrapper agnóstico sobre o LLM com structured output via Pydantic."""
 
-    def __init__(self, settings: Settings | None = None) -> None:
+    def __init__(
+        self,
+        settings: Settings | None = None,
+        temperature: float | None = None,
+    ) -> None:
         from app.config.settings import get_settings
 
         self.settings = settings or get_settings()
+        self._temperature = temperature
         self._model: ChatOllama | None = None
         self._callbacks_cache: list[Any] | None = None
 
@@ -32,7 +37,7 @@ class LLMService:
             self._model = ChatOllama(
                 base_url=self.settings.llm_base_url,
                 model=self.settings.llm_model,
-                temperature=0,
+                temperature=self._temperature if self._temperature is not None else 0,
                 timeout=120,
                 num_predict=self.settings.llm_max_output_tokens,
             )

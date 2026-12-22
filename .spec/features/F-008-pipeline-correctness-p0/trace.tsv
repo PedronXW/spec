@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_repo_context.py	T-001	proven	7b34b6e	0
+AC-002	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_target_venv.py	T-002	proven	7b34b6e	0
+AC-003	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_github_api_url.py	T-003	proven	7b34b6e	0
+AC-004	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_auth_refresh.py	T-004	proven	7b34b6e	0
+AC-005	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_review_model_config.py	T-005	proven	7b34b6e	0

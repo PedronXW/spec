@@ -9,6 +9,7 @@ from app.api.schemas import (
     AuthResponse,
     ChangePasswordRequest,
     LoginRequest,
+    RefreshRequest,
     RegisterRequest,
 )
 from app.config.settings import Settings, get_settings
@@ -41,6 +42,17 @@ def login(
         return AuthService(settings).login(payload.email, payload.password)
     except AuthError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="credenciais inválidas") from None
+
+
+@router.post("/refresh", response_model=AuthResponse)
+def refresh(
+    payload: RefreshRequest,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> dict:
+    try:
+        return AuthService(settings).refresh(payload.refresh_token)
+    except AuthError as e:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(e)) from None
 
 
 @router.post("/change-password")

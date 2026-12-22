@@ -5,7 +5,9 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+from pathlib import Path
 
+from app.config.settings import get_settings
 from app.db.session import SessionLocal
 from app.domain.enums import DemandStatus
 from app.integrations.telemetry import get_tracer
@@ -54,7 +56,60 @@ def _clone(repo_url: str, dest: str) -> tuple[bool, str]:
     return True, ""
 
 
-def _run_pytest(tmp: str, paths: list[str]) -> tuple[bool, str]:
+def _prepare_venv(tmp: str, install_target: bool = False) -> tuple[str, bool, str]:
+    """Cria venv isolada; instala o alvo apenas se habilitado; fallback seguro."""
+    python = Path(tmp) / ".venv" / "bin" / "python"
+    ready = Path(tmp) / ".venv" / ".dp-ready"
+    if ready.exists():
+        return str(python), True, ""
+
+    env = {**os.environ, "PIP_DISABLE_PIP_VERSION_CHECK": "1"}
+    try:
+        create = subprocess.run(
+            [sys.executable, "-m", "venv", "--system-site-packages", str(Path(tmp) / ".venv")],
+            capture_output=True,
+            text=True,
+            timeout=90,
+            env=env,
+        )
+        if create.returncode != 0:
+            raise RuntimeError((create.stderr or "falha ao criar venv").strip()[-300:])
+
+        if install_target:
+            install = subprocess.run(
+                [str(python), "-m", "pip", "install", "--quiet", "--no-input", "-e", "."],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+                timeout=180,
+                env=env,
+            )
+            if install.returncode != 0:
+                raise RuntimeError((install.stderr or "falha no pip install").strip()[-300:])
+
+        check = subprocess.run(
+            [str(python), "-c", "import pytest"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            env=env,
+        )
+        if check.returncode != 0:
+            raise RuntimeError("pytest indisponível na venv")
+
+        ready.parent.mkdir(parents=True, exist_ok=True)
+        ready.write_text("ok")
+        return str(python), True, ""
+    except Exception as exc:  # noqa: BLE001 — isolamento é best-effort
+        return sys.executable, False, f"fallback: {type(exc).__name__}: {exc}"[:300]
+
+
+def _run_pytest(
+    tmp: str,
+    paths: list[str],
+    prepared: tuple[str, bool, str] | None = None,
+) -> tuple[bool, str]:
+    python, used_venv, note = prepared or _prepare_venv(tmp)
     env = {
         **os.environ,
         "PYTHONPATH": tmp,
@@ -63,7 +118,7 @@ def _run_pytest(tmp: str, paths: list[str]) -> tuple[bool, str]:
     }
     try:
         proc = subprocess.run(
-            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *paths],
+            [python, "-m", "pytest", "-q", "-p", "no:cacheprovider", *paths],
             cwd=tmp,
             capture_output=True,
             text=True,
@@ -72,8 +127,9 @@ def _run_pytest(tmp: str, paths: list[str]) -> tuple[bool, str]:
         )
     except subprocess.TimeoutExpired:
         return False, "timeout ao executar pytest"
-    output = ((proc.stdout or "") + (proc.stderr or "")).strip()
-    return proc.returncode == 0, output[-800:]
+    output = ((proc.stdout or "") + (proc.stderr or "")).strip()[-800:]
+    suffix = "[venv]" if used_venv else f"[{note}]"
+    return proc.returncode == 0, f"{output}\n{suffix}".strip()
 
 
 def _fail_all(ac_ids: set[str], detail: str) -> list[dict]:
@@ -117,6 +173,7 @@ def _build_results(state: PipelineState) -> list[dict]:
                 return _fail_all(ac_ids, f"falha ao clonar repositório: {error}")
         provider.apply(list(merged.values()))
 
+        prepared = _prepare_venv(tmp, get_settings().verify_install_target)
         for ac_id, test_files in by_ac.items():
             if ac_id not in ac_ids:
                 results.append(
@@ -124,7 +181,7 @@ def _build_results(state: PipelineState) -> list[dict]:
                 )
                 continue
             paths = [str(f["path"]) for f in test_files]
-            ok, detail = _run_pytest(tmp, paths)
+            ok, detail = _run_pytest(tmp, paths, prepared=prepared)
             results.append(
                 {
                     "ac_id": ac_id,
