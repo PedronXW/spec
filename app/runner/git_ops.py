@@ -1,5 +1,6 @@
 """git_ops — abstração de git/GitHub (branch/commit/PR)."""
 
+import base64
 import re
 import subprocess
 from abc import ABC, abstractmethod
@@ -54,6 +55,15 @@ class LocalGitProvider(GitProvider):
         # default branch (main/master) — base estável para toda branch de demanda
         default = self._default_branch(base)
         self._run(["git", "checkout", "-q", default], base)
+
+        changed = False
+        for change in files:
+            current = (base / change["path"]).resolve()
+            if not current.is_file() or current.read_text(encoding="utf-8") != change["content"]:
+                changed = True
+                break
+        if not changed:
+            raise RuntimeError("nenhuma mudança em relação ao branch default")
 
         if self._exists(["git", "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"], base):
             # re-run da mesma demanda: reseta a branch para a default (força atualização)
@@ -145,6 +155,20 @@ class GitHubGitProvider(GitProvider):
         g = self._client()
         repo_name = _repo_name_from_url(repo_url)
         repo = g.get_repo(repo_name)
+
+        changed = False
+        for change in files:
+            try:
+                current = repo.get_contents(change["path"], ref=repo.default_branch)
+                content = current.content  # type: ignore[union-attr]
+                decoded = base64.b64decode(content).decode("utf-8")
+            except Exception:  # noqa: BLE001 — arquivo novo
+                decoded = None
+            if decoded != change["content"]:
+                changed = True
+                break
+        if not changed:
+            raise RuntimeError("nenhuma mudança em relação ao branch default")
 
         # branch a partir de default (cria se não existir)
         base_branch = repo.get_branch(repo.default_branch)
