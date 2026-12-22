@@ -50,9 +50,7 @@ def _parse_implementation(
     ]
     allowed = _allowed_paths(description)
     if allowed:
-        scoped = [f for f in files if f["path"] in allowed]
-        if scoped:
-            files = scoped
+        files = [f for f in files if f["path"] in allowed]
     merged: dict[str, dict] = {}
     for change in files:
         merged[change["path"]] = change

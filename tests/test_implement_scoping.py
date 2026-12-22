@@ -41,6 +41,12 @@ def test_implementation_is_scoped_to_demand_paths(monkeypatch):
     assert [f["path"] for f in files] == ["app/db.py"]
 
 
+def test_wrong_path_is_rejected(monkeypatch):
+    result = Implementation(files=[{"path": "app/api.py", "content": "X = 1\n"}])
+    files = _run(monkeypatch, result, "Rewrite ONLY app/api/main.py.")
+    assert files == []
+
+
 def test_duplicate_paths_keep_last_version(monkeypatch):
     result = Implementation(
         files=[
