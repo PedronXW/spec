@@ -27,7 +27,14 @@ router = APIRouter(prefix="/demands", tags=["demands"])
 @router.post("", response_model=DemandOut)
 def create(payload: DemandCreate, current: CurrentUserDep) -> dict:
     try:
-        return create_demand(current.user, payload.project_id, payload.title, payload.description)
+        return create_demand(
+            current.user,
+            payload.project_id,
+            payload.title,
+            payload.description,
+            payload.target_files,
+            payload.kind,
+        )
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
 

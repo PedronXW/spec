@@ -21,12 +21,22 @@ class DemandRepository:
             ).all()
         )
 
-    def create(self, company_id: str, project_id: str, title: str, description: str) -> Demand:
+    def create(
+        self,
+        company_id: str,
+        project_id: str,
+        title: str,
+        description: str,
+        target_files: list[str] | None = None,
+        kind: str = "code",
+    ) -> Demand:
         demand = Demand(
             company_id=company_id,
             project_id=project_id,
             title=title,
             description=description,
+            target_files=list(target_files or []),
+            kind=kind,
             status=DemandStatus.created.value,
         )
         self.db.add(demand)

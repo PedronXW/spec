@@ -1,0 +1,5 @@
+#id	tipo	status	texto
+A-001	A	confirmed	target_files vazio mantem fallback por caminhos citados na descricao
+A-002	A	confirmed	kind aceita code/docs/infra; default code
+A-003	A	confirmed	retry focado no maximo 1 vez por demanda
+A-004	A	confirmed	PyYAML e dependencia de runtime para validar YAML

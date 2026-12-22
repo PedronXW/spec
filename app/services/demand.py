@@ -17,7 +17,14 @@ def _require_project_access(db, project_id: str, actor: User) -> None:
         raise PermissionDenied()
 
 
-def create_demand(actor: User, project_id: str, title: str, description: str) -> dict:
+def create_demand(
+    actor: User,
+    project_id: str,
+    title: str,
+    description: str,
+    target_files: list[str] | None = None,
+    kind: str = "code",
+) -> dict:
     with SessionLocal() as db:
         project = get_project_or_404(db, project_id)
         if project.company_id != actor.company_id:
@@ -25,7 +32,12 @@ def create_demand(actor: User, project_id: str, title: str, description: str) ->
         _require_project_access(db, project_id, actor)
 
         demand = DemandRepository(db).create(
-            actor.company_id, project_id, title, description
+            actor.company_id,
+            project_id,
+            title,
+            description,
+            target_files=target_files,
+            kind=kind,
         )
         db.commit()
         return _demand_out(demand)
@@ -96,6 +108,8 @@ def _demand_out(demand) -> dict:
         "project_id": demand.project_id,
         "title": demand.title,
         "description": demand.description,
+        "target_files": list(demand.target_files or []),
+        "kind": demand.kind or "code",
         "status": demand.status,
         "sector": demand.sector,
         "classification": dict(demand.classification or {}),

@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	target_files/kind em DemandCreate/Demand/DemandOut/PipelineState/PipelineService com migracao	T-001
+AC-002	U-001	implement filtra por target_files, deduplica e inclui no prompt	T-002
+AC-003	U-003	implement faz um retry focado para target_files faltantes e mescla	T-003
+AC-004	U-002	verify valida Python/TOML/YAML/Dockerfile e falha com detalhe	T-004
+AC-005	U-002	migracao de colunas target_files/kind idempotente e no-op em SQLite	T-005

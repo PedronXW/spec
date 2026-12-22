@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-002	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_target_files.py::test_parse_filters_and_dedupes	T-002	proven	9b9de46	0
+AC-003	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_target_files.py::test_missing_target_files_triggers_retry	T-003	proven	9b9de46	0
+AC-004	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_static_validation.py	T-004	proven	9b9de46	0
+AC-005	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_demand_migration.py	T-005	proven	9b9de46	0
+AC-001	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_target_files.py::test_demand_create_target_files	T-001	proven	9b9de46	0

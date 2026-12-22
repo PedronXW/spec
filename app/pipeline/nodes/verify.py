@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
+
+import yaml
 
 from app.config.settings import get_settings
 from app.db.session import SessionLocal
@@ -45,15 +49,28 @@ def _repo_url(state: PipelineState) -> str | None:
         return project.repo_url if project else None
 
 
-def _compile_errors(files: list[dict]) -> list[str]:
+def _validation_errors(files: list[dict]) -> list[str]:
+    """Valida sintaxe/formato dos artefatos antes de executar testes."""
     errors: list[str] = []
     for change in files:
-        path = change.get("path", "")
-        if not path.endswith(".py"):
-            continue
+        path = str(change.get("path", ""))
+        content = str(change.get("content", ""))
         try:
-            compile(change.get("content", ""), path, "exec")
-        except (SyntaxError, ValueError, TypeError) as exc:
+            if len(content) > 200_000:
+                errors.append(f"{path}: conteúdo grande demais")
+            elif path.endswith(".py"):
+                compile(content, path, "exec")
+            elif path.endswith(".toml"):
+                tomllib.loads(content)
+            elif path.endswith((".yaml", ".yml")):
+                if content.count("&") > 50 or content.count("*") > 50:
+                    errors.append(f"{path}: excesso de anchors/aliases YAML")
+                else:
+                    yaml.safe_load(content)
+            elif Path(path).name.startswith("Dockerfile"):
+                if not re.search(r"^\s*FROM\s+", content, re.IGNORECASE | re.MULTILINE):
+                    errors.append(f"{path}: Dockerfile sem FROM")
+        except Exception as exc:  # noqa: BLE001
             errors.append(f"{path}: {exc}")
     return errors
 
@@ -175,7 +192,7 @@ def _build_results(state: PipelineState) -> list[dict]:
     if conflicts:
         return _fail_all(ac_ids, f"caminhos duplicados com conteúdo divergente: {sorted(conflicts)}")
 
-    impl_errors = _compile_errors(impl)
+    impl_errors = _validation_errors(list(merged.values()))
     if impl_errors:
         return _fail_all(ac_ids, "implementação inválida: " + "; ".join(impl_errors))
 

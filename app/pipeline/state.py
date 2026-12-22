@@ -68,6 +68,8 @@ class PipelineState(BaseModel):
     company_id: str
     title: str
     description: str
+    target_files: list[str] = Field(default_factory=list)
+    kind: str = "code"
     status: str = "queued"
     classification: dict[str, Any] = Field(default_factory=dict)
     knowledge: dict[str, Any] = Field(default_factory=dict)

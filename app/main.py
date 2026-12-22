@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.deps import CurrentUserDep
 from app.api.routes import auth, company, demands, projects, review_types
 from app.config.settings import get_settings
+from app.db.session import Base, engine, ensure_postgres_columns
 from app.integrations.telemetry import setup_telemetry, shutdown_telemetry
 
 
@@ -21,6 +22,8 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    Base.metadata.create_all(engine)
+    ensure_postgres_columns(engine)
     app = FastAPI(title=settings.app_name, version=version("demand-pipeline"), lifespan=lifespan)
 
     setup_telemetry(app)

@@ -1,5 +1,6 @@
 """Nó implement — produz a mudança (arquivos) para a demanda no sandbox."""
 
+import json
 import re
 
 from pydantic import ValidationError
@@ -44,11 +45,14 @@ def _allowed_paths(description: str | None) -> set[str]:
 def _parse_implementation(
     result: Implementation,
     description: str | None = None,
+    target_files: list[str] | None = None,
 ) -> list[dict]:
     files = [
         {"path": f.path, "content": strip_code_fences(f.content)} for f in result.files
     ]
-    allowed = _allowed_paths(description)
+    allowed = set(target_files or [])
+    if not allowed:
+        allowed = _allowed_paths(description)
     if allowed:
         files = [f for f in files if f["path"] in allowed]
     merged: dict[str, dict] = {}
@@ -65,6 +69,9 @@ def _repo_url(state: PipelineState) -> str | None:
 
 def implement(state: PipelineState) -> PipelineState:
     with get_tracer().start_as_current_span("implement"):
+        llm = None
+        prompt = ""
+        target_files = list(dict.fromkeys(state.target_files))
         try:
             llm = LLMService()
             repo_url = _repo_url(state)
@@ -76,6 +83,8 @@ def implement(state: PipelineState) -> PipelineState:
                 "Retorne SOMENTE arquivos cujo conteúdo realmente muda; "
                 "não devolva arquivos existentes inalterados. Responda apenas com o schema pedido.\n\n"
                 f"<demanda>\nTítulo: {state.title}\nDescrição: {state.description}\n</demanda>\n"
+                f"<tipo>{state.kind}</tipo>\n"
+                f"<arquivos-alvo>\n{json.dumps(target_files)}\n</arquivos-alvo>\n"
                 f"<plano>\n{state.plan}\n</plano>\n"
                 f"<critérios de aceite>\n{state.acceptance_criteria}\n</critérios de aceite>\n"
                 f"<contexto-do-projeto>\n{state.knowledge}\n</contexto-do-projeto>\n"
@@ -85,13 +94,43 @@ def implement(state: PipelineState) -> PipelineState:
         except (LLMUnavailableError, ValidationError):
             result = _fallback_implementation(state)
 
-        files = _parse_implementation(result, state.description)
+        files = _parse_implementation(result, state.description, target_files)
+        missing = [
+            path
+            for path in target_files
+            if path not in {change["path"] for change in files}
+        ]
+        if missing and llm is not None:
+            retry_prompt = (
+                "A resposta anterior não gerou estes arquivos-alvo: "
+                f"{json.dumps(missing)}. Retorne SOMENTE esses arquivos, com o conteúdo "
+                "exato pedido na demanda. Responda apenas com o schema pedido.\n\n"
+                f"{prompt}"
+            )
+            try:
+                retry = llm.structured_output(Implementation, retry_prompt)
+                merged = {change["path"]: change for change in files}
+                for change in _parse_implementation(
+                    retry, state.description, target_files
+                ):
+                    merged[change["path"]] = change
+                files = list(merged.values())
+            except (LLMUnavailableError, ValidationError):
+                pass
 
-        # aplica a mudança no sandbox (provider local)
         provider = LocalSandboxProvider()
         with provider.prepare():
             provider.apply(files)
 
         implementation = {"files": files}
-        persist_status(state.demand_id, DemandStatus.implemented.value, implementation=implementation)
-        return state.model_copy(update={"implementation": implementation, "status": DemandStatus.implemented.value})
+        persist_status(
+            state.demand_id,
+            DemandStatus.implemented.value,
+            implementation=implementation,
+        )
+        return state.model_copy(
+            update={
+                "implementation": implementation,
+                "status": DemandStatus.implemented.value,
+            }
+        )

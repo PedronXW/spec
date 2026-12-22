@@ -1,5 +1,7 @@
 """Schemas Pydantic da API."""
 
+import re
+
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from app.domain.enums import (
@@ -148,6 +150,8 @@ class DemandCreate(BaseModel):
     title: str = Field(min_length=1)
     description: str = ""
     project_id: str
+    target_files: list[str] = Field(default_factory=list)
+    kind: str = "code"
 
     @field_validator("title")
     @classmethod
@@ -156,6 +160,24 @@ class DemandCreate(BaseModel):
             raise ValueError("título não pode ser vazio")
         return v.strip()
 
+    @field_validator("kind")
+    @classmethod
+    def _kind_valid(cls, v: str) -> str:
+        if v not in {"code", "docs", "infra"}:
+            raise ValueError("kind deve ser code, docs ou infra")
+        return v
+
+    @field_validator("target_files")
+    @classmethod
+    def _target_files_safe(cls, v: list[str]) -> list[str]:
+        if len(v) > 50:
+            raise ValueError("target_files: no máximo 50 arquivos")
+        pattern = re.compile(r"^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$")
+        for path in v:
+            if len(path) > 200 or not pattern.match(path) or ".." in path.split("/"):
+                raise ValueError(f"target_files inválido: {path}")
+        return v
+
 
 class DemandOut(BaseModel):
     id: str
@@ -163,6 +185,8 @@ class DemandOut(BaseModel):
     project_id: str
     title: str
     description: str
+    target_files: list[str] = Field(default_factory=list)
+    kind: str = "code"
     status: DemandStatus
     sector: str | None = None
     classification: dict = Field(default_factory=dict)

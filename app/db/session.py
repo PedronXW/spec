@@ -2,7 +2,7 @@
 
 from collections.abc import Generator
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config.settings import get_settings
@@ -20,6 +20,20 @@ def _build_engine():
 
 engine = _build_engine()
 SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False, expire_on_commit=False)
+
+DEMAND_COLUMNS_SQL = [
+    "ALTER TABLE demands ADD COLUMN IF NOT EXISTS target_files JSON NOT NULL DEFAULT '[]'::json",
+    "ALTER TABLE demands ADD COLUMN IF NOT EXISTS kind VARCHAR(20) NOT NULL DEFAULT 'code'",
+]
+
+
+def ensure_postgres_columns(engine) -> None:
+    """Migração idempotente de colunas da demanda (no-op fora do Postgres)."""
+    if engine.dialect.name != "postgresql":
+        return
+    with engine.begin() as conn:
+        for statement in DEMAND_COLUMNS_SQL:
+            conn.execute(text(statement))
 
 
 def get_db() -> Generator[Session, None, None]:

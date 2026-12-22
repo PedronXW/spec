@@ -21,6 +21,8 @@ class PipelineService:
                 company_id=demand.company_id,
                 title=demand.title,
                 description=demand.description,
+                target_files=list(demand.target_files or []),
+                kind=demand.kind or "code",
                 status=DemandStatus.queued.value,
                 classification=dict(demand.classification or {}),
                 knowledge=dict(demand.knowledge or {}),

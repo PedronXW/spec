@@ -24,6 +24,7 @@ dependencies = [
     "PyGithub>=2.0",
     "bcrypt>=4.0",
     "PyJWT>=2.8",
+    "PyYAML>=6.0",
     "opentelemetry-api",
     "opentelemetry-sdk",
     "opentelemetry-exporter-otlp-proto-http",
