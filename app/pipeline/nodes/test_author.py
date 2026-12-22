@@ -1,5 +1,7 @@
 """Nó test_author — gera testes cobrindo cada AC."""
 
+import re
+
 from pydantic import ValidationError
 
 from app.domain.enums import DemandStatus
@@ -40,6 +42,11 @@ def _compiles(content: str) -> bool:
         return False
 
 
+def _has_test_function(content: str) -> bool:
+    """True se há ao menos uma função de teste coletável pelo pytest."""
+    return bool(re.search(r"(?m)^\s*def\s+test_\w+\s*\(", content)) or "unittest" in content
+
+
 def _as_files(files) -> list[dict]:
     return [
         {"path": f.path, "content": strip_code_fences(f.content), "ac_id": f.ac_id}
@@ -64,7 +71,9 @@ def test_author(state: PipelineState) -> PipelineState:
             result = _fallback_tests(state)
 
         files = _as_files(result.files)
-        if not files or not all(_compiles(f["content"]) for f in files):
+        if not files or not all(
+            _compiles(f["content"]) and _has_test_function(f["content"]) for f in files
+        ):
             files = _as_files(_fallback_tests(state).files)
 
         tests = {"files": files}
