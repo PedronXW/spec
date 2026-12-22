@@ -35,10 +35,10 @@ def _project(owner, repo_url, name="Core", type="dev"):
     return resp.json()
 
 
-def _demand(owner, project_id, title="Implementar X"):
+def _demand(owner, project_id, title="Implementar X", kind="code"):
     resp = client.post(
         "/demands",
-        json={"title": title, "description": "desc", "project_id": project_id},
+        json={"title": title, "description": "desc", "project_id": project_id, "kind": kind},
         headers=_auth_header(owner["access_token"]),
     )
     assert resp.status_code == 200, resp.text
@@ -260,7 +260,7 @@ def test_config_review_slugs_vazio_significa_nenhuma(fake_llm_ok, target_repo):
     config = client.get(f"/projects/{project_id}/config", headers=hdr).json()
     assert config["review_slugs"] == []
 
-    demand = _demand(owner, project_id)
+    demand = _demand(owner, project_id, kind="docs")
     client.post(f"/demands/{demand['id']}/start", headers=hdr)
     data = client.get(f"/demands/{demand['id']}", headers=hdr).json()
     assert data["status"] == "reviewed"

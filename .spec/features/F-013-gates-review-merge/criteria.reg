@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	code com review_slugs=[] ganha reviews base exigidas	T-001
+AC-002	U-001	docs/infra com [] permanecem sem reviews	T-002
+AC-003	U-001	selecao explicita nao vazia e preservada	T-003
+AC-004	U-002	approve falha se test_results nao estao ok	T-004
+AC-005	U-002	approve passa com test_results ok	T-005

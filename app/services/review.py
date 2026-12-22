@@ -54,6 +54,9 @@ def approve_review(actor: User, demand_id: str) -> dict:
         demand = _demand_with_access(db, demand_id, actor)
         if demand.status != DemandStatus.in_review.value:
             raise ReviewStateError(f"demanda não está in_review (status: {demand.status})")
+        results = list(demand.test_results or [])
+        if not results or any(r.get("status") != "ok" for r in results):
+            raise ReviewStateError("testes não estão verdes")
 
         project = ProjectRepository(db).get_by_id(demand.project_id)
         if project is None or project.company_id != demand.company_id:

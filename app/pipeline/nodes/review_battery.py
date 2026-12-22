@@ -17,6 +17,13 @@ def _selected_review_types(state: PipelineState) -> list[dict]:
         slugs = state.knowledge.get("review_slugs")
         if slugs is None:
             slugs = repo.list_slugs(state.company_id, enabled_only=True)
+        if state.kind == "code" and not slugs:
+            enabled = set(repo.list_slugs(state.company_id, enabled_only=True))
+            slugs = [
+                slug
+                for slug in ("security", "correctness", "tests", "quality")
+                if slug in enabled
+            ]
         types = repo.list_all(state.company_id)
         by_slug = {rt.slug: rt for rt in types}
         seen: set[str] = set()

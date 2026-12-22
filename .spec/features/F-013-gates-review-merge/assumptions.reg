@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Reviews base sao security/correctness/tests/quality do seed, se habilitadas
+A-002	A	confirmed	Selecao explicita nao vazia e opt-out consciente
+A-003	A	confirmed	Gate usa test_results persistido pelo verify

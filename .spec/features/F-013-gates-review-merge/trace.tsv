@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_review_gate.py::test_code_empty_reviews_gets_required	T-001	proven	3b83bc1	0
+AC-002	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_review_gate.py::test_non_code_empty_reviews_stays_empty	T-002	proven	3b83bc1	0
+AC-003	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_review_gate.py::test_explicit_selection_preserved	T-003	proven	3b83bc1	0
+AC-004	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_review_gate.py::test_approve_blocks_red_tests	T-004	proven	3b83bc1	0
+AC-005	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_review_gate.py::test_approve_allows_green_tests	T-005	proven	3b83bc1	0

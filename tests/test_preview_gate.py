@@ -51,6 +51,8 @@ def _set_status(demand_id, status):
     with SessionLocal() as db:
         demand = DemandRepository(db).get_by_id(demand_id)
         demand.status = status
+        if status == "reviewed":
+            demand.test_results = [{"ac_id": "1", "status": "ok", "detail": "suite ok"}]
         db.commit()
 
 
