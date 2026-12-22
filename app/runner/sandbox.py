@@ -100,12 +100,21 @@ class DockerSandboxProvider(LocalSandboxProvider):
         self,
         paths: list[str],
         workdir: str | None = None,
+        network: str | None = None,
+        environment: dict[str, str] | None = None,
+        extra_hosts: dict[str, str] | None = None,
     ) -> tuple[bool, str]:
         root = workdir or self._workdir
         if root is None:
             raise RuntimeError("sandbox não preparado; use prepare() antes de run_pytest()")
 
         container = None
+        base_env = {
+            "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        if environment:
+            base_env.update(environment)
         kwargs = {
             "working_dir": root if self._volumes_from else "/work",
             "network_mode": "bridge",
@@ -117,11 +126,12 @@ class DockerSandboxProvider(LocalSandboxProvider):
             "mem_limit": "2g",
             "stdout": True,
             "stderr": True,
-            "environment": {
-                "PIP_DISABLE_PIP_VERSION_CHECK": "1",
-                "PYTHONDONTWRITEBYTECODE": "1",
-            },
+            "environment": base_env,
         }
+        if network:
+            kwargs["network"] = network
+        if extra_hosts:
+            kwargs["extra_hosts"] = extra_hosts
         if self._volumes_from:
             kwargs["volumes_from"] = [self._volumes_from]
         else:

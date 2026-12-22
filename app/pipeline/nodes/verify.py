@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tomllib
+import uuid
 from pathlib import Path
 
 import yaml
@@ -19,6 +20,12 @@ from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState
 from app.repositories.project import ProjectRepository
 from app.runner.sandbox import DockerSandboxProvider, LocalSandboxProvider
+from app.runner.services import (
+    ServiceStack,
+    build_target_image,
+    smoke_target,
+    validate_compose,
+)
 
 PYTEST_TIMEOUT = 120
 
@@ -175,10 +182,17 @@ def _run_suite(
     settings,
     docker_provider,
     local_prepared: tuple[str, bool, str] | None,
+    network: str | None = None,
+    environment: dict[str, str] | None = None,
 ) -> tuple[bool, str, tuple[str, bool, str] | None]:
     if settings.sandbox_provider == "docker" and docker_provider is not None:
         try:
-            ok, detail = docker_provider.run_pytest(paths, workdir=tmp)
+            kwargs: dict = {"workdir": tmp}
+            if network:
+                kwargs["network"] = network
+            if environment:
+                kwargs["environment"] = environment
+            ok, detail = docker_provider.run_pytest(paths, **kwargs)
             return ok, f"{detail}\n[docker]".strip(), local_prepared
         except Exception as exc:  # noqa: BLE001
             if not settings.sandbox_fallback_local:
@@ -245,46 +259,103 @@ def _build_results(state: PipelineState) -> list[dict]:
         provider.apply(list(merged.values()))
 
         settings = get_settings()
+        use_docker = settings.sandbox_provider == "docker"
         docker_provider = (
             DockerSandboxProvider(
                 image=settings.sandbox_image,
                 timeout=settings.sandbox_timeout,
                 volumes_from=settings.sandbox_volumes_from,
             )
-            if settings.sandbox_provider == "docker"
+            if use_docker
             else None
         )
         local_prepared: tuple[str, bool, str] | None = None
-        full_ok, full_detail, _ = _run_suite(
-            tmp, [], settings, docker_provider, local_prepared
-        )
-        if not full_ok:
-            return _fail_all(ac_ids, f"suíte completa falhou: {full_detail}")
+        stack = None
+        network = None
+        service_env: dict[str, str] = {}
+        image = None
+        try:
+            need_client = (
+                settings.verify_build
+                or settings.verify_services
+                or settings.verify_smoke
+            )
+            if use_docker and docker_provider is not None and need_client:
+                try:
+                    client = docker_provider._docker()
+                except Exception as exc:  # noqa: BLE001
+                    return _fail_all(ac_ids, f"docker indisponível: {type(exc).__name__}")
+                if settings.verify_build:
+                    ok, error = validate_compose(tmp)
+                    if not ok:
+                        return _fail_all(ac_ids, f"compose inválido: {error}")
+                    image, error = build_target_image(
+                        client, tmp, f"dp-target-{uuid.uuid4().hex[:8]}"
+                    )
+                    if error:
+                        return _fail_all(ac_ids, error)
+                if settings.verify_services or (settings.verify_smoke and image):
+                    try:
+                        stack = ServiceStack(client).start()
+                    except Exception as exc:  # noqa: BLE001
+                        return _fail_all(
+                            ac_ids, f"serviços indisponíveis: {type(exc).__name__}"
+                        )
+                    network = stack.network_name
+                    service_env = dict(stack.env)
+                service_env.setdefault(
+                    "OLLAMA_BASE_URL", "http://host.docker.internal:11434"
+                )
 
-        results: list[dict] = []
-        for ac_id in sorted(ac_ids):
-            if ac_id not in by_ac:
-                results.append(
-                    {"ac_id": ac_id, "status": "fail", "detail": "sem teste associado"}
-                )
-            else:
-                results.append(
-                    {
-                        "ac_id": ac_id,
-                        "status": "ok",
-                        "detail": f"suíte completa ok: {full_detail}"[:1200],
-                    }
-                )
-        for ac_id in by_ac:
-            if ac_id not in ac_ids:
-                results.append(
-                    {
-                        "ac_id": ac_id,
-                        "status": "fail",
-                        "detail": "ac_id não corresponde a nenhum AC",
-                    }
-                )
-    return results
+            full_ok, full_detail, _ = _run_suite(
+                tmp,
+                [],
+                settings,
+                docker_provider,
+                local_prepared,
+                network=network,
+                environment=service_env,
+            )
+            if not full_ok:
+                return _fail_all(ac_ids, f"suíte completa falhou: {full_detail}")
+
+            results: list[dict] = []
+            if (
+                use_docker
+                and settings.verify_smoke
+                and image
+                and (Path(tmp) / "app/api/main.py").is_file()
+            ):
+                ok, error = smoke_target(client, image, network or "", service_env)
+                if not ok:
+                    return _fail_all(ac_ids, error)
+
+            for ac_id in sorted(ac_ids):
+                if ac_id not in by_ac:
+                    results.append(
+                        {"ac_id": ac_id, "status": "fail", "detail": "sem teste associado"}
+                    )
+                else:
+                    results.append(
+                        {
+                            "ac_id": ac_id,
+                            "status": "ok",
+                            "detail": f"suíte completa ok: {full_detail}"[:1200],
+                        }
+                    )
+            for ac_id in by_ac:
+                if ac_id not in ac_ids:
+                    results.append(
+                        {
+                            "ac_id": ac_id,
+                            "status": "fail",
+                            "detail": "ac_id não corresponde a nenhum AC",
+                        }
+                    )
+            return results
+        finally:
+            if stack is not None:
+                stack.stop()
 
 
 def verify(state: PipelineState) -> PipelineState:

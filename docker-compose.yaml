@@ -236,6 +236,9 @@ services:
       LLM_MODEL: ${LLM_MODEL:-qwen2.5-coder}
       LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-1500}
       VERIFY_INSTALL_TARGET: ${VERIFY_INSTALL_TARGET:-false}
+      VERIFY_SERVICES: ${VERIFY_SERVICES:-false}
+      VERIFY_BUILD: ${VERIFY_BUILD:-false}
+      VERIFY_SMOKE: ${VERIFY_SMOKE:-false}
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-demand-pipeline}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://langfuse:3000/api/public/otel
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-pk-lf-local}
@@ -281,6 +284,9 @@ services:
       LLM_MODEL: ${LLM_MODEL:-qwen2.5-coder}
       LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-1500}
       VERIFY_INSTALL_TARGET: ${VERIFY_INSTALL_TARGET:-false}
+      VERIFY_SERVICES: ${VERIFY_SERVICES:-false}
+      VERIFY_BUILD: ${VERIFY_BUILD:-false}
+      VERIFY_SMOKE: ${VERIFY_SMOKE:-false}
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-demand-pipeline}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://langfuse:3000/api/public/otel
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-pk-lf-local}
