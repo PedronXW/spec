@@ -169,6 +169,38 @@ def _run_pytest(
     return proc.returncode == 0, f"{output}\n{suffix}".strip()
 
 
+def _run_suite(
+    tmp: str,
+    paths: list[str],
+    settings,
+    docker_provider,
+    local_prepared: tuple[str, bool, str] | None,
+) -> tuple[bool, str, tuple[str, bool, str] | None]:
+    if settings.sandbox_provider == "docker" and docker_provider is not None:
+        try:
+            ok, detail = docker_provider.run_pytest(paths, workdir=tmp)
+            return ok, f"{detail}\n[docker]".strip(), local_prepared
+        except Exception as exc:  # noqa: BLE001
+            if not settings.sandbox_fallback_local:
+                return (
+                    False,
+                    f"docker indisponível (fallback desabilitado): {type(exc).__name__}",
+                    local_prepared,
+                )
+            if local_prepared is None:
+                local_prepared = _prepare_venv(tmp, settings.verify_install_target)
+            ok, detail = _run_pytest(tmp, paths, prepared=local_prepared)
+            return (
+                ok,
+                f"{detail}\n[docker fallback: {type(exc).__name__}]".strip(),
+                local_prepared,
+            )
+    if local_prepared is None:
+        local_prepared = _prepare_venv(tmp, settings.verify_install_target)
+    ok, detail = _run_pytest(tmp, paths, prepared=local_prepared)
+    return ok, detail, local_prepared
+
+
 def _fail_all(ac_ids: set[str], detail: str) -> list[dict]:
     return [
         {"ac_id": ac_id, "status": "fail", "detail": detail}
@@ -180,6 +212,9 @@ def _build_results(state: PipelineState) -> list[dict]:
     ac_ids = {ac["id"] for ac in state.acceptance_criteria}
     impl = (state.implementation or {}).get("files", [])
     files = (state.tests or {}).get("files", [])
+
+    if state.kind == "code" and (state.tests or {}).get("fallback"):
+        return _fail_all(ac_ids, "testes fallback não são permitidos em demandas de código")
 
     merged: dict[str, dict] = {}
     conflicts: set[str] = set()
@@ -202,7 +237,6 @@ def _build_results(state: PipelineState) -> list[dict]:
 
     repo_url = _repo_url(state)
     provider = LocalSandboxProvider()
-    results: list[dict] = []
     with provider.prepare() as tmp:
         if repo_url:
             ok, error = _clone(repo_url, tmp)
@@ -211,53 +245,45 @@ def _build_results(state: PipelineState) -> list[dict]:
         provider.apply(list(merged.values()))
 
         settings = get_settings()
-        use_docker = settings.sandbox_provider == "docker"
         docker_provider = (
             DockerSandboxProvider(
                 image=settings.sandbox_image,
                 timeout=settings.sandbox_timeout,
                 volumes_from=settings.sandbox_volumes_from,
             )
-            if use_docker
+            if settings.sandbox_provider == "docker"
             else None
         )
         local_prepared: tuple[str, bool, str] | None = None
-        for ac_id, test_files in by_ac.items():
+        full_ok, full_detail, _ = _run_suite(
+            tmp, [], settings, docker_provider, local_prepared
+        )
+        if not full_ok:
+            return _fail_all(ac_ids, f"suíte completa falhou: {full_detail}")
+
+        results: list[dict] = []
+        for ac_id in sorted(ac_ids):
+            if ac_id not in by_ac:
+                results.append(
+                    {"ac_id": ac_id, "status": "fail", "detail": "sem teste associado"}
+                )
+            else:
+                results.append(
+                    {
+                        "ac_id": ac_id,
+                        "status": "ok",
+                        "detail": f"suíte completa ok: {full_detail}"[:1200],
+                    }
+                )
+        for ac_id in by_ac:
             if ac_id not in ac_ids:
                 results.append(
-                    {"ac_id": ac_id, "status": "fail", "detail": "ac_id não corresponde a nenhum AC"}
+                    {
+                        "ac_id": ac_id,
+                        "status": "fail",
+                        "detail": "ac_id não corresponde a nenhum AC",
+                    }
                 )
-                continue
-            paths = [str(f["path"]) for f in test_files]
-            if use_docker and docker_provider is not None:
-                try:
-                    ok, detail = docker_provider.run_pytest(paths, workdir=tmp)
-                    detail = f"{detail}\n[docker]".strip()
-                except Exception as exc:  # noqa: BLE001 — falha de infraestrutura
-                    if not settings.sandbox_fallback_local:
-                        ok = False
-                        detail = (
-                            "docker indisponível (fallback desabilitado): "
-                            f"{type(exc).__name__}"
-                        )
-                    else:
-                        if local_prepared is None:
-                            local_prepared = _prepare_venv(tmp, settings.verify_install_target)
-                        ok, detail = _run_pytest(tmp, paths, prepared=local_prepared)
-                        detail = f"{detail}\n[docker fallback: {type(exc).__name__}]".strip()
-            else:
-                if local_prepared is None:
-                    local_prepared = _prepare_venv(tmp, settings.verify_install_target)
-                ok, detail = _run_pytest(tmp, paths, prepared=local_prepared)
-            results.append(
-                {
-                    "ac_id": ac_id,
-                    "status": "ok" if ok else "fail",
-                    "detail": detail or ("pytest ok" if ok else "pytest falhou"),
-                }
-            )
-        for ac_id in ac_ids - set(by_ac):
-            results.append({"ac_id": ac_id, "status": "fail", "detail": "sem teste associado"})
     return results
 
 

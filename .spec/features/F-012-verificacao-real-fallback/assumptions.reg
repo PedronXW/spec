@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Suite completa usa pytest.ini/testpaths do repo-alvo
+A-002	A	confirmed	Fallback e sinalizado em state.tests["fallback"] pelo test_author
+A-003	A	confirmed	Docker/venv continuam; instalacao fatal vale para ambos

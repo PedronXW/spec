@@ -35,10 +35,10 @@ def _project(owner, repo_url, name="Core"):
     return resp.json()
 
 
-def _demand(owner, project_id, title="Implementar X"):
+def _demand(owner, project_id, title="Implementar X", kind="code"):
     resp = client.post(
         "/demands",
-        json={"title": title, "description": "desc", "project_id": project_id},
+        json={"title": title, "description": "desc", "project_id": project_id, "kind": kind},
         headers=_auth_header(owner["access_token"]),
     )
     assert resp.status_code == 200, resp.text
@@ -170,7 +170,7 @@ def test_ac005_demand_status_avanca_ate_knowledge_ready(target_repo):
     """AC-005: Demand.status persiste as transições até o fim do pipeline."""
     owner = _owner()
     project = _project(owner, target_repo)
-    demand = _demand(owner, project["id"])
+    demand = _demand(owner, project["id"], kind="docs")
 
     resp = client.post(
         f"/demands/{demand['id']}/start",

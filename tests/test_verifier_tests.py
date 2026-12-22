@@ -170,7 +170,7 @@ def test_ac004_verified_com_test_results_e_history(fake_llm, target_repo):
 
 
 def test_fallback_sem_llm(target_repo):
-    """Fallback: sem LLM, test_author gera teste genérico; verify passa."""
+    """Fallback: sem LLM, testes são marcados e bloqueiam demanda de código."""
     owner = _owner()
     project = _project(owner, target_repo)
     demand = _demand(owner, project["id"])
@@ -180,6 +180,7 @@ def test_fallback_sem_llm(target_repo):
     assert resp.status_code == 200, resp.text
 
     data = client.get(f"/demands/{demand['id']}", headers=hdr).json()
-    assert "verified" in data["status_history"]
+    assert data["status"] == "verified_failed"
+    assert data["tests"]["fallback"] is True
     assert data["tests"]["files"]
-    assert data["test_results"]
+    assert "fallback" in data["test_results"][0]["detail"]

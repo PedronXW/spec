@@ -56,21 +56,20 @@ class LocalSandboxProvider(SandboxProvider):
 
 def _pytest_command(paths: list[str]) -> str:
     """Comando shell executado no container: instala pytest/alvo e roda pytest."""
-    if not paths:
-        raise ValueError("sem caminhos de teste")
     safe: list[str] = []
     for path in paths:
         if path.startswith("-") or Path(path).is_absolute():
             raise ValueError(f"caminho de teste inválido: {path}")
         safe.append(path if path.startswith("./") else f"./{path}")
     quoted = " ".join(shlex.quote(path) for path in safe)
+    suffix = f" {quoted}" if quoted else ""
     return (
         "set -e; "
         "python -m pip install --quiet --disable-pip-version-check pytest; "
         "if [ -f pyproject.toml ] || [ -f setup.py ]; then "
-        "python -m pip install --quiet --disable-pip-version-check . || true; "
+        "python -m pip install --quiet --disable-pip-version-check .; "
         "fi; "
-        f"python -m pytest -q -p no:cacheprovider {quoted}"
+        f"python -m pytest -q -p no:cacheprovider{suffix}"
     )
 
 

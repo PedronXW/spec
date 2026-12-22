@@ -56,6 +56,7 @@ def _as_files(files) -> list[dict]:
 
 def test_author(state: PipelineState) -> PipelineState:
     with get_tracer().start_as_current_span("test_author"):
+        used_fallback = False
         try:
             llm = LLMService()
             prompt = (
@@ -69,13 +70,15 @@ def test_author(state: PipelineState) -> PipelineState:
             result = llm.structured_output(Tests, prompt)
         except (LLMUnavailableError, ValidationError):
             result = _fallback_tests(state)
+            used_fallback = True
 
         files = _as_files(result.files)
         if not files or not all(
             _compiles(f["content"]) and _has_test_function(f["content"]) for f in files
         ):
             files = _as_files(_fallback_tests(state).files)
+            used_fallback = True
 
-        tests = {"files": files}
+        tests = {"files": files, "fallback": used_fallback}
         persist_status(state.demand_id, DemandStatus.tests_authored.value, tests=tests)
         return state.model_copy(update={"tests": tests, "status": DemandStatus.tests_authored.value})

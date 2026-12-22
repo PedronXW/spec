@@ -60,7 +60,7 @@ def test_verify_uses_docker_when_configured(monkeypatch):
 
     assert results[0]["status"] == "ok"
     assert "[docker]" in results[0]["detail"]
-    assert seen["paths"] == ["tests/test_x.py"]
+    assert seen["paths"] == []
     assert seen["workdir"]
 
 

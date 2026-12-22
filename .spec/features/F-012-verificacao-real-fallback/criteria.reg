@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	install do alvo fatal (sem || true)	T-001
+AC-002	U-002	verify roda suite completa do repo e falha todas as ACs em regressao	T-002
+AC-003	U-003	testes fallback proibidos em kind=code; docs/infra permitidos	T-003
+AC-004	U-002	AC sem teste falha mesmo com suite verde	T-004
