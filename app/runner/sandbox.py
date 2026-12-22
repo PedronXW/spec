@@ -130,6 +130,7 @@ class DockerSandboxProvider(LocalSandboxProvider):
         }
         if network:
             kwargs["network"] = network
+            kwargs.pop("network_mode", None)
         if extra_hosts:
             kwargs["extra_hosts"] = extra_hosts
         if self._volumes_from:
