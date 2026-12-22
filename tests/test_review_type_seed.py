@@ -54,18 +54,27 @@ def test_ac001_review_type_modelo():
         assert field in rt
 
 
-def test_ac002_seed_cria_6_bases():
-    """AC-002: seed cria os 6 ReviewTypes base (idempotente)."""
+def test_ac002_seed_cria_8_bases():
+    """AC-002: seed cria os 8 ReviewTypes base (idempotente)."""
     owner = _owner()
     hdr = _auth_header(owner["access_token"])
 
     resp = client.post("/review-types/seed", headers=hdr)
     assert resp.status_code == 200, resp.text
     data = resp.json()
-    assert len(data) == 6
+    assert len(data) == 8
 
     slugs = {rt["slug"] for rt in data}
-    assert slugs == {"security", "performance", "correctness", "quality", "tests", "compat"}
+    assert slugs == {
+        "security",
+        "performance",
+        "correctness",
+        "quality",
+        "tests",
+        "compat",
+        "product",
+        "design",
+    }
     assert all(rt["is_base"] for rt in data)
 
 
@@ -77,7 +86,7 @@ def test_ac003_get_review_types_lista():
 
     resp = client.get("/review-types", headers=hdr)
     assert resp.status_code == 200
-    assert len(resp.json()) == 6
+    assert len(resp.json()) == 8
 
     # sem token → 401
     assert client.get("/review-types").status_code == 401
@@ -135,8 +144,8 @@ def test_ac006_seed_idempotente():
     second = client.post("/review-types/seed", headers=hdr)
     assert first.status_code == 200
     assert second.status_code == 200
-    assert len(first.json()) == 6
-    assert len(second.json()) == 6
+    assert len(first.json()) == 8
+    assert len(second.json()) == 8
 
     listing = client.get("/review-types", headers=hdr).json()
-    assert len(listing) == 6
+    assert len(listing) == 8

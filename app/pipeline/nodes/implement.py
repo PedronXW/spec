@@ -101,22 +101,23 @@ def implement(state: PipelineState) -> PipelineState:
             if path not in {change["path"] for change in files}
         ]
         if missing and llm is not None:
-            retry_prompt = (
-                "A resposta anterior não gerou estes arquivos-alvo: "
-                f"{json.dumps(missing)}. Retorne SOMENTE esses arquivos, com o conteúdo "
-                "exato pedido na demanda. Responda apenas com o schema pedido.\n\n"
-                f"{prompt}"
-            )
-            try:
-                retry = llm.structured_output(Implementation, retry_prompt)
-                merged = {change["path"]: change for change in files}
-                for change in _parse_implementation(
-                    retry, state.description, target_files
-                ):
-                    merged[change["path"]] = change
-                files = list(merged.values())
-            except (LLMUnavailableError, ValidationError):
-                pass
+            merged = {change["path"]: change for change in files}
+            for path in missing:
+                focused = (
+                    "A resposta anterior não gerou o arquivo-alvo: "
+                    f"{path}. Retorne SOMENTE esse arquivo, com o conteúdo exato "
+                    "pedido na demanda. Responda apenas com o schema pedido.\n\n"
+                    f"{prompt}"
+                )
+                try:
+                    retry = llm.structured_output(Implementation, focused)
+                    for change in _parse_implementation(
+                        retry, state.description, target_files
+                    ):
+                        merged[change["path"]] = change
+                except (LLMUnavailableError, ValidationError):
+                    pass
+            files = list(merged.values())
 
         repo_files = (
             load_repo_files(repo_url) if llm is not None and repo_url else {}

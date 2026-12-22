@@ -50,11 +50,25 @@ _BASE_REVIEWS: list[dict[str, object]] = [
         "prompt": "Revise o código por quebras de compatibilidade.",
         "blocking_severities": ["high"],
     },
+    {
+        "slug": "product",
+        "name": "Product Review",
+        "description": "Revisa aderência ao produto e requisitos.",
+        "prompt": "Revise a mudança por aderência ao produto e requisitos.",
+        "blocking_severities": ["critical", "high"],
+    },
+    {
+        "slug": "design",
+        "name": "Design Review",
+        "description": "Revisa decisões de design e arquitetura.",
+        "prompt": "Revise a mudança por decisões de design/arquitetura.",
+        "blocking_severities": ["critical", "high"],
+    },
 ]
 
 
 def seed_base_reviews(company_id: str) -> list[ReviewType]:
-    """Cria os 6 ReviewTypes base da empresa (idempotente). Retorna os tipos base."""
+    """Cria os 8 ReviewTypes base da empresa (idempotente). Retorna os tipos base."""
     with SessionLocal() as db:
         repo = ReviewTypeRepository(db)
         created: list[ReviewType] = []

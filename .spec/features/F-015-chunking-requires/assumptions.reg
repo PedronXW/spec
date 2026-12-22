@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Geracao individual no maximo uma por arquivo faltante
+A-002	A	confirmed	Regra vem de knowledge.rules (config types do tipo)
+A-003	A	confirmed	Selecao explicita prevalece, mas product/design sao adicionados quando a regra exige

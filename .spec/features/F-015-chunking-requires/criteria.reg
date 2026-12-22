@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	implement gera individualmente cada target faltante e mescla	T-001
+AC-002	U-002	seed inclui product/design (8 bases)	T-002
+AC-003	U-002	regra requires_product_design_review adiciona product/design	T-003
+AC-004	U-002	product/design desabilitado/ausente e ignorado	T-004

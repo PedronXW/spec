@@ -144,7 +144,7 @@ def test_missing_target_files_triggers_retry(monkeypatch):
     assert "<tipo>" in fake.calls[0]
     assert "<arquivos-alvo>" in fake.calls[0]
     assert fake.calls[1].startswith("A resposta anterior")
-    assert '["app/b.py"]' in fake.calls[1]
+    assert "app/b.py" in fake.calls[1]
 
 
 def test_retry_failure_keeps_first_files(monkeypatch):

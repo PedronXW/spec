@@ -32,7 +32,19 @@ def _project(owner, repo_url, name="Core", type="dev"):
         headers=_auth_header(owner["access_token"]),
     )
     assert resp.status_code == 200, resp.text
-    return resp.json()
+    project = resp.json()
+    client.put(
+        f"/projects/{project['id']}/config",
+        json={
+            "types": {
+                "dev": {"requires_product_design_review": False, "required_reviews": []},
+                "ml": {"requires_product_design_review": False, "required_reviews": []},
+                "data_engineering": {"requires_product_design_review": False, "required_reviews": []},
+            }
+        },
+        headers=_auth_header(owner["access_token"]),
+    )
+    return project
 
 
 def _demand(owner, project_id, title="Implementar X", kind="code"):
@@ -105,7 +117,7 @@ def test_ac001_review_type_escopado_por_empresa(target_repo):
     hdr_b = _auth_header(owner_b["access_token"])
 
     lista_a = client.get("/review-types", headers=hdr_a).json()
-    assert len(lista_a) == 6
+    assert len(lista_a) == 8
     assert all(rt["company_id"] == owner_a["user"]["company_id"] for rt in lista_a)
 
     # empresa B não vê as revisões de A
@@ -124,7 +136,7 @@ def test_ac001_review_type_escopado_por_empresa(target_repo):
     # A não vê o custom de B; B vê custom + pode seedar bases
     assert all(rt["slug"] != "custom" for rt in client.get("/review-types", headers=hdr_a).json())
     _seed(owner_b)
-    assert len(client.get("/review-types", headers=hdr_b).json()) == 7
+    assert len(client.get("/review-types", headers=hdr_b).json()) == 9
 
 
 def test_ac002_process_spec_vira_selecao_de_revisoes(target_repo):
@@ -139,7 +151,16 @@ def test_ac002_process_spec_vira_selecao_de_revisoes(target_repo):
     assert "process_spec" not in config
     assert "review_slugs" in config
     # default = as 6 bases seedadas da empresa
-    assert set(config["review_slugs"]) == {"security", "performance", "correctness", "quality", "tests", "compat"}
+    assert set(config["review_slugs"]) == {
+        "security",
+        "performance",
+        "correctness",
+        "quality",
+        "tests",
+        "compat",
+        "product",
+        "design",
+    }
 
     update = client.put(
         f"/projects/{project_id}/config",
@@ -195,7 +216,16 @@ def test_ac005_config_expõe_e_atualiza_seleção(target_repo):
 
     # GET reflete default
     get1 = client.get(f"/projects/{project_id}/config", headers=hdr).json()
-    assert set(get1["review_slugs"]) == {"security", "performance", "correctness", "quality", "tests", "compat"}
+    assert set(get1["review_slugs"]) == {
+        "security",
+        "performance",
+        "correctness",
+        "quality",
+        "tests",
+        "compat",
+        "product",
+        "design",
+    }
 
     # PUT atualiza
     client.put(f"/projects/{project_id}/config", json={"review_slugs": ["compat"]}, headers=hdr)
