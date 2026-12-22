@@ -186,7 +186,7 @@ def _build_results(state: PipelineState) -> list[dict]:
                 {
                     "ac_id": ac_id,
                     "status": "ok" if ok else "fail",
-                    "detail": "pytest ok" if ok else (detail or "pytest falhou"),
+                    "detail": detail or ("pytest ok" if ok else "pytest falhou"),
                 }
             )
         for ac_id in ac_ids - set(by_ac):

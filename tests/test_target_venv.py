@@ -3,6 +3,7 @@
 import sys
 
 from app.pipeline.nodes import verify as module
+from app.pipeline.state import PipelineState
 
 
 class _CP:
@@ -59,6 +60,37 @@ def test_run_pytest_records_fallback(monkeypatch, tmp_path):
 
     assert ok is True
     assert "fallback" in detail
+
+
+def test_build_results_preserves_environment_detail(monkeypatch):
+    monkeypatch.setattr(module, "_repo_url", lambda state: None)
+    monkeypatch.setattr(
+        module,
+        "_prepare_venv",
+        lambda tmp, install_target=False: (sys.executable, False, "fallback: boom"),
+    )
+    state = PipelineState(
+        demand_id="d",
+        project_id="p",
+        company_id="c",
+        title="t",
+        description="d",
+        acceptance_criteria=[{"id": "1", "description": "x"}],
+        implementation={"files": [{"path": "app/__init__.py", "content": "# pkg\n"}]},
+        tests={
+            "files": [
+                {
+                    "path": "tests/test_x.py",
+                    "content": "def test_x():\n    assert True\n",
+                    "ac_id": "1",
+                }
+            ]
+        },
+        status="tests_authored",
+    )
+    results = module._build_results(state)
+    assert results[0]["status"] == "ok"
+    assert "fallback" in results[0]["detail"]
 
 
 def test_run_pytest_uses_venv_python(monkeypatch, tmp_path):
