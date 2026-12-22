@@ -1,0 +1,15 @@
+services:
+  worker:
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - sandbox:/sandbox
+    environment:
+      SANDBOX_PROVIDER: docker
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:-python:3.12-slim}
+      SANDBOX_TIMEOUT: ${SANDBOX_TIMEOUT:-300}
+      SANDBOX_FALLBACK_LOCAL: "false"
+      SANDBOX_WORKDIR_ROOT: /sandbox
+      SANDBOX_VOLUMES_FROM: demand-pipeline-worker
+
+volumes:
+  sandbox:

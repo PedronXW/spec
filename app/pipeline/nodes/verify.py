@@ -14,9 +14,29 @@ from app.integrations.telemetry import get_tracer
 from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState
 from app.repositories.project import ProjectRepository
-from app.runner.sandbox import LocalSandboxProvider
+from app.runner.sandbox import DockerSandboxProvider, LocalSandboxProvider
 
 PYTEST_TIMEOUT = 120
+
+_BLOCKED_ENV = {
+    "JWT_SECRET",
+    "GITHUB_TOKEN",
+    "LANGFUSE_PUBLIC_KEY",
+    "LANGFUSE_SECRET_KEY",
+    "DATABASE_URL",
+    "REDIS_URL",
+    "CELERY_BROKER_URL",
+    "CELERY_RESULT_BACKEND",
+}
+
+
+def _safe_env() -> dict[str, str]:
+    """Remove segredos do ambiente antes de executar código do alvo."""
+    return {
+        key: value
+        for key, value in os.environ.items()
+        if key not in _BLOCKED_ENV and not key.startswith(("AWS_", "LANGFUSE_"))
+    }
 
 
 def _repo_url(state: PipelineState) -> str | None:
@@ -63,7 +83,7 @@ def _prepare_venv(tmp: str, install_target: bool = False) -> tuple[str, bool, st
     if ready.exists():
         return str(python), True, ""
 
-    env = {**os.environ, "PIP_DISABLE_PIP_VERSION_CHECK": "1"}
+    env = {**_safe_env(), "PIP_DISABLE_PIP_VERSION_CHECK": "1"}
     try:
         create = subprocess.run(
             [sys.executable, "-m", "venv", "--system-site-packages", str(Path(tmp) / ".venv")],
@@ -111,7 +131,7 @@ def _run_pytest(
 ) -> tuple[bool, str]:
     python, used_venv, note = prepared or _prepare_venv(tmp)
     env = {
-        **os.environ,
+        **_safe_env(),
         "PYTHONPATH": tmp,
         "PYTHONDONTWRITEBYTECODE": "1",
         "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
@@ -173,7 +193,18 @@ def _build_results(state: PipelineState) -> list[dict]:
                 return _fail_all(ac_ids, f"falha ao clonar repositório: {error}")
         provider.apply(list(merged.values()))
 
-        prepared = _prepare_venv(tmp, get_settings().verify_install_target)
+        settings = get_settings()
+        use_docker = settings.sandbox_provider == "docker"
+        docker_provider = (
+            DockerSandboxProvider(
+                image=settings.sandbox_image,
+                timeout=settings.sandbox_timeout,
+                volumes_from=settings.sandbox_volumes_from,
+            )
+            if use_docker
+            else None
+        )
+        local_prepared: tuple[str, bool, str] | None = None
         for ac_id, test_files in by_ac.items():
             if ac_id not in ac_ids:
                 results.append(
@@ -181,7 +212,26 @@ def _build_results(state: PipelineState) -> list[dict]:
                 )
                 continue
             paths = [str(f["path"]) for f in test_files]
-            ok, detail = _run_pytest(tmp, paths, prepared=prepared)
+            if use_docker and docker_provider is not None:
+                try:
+                    ok, detail = docker_provider.run_pytest(paths, workdir=tmp)
+                    detail = f"{detail}\n[docker]".strip()
+                except Exception as exc:  # noqa: BLE001 — falha de infraestrutura
+                    if not settings.sandbox_fallback_local:
+                        ok = False
+                        detail = (
+                            "docker indisponível (fallback desabilitado): "
+                            f"{type(exc).__name__}"
+                        )
+                    else:
+                        if local_prepared is None:
+                            local_prepared = _prepare_venv(tmp, settings.verify_install_target)
+                        ok, detail = _run_pytest(tmp, paths, prepared=local_prepared)
+                        detail = f"{detail}\n[docker fallback: {type(exc).__name__}]".strip()
+            else:
+                if local_prepared is None:
+                    local_prepared = _prepare_venv(tmp, settings.verify_install_target)
+                ok, detail = _run_pytest(tmp, paths, prepared=local_prepared)
             results.append(
                 {
                     "ac_id": ac_id,

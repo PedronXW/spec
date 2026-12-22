@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	DockerSandboxProvider executa pytest no sandbox_image com workdir montado, limites e cap_drop	T-001
+AC-002	U-001	verify usa Docker com SANDBOX_PROVIDER=docker; falha de infra falha fechado por padrao; fallback local so com SANDBOX_FALLBACK_LOCAL=true e nota registrada; timeout e falha	T-002
+AC-003	U-002	worker no Compose (override de sandbox) monta docker.sock e expoe SANDBOX_PROVIDER/SANDBOX_IMAGE; docs atualizadas	T-003

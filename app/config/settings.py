@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     github_repos_private: bool = True
 
     sandbox_image: str = "python:3.12-slim"
+    sandbox_provider: str = "local"
+    sandbox_timeout: int = 300
+    sandbox_fallback_local: bool = False
+    sandbox_volumes_from: str = ""
     scan_allowed_local_dirs: str = "/tmp"
 
     celery_broker_url: str = "redis://localhost:6379/0"

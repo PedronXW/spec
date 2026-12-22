@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_docker_sandbox.py	T-001	proven	015bc5c	0
+AC-002	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_verify_docker.py	T-002	proven	015bc5c	0
+AC-003	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_compose_sandbox.py	T-003	proven	015bc5c	0

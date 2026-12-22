@@ -1,0 +1,5 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Docker socket disponivel no worker quando SANDBOX_PROVIDER=docker
+A-002	A	confirmed	Container usa rede bridge, --rm, limites de memoria/pids, cap_drop=ALL e no-new-privileges
+A-003	A	confirmed	Fallback local e opt-in (SANDBOX_FALLBACK_LOCAL); default fail-closed quando Docker falha
+A-004	A	confirmed	SANDBOX_IMAGE default python:3.12-slim
