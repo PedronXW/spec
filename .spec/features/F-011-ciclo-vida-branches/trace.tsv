@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_branch_lifecycle.py::test_create_repository_enables_auto_delete	T-001	proven	8b7805f	0
+AC-002	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_branch_lifecycle.py::test_merge_deletes_head_branch	T-002	proven	8b7805f	0
+AC-003	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_branch_lifecycle.py::test_reject_closes_pr	T-003	proven	8b7805f	0
+AC-004	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_branch_lifecycle.py::test_cleanup_keeps_protected_and_open_branches	T-004	proven	8b7805f	0
+AC-005	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_branch_lifecycle.py::test_local_delete_branch	T-005	proven	8b7805f	0

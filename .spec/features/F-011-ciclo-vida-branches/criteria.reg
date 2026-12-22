@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	create_repository ativa delete_branch_on_merge	T-001
+AC-002	U-001	merge_pull_request apaga branch head (idempotente)	T-002
+AC-003	U-002	rejeicao/close_pull_request fecha PR e apaga branch	T-003
+AC-004	U-003	cleanup_branches(keep,dry_run) apaga orfas com relatorio	T-004
+AC-005	U-002	provider local apaga branch demand/<id>	T-005

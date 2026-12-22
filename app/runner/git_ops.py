@@ -32,6 +32,23 @@ class GitProvider(ABC):
         """Faz merge de um PR. Retorna {merged, message}."""
         raise NotImplementedError("merge_pull_request não suportado por este provider")
 
+    def close_pull_request(self, pr_url: str) -> dict:
+        """Fecha um PR e apaga a branch de origem."""
+        raise NotImplementedError("close_pull_request não suportado por este provider")
+
+    def delete_branch(self, repo_url: str, branch: str) -> bool:
+        """Apaga uma branch remota/local."""
+        raise NotImplementedError("delete_branch não suportado por este provider")
+
+    def cleanup_branches(
+        self,
+        repo_url: str,
+        keep: set[str] | None = None,
+        dry_run: bool = False,
+    ) -> dict:
+        """Remove branches sem PR aberto, preservando `keep` e a default."""
+        raise NotImplementedError("cleanup_branches não suportado por este provider")
+
 
 class LocalGitProvider(GitProvider):
     """Provider local: opera num repo git real do filesystem (sem rede)."""
@@ -99,6 +116,44 @@ class LocalGitProvider(GitProvider):
 
         return {"branch": branch, "url": f"local://{branch}"}
 
+    def delete_branch(self, repo_url: str, branch: str) -> bool:
+        base = Path(repo_url).resolve()
+        if not self._exists(
+            ["git", "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"], base
+        ):
+            return False
+        current = self._run(["git", "branch", "--show-current"], base).strip()
+        if current == branch:
+            self._run(["git", "checkout", "-q", self._default_branch(base)], base)
+        self._run(["git", "branch", "-D", branch], base)
+        return True
+
+    def close_pull_request(self, pr_url: str) -> dict:
+        return {"closed": False, "branch_deleted": False}
+
+    def cleanup_branches(
+        self,
+        repo_url: str,
+        keep: set[str] | None = None,
+        dry_run: bool = False,
+    ) -> dict:
+        base = Path(repo_url).resolve()
+        protected = {"main", "master", self._default_branch(base), *(keep or set())}
+        branches = self._run(
+            ["git", "branch", "--format=%(refname:short)"], base
+        ).split()
+        report: dict[str, list[str]] = {"deleted": [], "kept": []}
+        for name in branches:
+            if name in protected:
+                report["kept"].append(name)
+            elif dry_run:
+                report["deleted"].append(name)
+            elif self.delete_branch(repo_url, name):
+                report["deleted"].append(name)
+            else:
+                report["kept"].append(name)
+        return report
+
     @staticmethod
     def _default_branch(base: Path) -> str:
         """Detecta a default branch local (main → master → atual)."""
@@ -142,6 +197,10 @@ class GitHubGitProvider(GitProvider):
         client = self._client()
         user = client.get_user()
         repo = user.create_repo(name=name, description=description, private=private, auto_init=True)
+        try:
+            repo.edit(delete_branch_on_merge=True)
+        except Exception:  # noqa: BLE001 — sem permissão de admin; não falha a criação
+            pass
         return repo.html_url
 
     def commit_and_open_pr(
@@ -201,14 +260,68 @@ class GitHubGitProvider(GitProvider):
         return {"branch": branch, "url": pr.html_url}
 
     def merge_pull_request(self, pr_url: str) -> dict:
-        """Faz merge (squash) de um PR no GitHub/GHE."""
+        """Faz merge (squash) de um PR e apaga a branch head."""
         match = re.search(r"https?://[^/]+/([^/]+)/([^/]+)/pull/(\d+)", pr_url)
         if match is None:
             raise ValueError(f"url de PR inválida: {pr_url}")
         owner, name, number = match.group(1), match.group(2), int(match.group(3))
         repo = self._client().get_repo(f"{owner}/{name}")
-        status = repo.get_pull(number).merge(merge_method="squash")
-        return {"merged": bool(status.merged), "message": getattr(status, "message", "")}
+        pull = repo.get_pull(number)
+        status = pull.merge(merge_method="squash")
+        merged = bool(status.merged)
+        head = getattr(pull, "head", None)
+        branch = getattr(head, "ref", "")
+        deleted = self._delete_ref(repo, branch) if merged and branch else False
+        return {
+            "merged": merged,
+            "message": getattr(status, "message", ""),
+            "branch_deleted": deleted,
+        }
+
+    @staticmethod
+    def _delete_ref(repo, branch: str) -> bool:
+        try:
+            repo.get_git_ref(f"heads/{branch}").delete()
+            return True
+        except Exception:  # noqa: BLE001 — já apagada/404
+            return False
+
+    def delete_branch(self, repo_url: str, branch: str) -> bool:
+        repo = self._client().get_repo(_repo_name_from_url(repo_url))
+        return self._delete_ref(repo, branch)
+
+    def close_pull_request(self, pr_url: str) -> dict:
+        match = re.search(r"https?://[^/]+/([^/]+)/([^/]+)/pull/(\d+)", pr_url)
+        if match is None:
+            raise ValueError(f"url de PR inválida: {pr_url}")
+        owner, name, number = match.group(1), match.group(2), int(match.group(3))
+        repo = self._client().get_repo(f"{owner}/{name}")
+        pull = repo.get_pull(number)
+        pull.edit(state="closed")
+        deleted = self._delete_ref(repo, pull.head.ref)
+        return {"closed": True, "branch_deleted": deleted}
+
+    def cleanup_branches(
+        self,
+        repo_url: str,
+        keep: set[str] | None = None,
+        dry_run: bool = False,
+    ) -> dict:
+        repo = self._client().get_repo(_repo_name_from_url(repo_url))
+        protected = {repo.default_branch, *(keep or set())}
+        open_heads = {pr.head.ref for pr in repo.get_pulls(state="open")}
+        report: dict[str, list[str]] = {"deleted": [], "kept": []}
+        for branch in repo.get_branches():
+            name = branch.name
+            if name in protected or name in open_heads:
+                report["kept"].append(name)
+            elif dry_run:
+                report["deleted"].append(name)
+            elif self._delete_ref(repo, name):
+                report["deleted"].append(name)
+            else:
+                report["kept"].append(name)
+        return report
 
 
 def _repo_name_from_url(repo_url: str) -> str:

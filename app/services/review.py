@@ -92,9 +92,24 @@ def reject_review(actor: User, demand_id: str, feedback: str) -> dict:
         review = dict(demand.review or {})
         review.update({"status": "rejected", "verdict": "rejected", "feedback": feedback})
         demand.review = review
+        _close_pr(demand)
         _stop_preview_if_running(demand)
         db.commit()
         return review
+
+
+def _close_pr(demand) -> None:
+    """Fecha o PR e apaga a branch ao rejeitar."""
+    url = (demand.pr or {}).get("url")
+    if not url:
+        return
+    from app.config.settings import get_settings
+    from app.runner.git_ops import get_git_provider
+
+    try:
+        get_git_provider(get_settings()).close_pull_request(url)
+    except Exception:  # noqa: BLE001 — provider local/rede
+        pass
 
 
 def _stop_preview_if_running(demand) -> None:

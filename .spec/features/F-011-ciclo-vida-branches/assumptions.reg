@@ -1,0 +1,5 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Token com permissao admin para edit/deletar refs
+A-002	A	confirmed	Deletar branch e idempotente; 404 ignorado
+A-003	A	confirmed	Rejeitar = fechar PR + apagar branch; retry parte da main
+A-004	A	confirmed	Branches legadas nao sao tocadas; cleanup com keep/somente v2
