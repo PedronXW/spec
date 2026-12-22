@@ -1,6 +1,6 @@
 #id	tipo	status	texto
 A-001	A	confirmed	Contexto do repo limitado por max_files/max_chars; ignora .git e binarios
-A-002	A	confirmed	venv usa python -m venv --system-site-packages + pip install; fallback no interpretador atual
+A-002	A	confirmed	venv usa python -m venv --system-site-packages; pip install do alvo e opt-in via VERIFY_INSTALL_TARGET; fallback no interpretador atual
 A-003	A	confirmed	model/temperature do ReviewType sobrescrevem o global apenas quando nao nulos
 A-004	A	confirmed	refresh token ja emitido; endpoint valida type=refresh
 A-005	A	confirmed	GITHUB_API_URL default https://api.github.com
