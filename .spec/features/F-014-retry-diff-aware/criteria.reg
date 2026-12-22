@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	load_repo_files retorna mapa local permitido e vazio em falha	T-001
+AC-002	U-001	implement faz retry quando todos os arquivos sao identicos ao repo	T-002
+AC-003	U-001	sem retry quando algo mudou ou sem LLM	T-003

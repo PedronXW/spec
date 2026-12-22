@@ -100,3 +100,45 @@ def build_repo_context(
             return _gather(dest, max_files, max_chars)
     except Exception:  # noqa: BLE001 — contexto é best-effort
         return ""
+
+
+def _read_files(root: Path, max_files: int) -> dict[str, str]:
+    result: dict[str, str] = {}
+    for path in _collect_files(root, max_files):
+        try:
+            result[path.relative_to(root).as_posix()] = path.read_text(errors="ignore")
+        except OSError:
+            continue
+    return result
+
+
+def load_repo_files(repo_url: str | None, max_files: int = 200) -> dict[str, str]:
+    """Mapa caminho→conteúdo do repo; vazio se inválido/indisponível."""
+    if not repo_url:
+        return {}
+    try:
+        _validate_repo_url(repo_url)
+    except ScanError:
+        return {}
+
+    local = Path(repo_url)
+    if local.is_dir():
+        return _read_files(local.resolve(), max_files)
+
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    try:
+        with tempfile.TemporaryDirectory(prefix="dp-files-") as tmp:
+            dest = Path(tmp) / "repo"
+            proc = subprocess.run(
+                ["git", "clone", "--depth", "1", "--", repo_url, str(dest)],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                stdin=subprocess.DEVNULL,
+                env=env,
+            )
+            if proc.returncode != 0:
+                return {}
+            return _read_files(dest, max_files)
+    except Exception:  # noqa: BLE001 — best-effort
+        return {}

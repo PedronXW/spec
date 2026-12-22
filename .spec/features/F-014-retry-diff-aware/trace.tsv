@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_repo_diff_retry.py::test_load_repo_files_local	T-001	proven	0cf3fb0	0
+AC-002	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_repo_diff_retry.py::test_implement_retries_when_identical	T-002	proven	0cf3fb0	0
+AC-003	/home/pedro/dev/spec/.venv/bin/pytest -q tests/test_repo_diff_retry.py::test_implement_does_not_retry_when_changed	T-003	proven	0cf3fb0	0

@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Comparacao textual exata; no maximo 1 retry
+A-002	A	confirmed	load_repo_files usa validacao/allowlist do contexto
+A-003	A	confirmed	PR sem mudanca continua bloqueado no provider

@@ -12,7 +12,7 @@ from app.integrations.telemetry import get_tracer
 from app.pipeline.persistence import persist_status
 from app.pipeline.sanitize import strip_code_fences
 from app.pipeline.state import Implementation, PipelineState
-from app.projects.context import build_repo_context
+from app.projects.context import build_repo_context, load_repo_files
 from app.repositories.project import ProjectRepository
 from app.runner.sandbox import LocalSandboxProvider
 
@@ -115,6 +115,26 @@ def implement(state: PipelineState) -> PipelineState:
                 ):
                     merged[change["path"]] = change
                 files = list(merged.values())
+            except (LLMUnavailableError, ValidationError):
+                pass
+
+        repo_files = (
+            load_repo_files(repo_url) if llm is not None and repo_url else {}
+        )
+        if files and repo_files and all(
+            repo_files.get(change["path"]) == change["content"] for change in files
+        ):
+            identity_prompt = (
+                "Sua saída é idêntica ao conteúdo atual do repo. "
+                "Implemente a mudança real descrita na demanda; não ecoe o repo. "
+                "Responda apenas com o schema pedido.\n\n"
+                f"{prompt}"
+            )
+            try:
+                retry = llm.structured_output(Implementation, identity_prompt)
+                retry_files = _parse_implementation(retry, state.description, target_files)
+                if retry_files:
+                    files = retry_files
             except (LLMUnavailableError, ValidationError):
                 pass
 
