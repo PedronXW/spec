@@ -7,7 +7,7 @@ from app.repositories.demand import DemandRepository
 from app.repositories.project import ProjectRepository
 from app.services.rbac import NotFound, PermissionDenied
 
-PREVIEW_REQUIRED_STATUS = "pr_ready"
+PREVIEW_ALLOWED_STATUSES = {"pr_ready", "reviewed", "in_review"}
 
 
 class PreviewNotAllowed(Exception):
@@ -31,8 +31,8 @@ def _demand_with_access(db, demand_id: str, actor: User):
 def start_preview(actor: User, demand_id: str) -> dict:
     with SessionLocal() as db:
         demand = _demand_with_access(db, demand_id, actor)
-        if demand.status != PREVIEW_REQUIRED_STATUS:
-            raise PreviewNotAllowed(f"demanda não está pr_ready (status: {demand.status})")
+        if demand.status not in PREVIEW_ALLOWED_STATUSES:
+            raise PreviewNotAllowed(f"demanda não está em estado de preview (status: {demand.status})")
         if demand.preview and demand.preview.get("status") == "running":
             raise PreviewNotAllowed("preview já está rodando")
 

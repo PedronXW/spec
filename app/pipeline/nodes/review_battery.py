@@ -55,7 +55,9 @@ def _run_review(rt: dict, context: str) -> dict:
         f"{context}"
     )
     result = llm.structured_output(ReviewResult, prompt)
-    return result.model_dump()
+    data = result.model_dump()
+    data["slug"] = rt["slug"]
+    return data
 
 
 def _blocks(rt: dict, finding: dict) -> bool:

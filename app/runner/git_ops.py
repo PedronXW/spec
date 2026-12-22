@@ -1,5 +1,6 @@
 """git_ops — abstração de git/GitHub (branch/commit/PR)."""
 
+import re
 import subprocess
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -24,6 +25,10 @@ class GitProvider(ABC):
     def create_repository(self, name: str, description: str = "", private: bool = True) -> str:
         """Cria um repositório remoto. Retorna a URL do repo."""
         raise NotImplementedError("create_repository não suportado por este provider")
+
+    def merge_pull_request(self, pr_url: str) -> dict:
+        """Faz merge de um PR. Retorna {merged, message}."""
+        raise NotImplementedError("merge_pull_request não suportado por este provider")
 
 
 class LocalGitProvider(GitProvider):
@@ -169,6 +174,16 @@ class GitHubGitProvider(GitProvider):
 
         pr = repo.create_pull(title=title, body=body, head=branch, base=repo.default_branch)
         return {"branch": branch, "url": pr.html_url}
+
+    def merge_pull_request(self, pr_url: str) -> dict:
+        """Faz merge (squash) de um PR no GitHub."""
+        match = re.search(r"github\.com/([^/]+)/([^/]+)/pull/(\d+)", pr_url)
+        if match is None:
+            raise ValueError(f"url de PR inválida: {pr_url}")
+        owner, name, number = match.group(1), match.group(2), int(match.group(3))
+        repo = self._client().get_repo(f"{owner}/{name}")
+        status = repo.get_pull(number).merge(merge_method="squash")
+        return {"merged": bool(status.merged), "message": getattr(status, "message", "")}
 
 
 def _repo_name_from_url(repo_url: str) -> str:

@@ -1,13 +1,15 @@
 """Test_author: testes inválidos caem no fallback determinístico por AC."""
 
 from app.pipeline.nodes import test_author as module
-from app.pipeline.state import PipelineState, TestFile, Tests
+from app.pipeline.state import PipelineState
+from app.pipeline.state import TestFile as _TestFile
+from app.pipeline.state import Tests as _Tests
 
 
 class _FakeLLM:
     def structured_output(self, _schema, _prompt):
-        return Tests(
-            files=[TestFile(path="tests/test_1.py", content="def broken(:\n", ac_id="1")]
+        return _Tests(
+            files=[_TestFile(path="tests/test_1.py", content="def broken(:\n", ac_id="1")]
         )
 
 

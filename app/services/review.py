@@ -73,6 +73,7 @@ def approve_review(actor: User, demand_id: str) -> dict:
         else:
             review["merge_result"] = "manual"
         demand.review = review
+        _stop_preview_if_running(demand)
         db.commit()
         return review
 
@@ -91,12 +92,38 @@ def reject_review(actor: User, demand_id: str, feedback: str) -> dict:
         review = dict(demand.review or {})
         review.update({"status": "rejected", "verdict": "rejected", "feedback": feedback})
         demand.review = review
+        _stop_preview_if_running(demand)
         db.commit()
         return review
 
 
+def _stop_preview_if_running(demand) -> None:
+    """Encerra o preview (se ativo) ao concluir a revisão humana."""
+    preview = dict(demand.preview or {})
+    if preview.get("status") != "running":
+        return
+    from app.preview.local import LocalPreviewProvider
+
+    info = LocalPreviewProvider().stop(demand.id)
+    preview["status"] = info["status"]
+    demand.preview = preview
+
+
 def _merge_pr(demand) -> str:
-    """Merge do PR (auto). LocalGitProvider simula; retorna 'auto'."""
-    # v1: o provider git local (testes) não faz merge real de PR;
-    # registra o merge como 'auto' (simulação). Provider real em evolução.
-    return "auto"
+    """Merge do PR quando a política é auto (GitHub real; local simula)."""
+    url = (demand.pr or {}).get("url")
+    if not url:
+        return "auto"
+
+    from app.config.settings import get_settings
+    from app.runner.git_ops import get_git_provider
+
+    provider = get_git_provider(get_settings())
+    merge = getattr(provider, "merge_pull_request", None)
+    if merge is None:
+        return "auto"
+    try:
+        result = merge(url)
+    except Exception:  # noqa: BLE001 — provedor local/não suportado ou falha de rede
+        return "auto"
+    return "merged" if result.get("merged") else "auto"
