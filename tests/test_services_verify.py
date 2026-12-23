@@ -176,6 +176,7 @@ def test_verify_starts_services_builds_and_smokes(monkeypatch):
         verify_services=True,
         verify_build=True,
         verify_smoke=True,
+        verify_min_coverage=0.0,
     ))
     monkeypatch.setattr(module, "_repo_url", lambda state: None)
     monkeypatch.setattr(module.DockerSandboxProvider, "_docker", lambda self: client)

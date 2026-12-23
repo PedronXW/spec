@@ -152,6 +152,7 @@ def _run_pytest(
     tmp: str,
     paths: list[str],
     prepared: tuple[str, bool, str] | None = None,
+    coverage: bool = False,
 ) -> tuple[bool, str]:
     python, used_venv, note = prepared or _prepare_venv(tmp)
     env = {
@@ -160,9 +161,10 @@ def _run_pytest(
         "PYTHONDONTWRITEBYTECODE": "1",
         "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
     }
+    extra = ["--cov=app", "--cov-report=json:cov.json"] if coverage else []
     try:
         proc = subprocess.run(
-            [python, "-m", "pytest", "-q", "-p", "no:cacheprovider", *paths],
+            [python, "-m", "pytest", "-q", "-p", "no:cacheprovider", *extra, *paths],
             cwd=tmp,
             capture_output=True,
             text=True,
@@ -184,6 +186,7 @@ def _run_suite(
     local_prepared: tuple[str, bool, str] | None,
     network: str | None = None,
     environment: dict[str, str] | None = None,
+    coverage: bool = False,
 ) -> tuple[bool, str, tuple[str, bool, str] | None]:
     if settings.sandbox_provider == "docker" and docker_provider is not None:
         try:
@@ -192,18 +195,18 @@ def _run_suite(
                 kwargs["network"] = network
             if environment:
                 kwargs["environment"] = environment
-            ok, detail = docker_provider.run_pytest(paths, **kwargs)
+            ok, detail = docker_provider.run_pytest(paths, coverage=coverage, **kwargs)
             return ok, f"{detail}\n[docker]".strip(), local_prepared
         except Exception as exc:  # noqa: BLE001
             if not settings.sandbox_fallback_local:
                 return (
                     False,
-                    f"docker indisponível (fallback desabilitado): {type(exc).__name__}",
+                    f"docker indisponível (fallback desabilitado): {type(exc).__name__}: {exc}",
                     local_prepared,
                 )
             if local_prepared is None:
                 local_prepared = _prepare_venv(tmp, settings.verify_install_target)
-            ok, detail = _run_pytest(tmp, paths, prepared=local_prepared)
+            ok, detail = _run_pytest(tmp, paths, prepared=local_prepared, coverage=coverage)
             return (
                 ok,
                 f"{detail}\n[docker fallback: {type(exc).__name__}]".strip(),
@@ -211,8 +214,62 @@ def _run_suite(
             )
     if local_prepared is None:
         local_prepared = _prepare_venv(tmp, settings.verify_install_target)
-    ok, detail = _run_pytest(tmp, paths, prepared=local_prepared)
+    ok, detail = _run_pytest(tmp, paths, prepared=local_prepared, coverage=coverage)
     return ok, detail, local_prepared
+
+
+def _changed_py_files(state: PipelineState) -> list[str]:
+    """Arquivos Python do alvo (sob app/) que a demanda propõe alterar."""
+    files = [str(path) for path in state.target_files if str(path).endswith(".py")]
+    scoped = [path for path in files if path.startswith("app/")]
+    return scoped or files
+
+
+def _coverage_ok(
+    tmp: str, state: PipelineState, minimum: float
+) -> tuple[bool, str]:
+    """Confere cobertura mínima (cov.json) dos arquivos alterados."""
+    import json
+
+    cov_path = Path(tmp) / "cov.json"
+    if not cov_path.is_file():
+        return False, "cov.json ausente: cobertura não relatada"
+    try:
+        report = json.loads(cov_path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        return False, f"cov.json inválido: {type(exc).__name__}"
+
+    measured = {
+        str(name).replace("\\", "/"): data
+        for name, data in (report.get("files") or {}).items()
+    }
+    targets = [path for path in _changed_py_files(state) if path.endswith(".py")]
+    if not targets:
+        total = float((report.get("totals") or {}).get("percent_covered", 0.0))
+        if total + 1e-9 >= minimum * 100:
+            return True, ""
+        return False, f"cobertura total {total:.1f}% < {minimum * 100:.0f}%"
+
+    below: list[str] = []
+    for target in targets:
+        posix = target.replace("\\", "/")
+        match = next(
+            (data for name, data in measured.items() if name.endswith(posix)),
+            None,
+        )
+        percent = (
+            float((match.get("summary") or {}).get("percent_covered", 0.0))
+            if match is not None
+            else 0.0
+        )
+        if percent + 1e-9 < minimum * 100:
+            below.append(f"{target} {percent:.1f}%")
+    if below:
+        return (
+            False,
+            f"cobertura insuficiente (mín {minimum * 100:.0f}%): " + ", ".join(sorted(below)),
+        )
+    return True, ""
 
 
 def _fail_all(ac_ids: set[str], detail: str) -> list[dict]:
@@ -268,6 +325,14 @@ def _build_results(state: PipelineState, red_only: bool = False) -> list[dict]:
 
         settings = get_settings()
         use_docker = settings.sandbox_provider == "docker"
+        coverage = (
+            not red_only
+            and use_docker
+            and settings.verify_services
+            and state.kind == "code"
+            and (Path(tmp) / "app").is_dir()
+            and settings.verify_min_coverage > 0
+        )
         docker_provider = (
             DockerSandboxProvider(
                 image=settings.sandbox_image,
@@ -323,9 +388,17 @@ def _build_results(state: PipelineState, red_only: bool = False) -> list[dict]:
                 local_prepared,
                 network=network,
                 environment=service_env,
+                coverage=coverage,
             )
             if not full_ok:
                 return _fail_all(ac_ids, f"suíte completa falhou: {full_detail}")
+
+            if coverage:
+                cov_ok, cov_detail = _coverage_ok(
+                    tmp, state, settings.verify_min_coverage
+                )
+                if not cov_ok:
+                    return _fail_all(ac_ids, cov_detail)
 
             results: list[dict] = []
             if (

@@ -54,7 +54,7 @@ class LocalSandboxProvider(SandboxProvider):
             target.write_text(change["content"], encoding="utf-8")
 
 
-def _pytest_command(paths: list[str]) -> str:
+def _pytest_command(paths: list[str], coverage: bool = False) -> str:
     """Comando shell executado no container: instala pytest/alvo e roda pytest."""
     safe: list[str] = []
     for path in paths:
@@ -63,13 +63,15 @@ def _pytest_command(paths: list[str]) -> str:
         safe.append(path if path.startswith("./") else f"./{path}")
     quoted = " ".join(shlex.quote(path) for path in safe)
     suffix = f" {quoted}" if quoted else ""
+    cov = " --cov=app --cov-report=json:cov.json" if coverage else ""
+    packages = "pytest pytest-cov" if coverage else "pytest"
     return (
         "set -e; "
-        "python -m pip install --quiet --disable-pip-version-check pytest; "
+        f"python -m pip install --quiet --disable-pip-version-check {packages}; "
         "if [ -f pyproject.toml ] || [ -f setup.py ]; then "
         "python -m pip install --quiet --disable-pip-version-check .; "
         "fi; "
-        f"python -m pytest -q -p no:cacheprovider{suffix}"
+        f"python -m pytest -q -p no:cacheprovider{cov}{suffix}"
     )
 
 
@@ -103,6 +105,7 @@ class DockerSandboxProvider(LocalSandboxProvider):
         network: str | None = None,
         environment: dict[str, str] | None = None,
         extra_hosts: dict[str, str] | None = None,
+        coverage: bool = False,
     ) -> tuple[bool, str]:
         root = workdir or self._workdir
         if root is None:
@@ -140,7 +143,7 @@ class DockerSandboxProvider(LocalSandboxProvider):
         try:
             container = self._docker().containers.run(
                 self._image,
-                ["sh", "-c", _pytest_command(paths)],
+                ["sh", "-c", _pytest_command(paths, coverage)],
                 **kwargs,
             )
             result = container.wait(timeout=self._timeout)

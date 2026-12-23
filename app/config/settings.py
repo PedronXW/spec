@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     verify_services: bool = False
     verify_build: bool = False
     verify_smoke: bool = False
+    verify_min_coverage: float = 0.8
 
     jwt_secret: str = "change-me"
     jwt_algorithm: str = "HS256"

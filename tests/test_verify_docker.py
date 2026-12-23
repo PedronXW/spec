@@ -49,7 +49,7 @@ def test_verify_uses_docker_when_configured(monkeypatch):
     )
     seen = {}
 
-    def fake_run(self, paths, workdir=None):
+    def fake_run(self, paths, workdir=None, **kwargs):
         seen["paths"] = paths
         seen["workdir"] = workdir
         return True, "1 passed"
@@ -74,7 +74,7 @@ def test_verify_marks_docker_test_failure(monkeypatch):
     monkeypatch.setattr(
         module.DockerSandboxProvider,
         "run_pytest",
-        lambda self, paths, workdir=None: (False, "1 failed"),
+        lambda self, paths, workdir=None, **kwargs: (False, "1 failed"),
     )
 
     results = module._build_results(_state())
@@ -92,7 +92,7 @@ def test_verify_fails_closed_when_docker_fails(monkeypatch):
         lambda: Settings(_env_file=None, sandbox_provider="docker"),
     )
 
-    def boom(self, paths, workdir=None):
+    def boom(self, paths, workdir=None, **kwargs):
         raise RuntimeError("no daemon")
 
     monkeypatch.setattr(module.DockerSandboxProvider, "run_pytest", boom)
@@ -124,7 +124,7 @@ def test_verify_falls_back_when_explicitly_enabled(monkeypatch):
         ),
     )
 
-    def boom(self, paths, workdir=None):
+    def boom(self, paths, workdir=None, **kwargs):
         raise RuntimeError("no daemon")
 
     monkeypatch.setattr(module.DockerSandboxProvider, "run_pytest", boom)
@@ -149,7 +149,7 @@ def test_verify_does_not_use_docker_by_default(monkeypatch):
         lambda: Settings(_env_file=None, sandbox_provider="local"),
     )
 
-    def forbidden(self, paths, workdir=None):
+    def forbidden(self, paths, workdir=None, **kwargs):
         raise AssertionError("docker não deveria ser usado")
 
     monkeypatch.setattr(module.DockerSandboxProvider, "run_pytest", forbidden)
