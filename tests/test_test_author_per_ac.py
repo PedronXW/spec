@@ -1,0 +1,139 @@
+"""test_author: geração por AC injeta ac_id/case_id e rejeita testes vacuosos."""
+
+from app.pipeline.nodes import test_author as module
+from app.pipeline.state import PipelineState
+
+
+def _state(test_plan=True) -> PipelineState:
+    return PipelineState(
+        demand_id="d",
+        project_id="p",
+        company_id="c",
+        title="t",
+        description="d",
+        plan="plano",
+        acceptance_criteria=[
+            {"id": "AC-001", "description": "x"},
+            {"id": "AC-002", "description": "y"},
+        ],
+        spec={
+            "test_plan": [
+                {"id": "TC-1", "ac_id": "AC-001", "level": "unit", "expected_red": "ImportError"},
+                {"id": "TC-2", "ac_id": "AC-002", "level": "integration"},
+            ]
+        }
+        if test_plan
+        else {},
+        status="spec_reviewed",
+    )
+
+
+def _persist(monkeypatch):
+    monkeypatch.setattr(module, "persist_status", lambda *a, **k: None)
+
+
+def _fake_llm(monkeypatch, handler):
+    class Fake:
+        def structured_output(self, schema, prompt):
+            return handler(schema, prompt)
+
+    monkeypatch.setattr(module, "LLMService", lambda: Fake())
+
+
+def test_per_ac_drafts_inject_ids(monkeypatch):
+    _persist(monkeypatch)
+    calls = []
+
+    def handler(schema, prompt):
+        calls.append(schema.__name__)
+        n = len(calls)
+        return schema(
+            path=f"tests/test_{n}.py",
+            content=f"from app.mod import f\n\ndef test_{n}():\n    assert f() == {n}\n",
+        )
+
+    _fake_llm(monkeypatch, handler)
+
+    out = module.test_author(_state())
+
+    files = out.tests["files"]
+    assert out.tests["fallback"] is False
+    assert [f["ac_id"] for f in files] == ["AC-001", "AC-002"]
+    assert files[0]["case_id"] == "TC-1"
+    assert files[0]["expected_red"] == "ImportError"
+    assert files[1]["level"] == "integration"
+    assert calls == ["_TestDraft", "_TestDraft"]
+
+
+def test_vacuous_draft_falls_back(monkeypatch):
+    _persist(monkeypatch)
+    _fake_llm(
+        monkeypatch,
+        lambda schema, prompt: schema(
+            path="tests/test_x.py", content="def test_x():\n    assert True\n"
+        ),
+    )
+
+    out = module.test_author(_state())
+
+    assert out.tests["fallback"] is True
+    assert len(out.tests["files"]) == 2
+
+
+def test_invalid_then_valid_retries_within_ac(monkeypatch):
+    _persist(monkeypatch)
+    calls = {"n": 0}
+
+    def handler(schema, prompt):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return schema(path="tests/test_x.py", content="def broken(:\n")
+        return schema(
+            path="tests/test_x.py",
+            content="from app.mod import f\n\ndef test_x():\n    assert f()\n",
+        )
+
+    _fake_llm(monkeypatch, handler)
+
+    out = module.test_author(_state())
+
+    assert out.tests["fallback"] is False
+    assert calls["n"] == 3
+
+
+def test_llm_unavailable_falls_back(monkeypatch):
+    _persist(monkeypatch)
+    from app.integrations.llm import LLMUnavailableError
+
+    def handler(schema, prompt):
+        raise LLMUnavailableError("fora")
+
+    _fake_llm(monkeypatch, handler)
+
+    out = module.test_author(_state())
+
+    assert out.tests["fallback"] is True
+
+
+def test_legacy_without_test_plan_uses_tests_schema(monkeypatch):
+    _persist(monkeypatch)
+    calls = []
+
+    def handler(schema, prompt):
+        calls.append(schema.__name__)
+        return schema(
+            files=[
+                {
+                    "path": "tests/test_a.py",
+                    "content": "def test_a():\n    assert 1 == 1\n",
+                    "ac_id": "AC-001",
+                }
+            ]
+        )
+
+    _fake_llm(monkeypatch, handler)
+
+    out = module.test_author(_state(test_plan=False))
+
+    assert calls == ["Tests"]
+    assert out.tests["fallback"] is False
