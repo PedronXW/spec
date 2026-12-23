@@ -29,6 +29,7 @@ class DemandRepository:
         description: str,
         target_files: list[str] | None = None,
         kind: str = "code",
+        depends_on: list[str] | None = None,
     ) -> Demand:
         demand = Demand(
             company_id=company_id,
@@ -37,6 +38,7 @@ class DemandRepository:
             description=description,
             target_files=list(target_files or []),
             kind=kind,
+            depends_on=list(depends_on or []),
             status=DemandStatus.created.value,
         )
         self.db.add(demand)

@@ -23,6 +23,8 @@ class PipelineService:
                 description=demand.description,
                 target_files=list(demand.target_files or []),
                 kind=demand.kind or "code",
+                depends_on=list(demand.depends_on or []),
+                blocked_reason=demand.blocked_reason or "",
                 status=DemandStatus.queued.value,
                 classification=dict(demand.classification or {}),
                 knowledge=dict(demand.knowledge or {}),

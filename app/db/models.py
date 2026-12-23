@@ -145,6 +145,8 @@ class Demand(Base):
     description: Mapped[str] = mapped_column(Text, default="")
     target_files: Mapped[list] = mapped_column(JSON, default=list)
     kind: Mapped[str] = mapped_column(String(20), default="code")
+    depends_on: Mapped[list] = mapped_column(JSON, default=list)
+    blocked_reason: Mapped[str] = mapped_column(Text, default="")
     status: Mapped[str] = mapped_column(String(30), default=DemandStatus.created.value)
     sector: Mapped[str | None] = mapped_column(String(100), nullable=True)
     classification: Mapped[dict] = mapped_column(JSON, default=dict)

@@ -152,6 +152,7 @@ class DemandCreate(BaseModel):
     project_id: str
     target_files: list[str] = Field(default_factory=list)
     kind: str = "code"
+    depends_on: list[str] = Field(default_factory=list)
 
     @field_validator("title")
     @classmethod
@@ -187,6 +188,8 @@ class DemandOut(BaseModel):
     description: str
     target_files: list[str] = Field(default_factory=list)
     kind: str = "code"
+    depends_on: list[str] = Field(default_factory=list)
+    blocked_reason: str = ""
     status: DemandStatus
     sector: str | None = None
     classification: dict = Field(default_factory=dict)

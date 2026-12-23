@@ -39,6 +39,8 @@ def test_demand_columns_sql():
     joined = " ".join(DEMAND_COLUMNS_SQL).lower()
     assert "target_files" in joined
     assert "kind" in joined
+    assert "depends_on" in joined
+    assert "blocked_reason" in joined
     assert "if not exists" in joined
 
 
@@ -47,9 +49,11 @@ def test_executes_statements_on_postgres():
 
     ensure_postgres_columns(engine)
 
-    assert len(engine.conn.statements) == 2
+    assert len(engine.conn.statements) == 4
     assert "target_files" in engine.conn.statements[0]
     assert "kind" in engine.conn.statements[1]
+    assert "depends_on" in engine.conn.statements[2]
+    assert "blocked_reason" in engine.conn.statements[3]
 
 
 def test_noop_sqlite():

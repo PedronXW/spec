@@ -24,6 +24,8 @@ SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False, expi
 DEMAND_COLUMNS_SQL = [
     "ALTER TABLE demands ADD COLUMN IF NOT EXISTS target_files JSON NOT NULL DEFAULT '[]'::json",
     "ALTER TABLE demands ADD COLUMN IF NOT EXISTS kind VARCHAR(20) NOT NULL DEFAULT 'code'",
+    "ALTER TABLE demands ADD COLUMN IF NOT EXISTS depends_on JSON NOT NULL DEFAULT '[]'::json",
+    "ALTER TABLE demands ADD COLUMN IF NOT EXISTS blocked_reason TEXT NOT NULL DEFAULT ''",
 ]
 
 

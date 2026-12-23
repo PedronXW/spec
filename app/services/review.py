@@ -58,6 +58,20 @@ def approve_review(actor: User, demand_id: str) -> dict:
         if not results or any(r.get("status") != "ok" for r in results):
             raise ReviewStateError("testes não estão verdes")
 
+        dependency_ids = list(demand.depends_on or [])
+        if dependency_ids:
+            repo = DemandRepository(db)
+            missing = [
+                dep_id
+                for dep_id in dependency_ids
+                if (dep := repo.get_by_id(dep_id)) is None
+                or dep.status != DemandStatus.approved.value
+            ]
+            if missing:
+                raise ReviewStateError(
+                    f"dependências não aprovadas: {', '.join(missing)}"
+                )
+
         project = ProjectRepository(db).get_by_id(demand.project_id)
         if project is None or project.company_id != demand.company_id:
             raise NotFound()

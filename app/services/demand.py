@@ -11,6 +11,10 @@ from app.services.rbac import NotFound, PermissionDenied, get_project_or_404
 _TERMINAL_STATUSES = {DemandStatus.approved.value, DemandStatus.rejected.value}
 
 
+class DependencyBlocked(Exception):
+    """Demanda bloqueada porque dependências não foram aprovadas."""
+
+
 def _require_project_access(db, project_id: str, actor: User) -> None:
     membership = ProjectRepository(db).get_membership(project_id, actor.id)
     if membership is None and actor.company_role not in {"owner", "admin"}:
@@ -24,6 +28,7 @@ def create_demand(
     description: str,
     target_files: list[str] | None = None,
     kind: str = "code",
+    depends_on: list[str] | None = None,
 ) -> dict:
     with SessionLocal() as db:
         project = get_project_or_404(db, project_id)
@@ -31,13 +36,21 @@ def create_demand(
             raise NotFound()
         _require_project_access(db, project_id, actor)
 
-        demand = DemandRepository(db).create(
+        dependency_ids = list(depends_on or [])
+        repo = DemandRepository(db)
+        for dep_id in dependency_ids:
+            dep = repo.get_by_id(dep_id)
+            if dep is None or dep.project_id != project_id or dep.company_id != actor.company_id:
+                raise NotFound()
+
+        demand = repo.create(
             actor.company_id,
             project_id,
             title,
             description,
             target_files=target_files,
             kind=kind,
+            depends_on=dependency_ids,
         )
         db.commit()
         return _demand_out(demand)
@@ -51,6 +64,26 @@ def start_demand(actor: User, demand_id: str) -> dict:
         _require_project_access(db, demand.project_id, actor)
         if demand.status in _TERMINAL_STATUSES:
             raise PermissionDenied("demanda já finalizada")
+
+        dependency_ids = list(demand.depends_on or [])
+        if dependency_ids:
+            repo = DemandRepository(db)
+            missing = [
+                dep_id
+                for dep_id in dependency_ids
+                if (dep := repo.get_by_id(dep_id)) is None
+                or dep.status != DemandStatus.approved.value
+            ]
+            if missing:
+                reason = f"dependências não aprovadas: {', '.join(missing)}"
+                demand.status = DemandStatus.blocked.value
+                demand.blocked_reason = reason
+                history = list(demand.status_history or [])
+                history.append(DemandStatus.blocked.value)
+                demand.status_history = history
+                db.commit()
+                raise DependencyBlocked(reason)
+        demand.blocked_reason = ""
 
         job = JobRepository(db).create(demand_id)
         db.commit()
@@ -110,6 +143,8 @@ def _demand_out(demand) -> dict:
         "description": demand.description,
         "target_files": list(demand.target_files or []),
         "kind": demand.kind or "code",
+        "depends_on": list(demand.depends_on or []),
+        "blocked_reason": demand.blocked_reason or "",
         "status": demand.status,
         "sector": demand.sector,
         "classification": dict(demand.classification or {}),

@@ -70,6 +70,8 @@ class PipelineState(BaseModel):
     description: str
     target_files: list[str] = Field(default_factory=list)
     kind: str = "code"
+    depends_on: list[str] = Field(default_factory=list)
+    blocked_reason: str = ""
     status: str = "queued"
     classification: dict[str, Any] = Field(default_factory=dict)
     knowledge: dict[str, Any] = Field(default_factory=dict)

@@ -12,6 +12,7 @@ from app.api.schemas import (
     RejectReviewRequest,
 )
 from app.services.demand import (
+    DependencyBlocked,
     create_demand,
     get_demand,
     list_demands,
@@ -34,9 +35,12 @@ def create(payload: DemandCreate, current: CurrentUserDep) -> dict:
             payload.description,
             payload.target_files,
             payload.kind,
+            payload.depends_on,
         )
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
+    except DependencyBlocked as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
 
 
 @router.get("", response_model=list[DemandOut])
@@ -61,6 +65,8 @@ def start(demand_id: str, current: CurrentUserDep) -> dict:
         return start_demand(current.user, demand_id)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
+    except DependencyBlocked as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
 
 
 @router.post("/{demand_id}/preview/start")
