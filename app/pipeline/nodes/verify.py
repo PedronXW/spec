@@ -241,6 +241,23 @@ def _changed_py_files(state: PipelineState) -> list[str]:
     return scoped or files
 
 
+def _file_content(state: PipelineState, path: str) -> str | None:
+    for group in (state.implementation or {}, state.tests or {}):
+        for change in group.get("files", []):
+            if str(change.get("path", "")) == path:
+                return str(change.get("content", ""))
+    return None
+
+
+def _has_statements(content: str) -> bool:
+    import ast
+
+    try:
+        return bool(ast.parse(content).body)
+    except Exception:  # noqa: BLE001
+        return True
+
+
 def _coverage_ok(
     tmp: str, state: PipelineState, minimum: float
 ) -> tuple[bool, str]:
@@ -268,6 +285,10 @@ def _coverage_ok(
             return True, ""
         return False, f"cobertura total {total:.1f}% < {minimum * 100:.0f}%"
 
+    if not any(target.startswith("app/") for target in targets):
+        # só medimos o pacote app/; alvos fora dele não são mensuráveis aqui
+        return True, ""
+
     below: list[str] = []
     for target in targets:
         posix = target.replace("\\", "/")
@@ -275,6 +296,10 @@ def _coverage_ok(
             (data for name, data in measured.items() if name.endswith(posix)),
             None,
         )
+        if match is None:
+            content = _file_content(state, target)
+            if content is not None and not _has_statements(content):
+                continue
         percent = (
             float((match.get("summary") or {}).get("percent_covered", 0.0))
             if match is not None

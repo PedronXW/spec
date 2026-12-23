@@ -76,6 +76,21 @@ def test_coverage_without_targets_uses_total(tmp_path):
     assert "total" in detail
 
 
+def test_coverage_skips_empty_module(tmp_path):
+    _write_cov(tmp_path, {"app/x.py": 90.0})
+    state = _state(target_files=["app/__init__.py", "app/x.py"])
+    state.implementation["files"].append({"path": "app/__init__.py", "content": "# pkg\n"})
+    ok, detail = module._coverage_ok(str(tmp_path), state, 0.8)
+    assert ok is True and detail == ""
+
+
+def test_coverage_skips_targets_outside_app(tmp_path):
+    _write_cov(tmp_path, {"app/x.py": 0.0})
+    state = _state(target_files=["src/feature.py"])
+    ok, detail = module._coverage_ok(str(tmp_path), state, 0.8)
+    assert ok is True and detail == ""
+
+
 def test_coverage_requires_cov_json(tmp_path):
     ok, detail = module._coverage_ok(str(tmp_path), _state(), 0.8)
     assert ok is False
