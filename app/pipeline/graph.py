@@ -12,6 +12,7 @@ from app.pipeline.nodes.knowledge import knowledge_node
 from app.pipeline.nodes.pr import pr
 from app.pipeline.nodes.review_battery import review_battery
 from app.pipeline.nodes.test_author import test_author
+from app.pipeline.nodes.test_red import test_red
 from app.pipeline.nodes.verify import verify
 from app.pipeline.state import PipelineState
 
@@ -30,6 +31,7 @@ def build_graph():
     graph.add_node("analyze", analyze)
     graph.add_node("implement", implement)
     graph.add_node("test_author", test_author)
+    graph.add_node("test_red", test_red)
     graph.add_node("verify", verify)
     graph.add_node("pr", pr)
     graph.add_node("review_battery", review_battery)
@@ -38,7 +40,8 @@ def build_graph():
     graph.add_edge("classify", "knowledge")
     graph.add_edge("knowledge", "analyze")
     graph.add_edge("analyze", "test_author")
-    graph.add_edge("test_author", "implement")
+    graph.add_edge("test_author", "test_red")
+    graph.add_edge("test_red", "implement")
     graph.add_edge("implement", "verify")
     graph.add_conditional_edges("verify", _route_after_verify, {"pr": "pr", END: END})
     graph.add_edge("pr", "review_battery")

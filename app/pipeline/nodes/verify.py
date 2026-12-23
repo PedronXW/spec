@@ -222,7 +222,15 @@ def _fail_all(ac_ids: set[str], detail: str) -> list[dict]:
     ]
 
 
-def _build_results(state: PipelineState) -> list[dict]:
+def _build_results(state: PipelineState, red_only: bool = False) -> list[dict]:
+    from app.pipeline.seal import tests_hash
+
+    if state.test_seal and tests_hash(state.tests) != state.test_seal:
+        return _fail_all(
+            {ac["id"] for ac in state.acceptance_criteria},
+            "testes alterados após o selo",
+        )
+
     ac_ids = {ac["id"] for ac in state.acceptance_criteria}
     impl = (state.implementation or {}).get("files", [])
     files = (state.tests or {}).get("files", [])
@@ -285,7 +293,7 @@ def _build_results(state: PipelineState) -> list[dict]:
                     client = docker_provider._docker()
                 except Exception as exc:  # noqa: BLE001
                     return _fail_all(ac_ids, f"docker indisponível: {type(exc).__name__}")
-                if settings.verify_build:
+                if settings.verify_build and not red_only:
                     ok, error = validate_compose(tmp)
                     if not ok:
                         return _fail_all(ac_ids, f"compose inválido: {error}")
@@ -294,7 +302,7 @@ def _build_results(state: PipelineState) -> list[dict]:
                     )
                     if error:
                         return _fail_all(ac_ids, error)
-                if settings.verify_services or (settings.verify_smoke and image):
+                if settings.verify_services or (settings.verify_smoke and image and not red_only):
                     try:
                         stack = ServiceStack(client).start()
                     except Exception as exc:  # noqa: BLE001
@@ -321,7 +329,8 @@ def _build_results(state: PipelineState) -> list[dict]:
 
             results: list[dict] = []
             if (
-                use_docker
+                not red_only
+                and use_docker
                 and settings.verify_smoke
                 and image
                 and (Path(tmp) / "app/api/main.py").is_file()
