@@ -49,7 +49,14 @@ def _has_test_function(content: str) -> bool:
 
 def _as_files(files) -> list[dict]:
     return [
-        {"path": f.path, "content": strip_code_fences(f.content), "ac_id": f.ac_id}
+        {
+            "path": f.path,
+            "content": strip_code_fences(f.content),
+            "ac_id": f.ac_id,
+            "case_id": f.case_id,
+            "level": f.level,
+            "expected_red": f.expected_red,
+        }
         for f in files
     ]
 
@@ -72,6 +79,7 @@ def test_author(state: PipelineState, repair_error: str | None = None) -> Pipeli
                 f"{error_block}"
                 f"<plano>\n{state.plan}\n</plano>\n"
                 f"<critérios de aceite>\n{state.acceptance_criteria}\n</critérios de aceite>\n"
+                f"<spec>\n{state.spec}\n</spec>\n"
                 f"<contexto-do-projeto>\n{state.knowledge}\n</contexto-do-projeto>"
             )
             result = llm.structured_output(Tests, prompt)

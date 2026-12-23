@@ -14,14 +14,55 @@ class Classification(BaseModel):
 
 class AcceptanceCriterion(BaseModel):
     id: str = Field(min_length=1, max_length=64, description="id único do critério")
-    description: str = Field(min_length=1, max_length=500, description="descrição do critério")
+    description: str = Field(default="", max_length=500, description="descrição do critério")
+    title: str = Field(default="", max_length=255)
+    given: str = Field(default="", max_length=1000)
+    when: str = Field(default="", max_length=1000)
+    then: str = Field(default="", max_length=1000)
+    type: Literal["functional", "edge", "error", "security", "performance", "compat"] = "functional"
+    priority: Literal["must", "should", "could"] = "must"
+    test_level: Literal["unit", "integration", "e2e"] = "unit"
+    evidence: str = Field(default="", max_length=500)
+    files: list[str] = Field(default_factory=list)
+    depends_on: list[str] = Field(default_factory=list)
+
+
+class SpecTask(BaseModel):
+    id: str = Field(min_length=1, max_length=64)
+    ac_ids: list[str] = Field(default_factory=list)
+    files: list[str] = Field(default_factory=list)
+    description: str = Field(default="", max_length=500)
+    depends_on: list[str] = Field(default_factory=list)
+
+
+class TestCase(BaseModel):
+    id: str = Field(min_length=1, max_length=64)
+    ac_id: str = Field(min_length=1, max_length=64)
+    level: Literal["unit", "integration", "e2e"] = "unit"
+    title: str = Field(default="", max_length=255)
+    given: str = Field(default="", max_length=1000)
+    when: str = Field(default="", max_length=1000)
+    then: str = Field(default="", max_length=1000)
+    fixtures: list[str] = Field(default_factory=list)
+    data: dict = Field(default_factory=dict)
+    services: list[str] = Field(default_factory=list)
+    expected_red: str = Field(default="", max_length=500)
 
 
 class Analysis(BaseModel):
-    plan: str = Field(min_length=1, max_length=2000, description="o que precisa ser feito")
+    plan: str = Field(min_length=1, max_length=4000, description="o que precisa ser feito")
     acceptance_criteria: list[AcceptanceCriterion] = Field(
         min_length=1, description="critérios de aceite"
     )
+    problem: str = Field(default="", max_length=1000)
+    goals: list[str] = Field(default_factory=list)
+    non_goals: list[str] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+    risks: list[str] = Field(default_factory=list)
+    contracts: dict = Field(default_factory=dict)
+    tasks: list[SpecTask] = Field(default_factory=list)
+    test_plan: list[TestCase] = Field(default_factory=list)
+    coverage_matrix: dict = Field(default_factory=dict)
 
 
 class FileChange(BaseModel):
@@ -37,6 +78,9 @@ class TestFile(BaseModel):
     path: str = Field(min_length=1, max_length=500, description="caminho do arquivo de teste")
     content: str = Field(description="conteúdo do teste")
     ac_id: str = Field(min_length=1, max_length=64, description="critério de aceite coberto")
+    case_id: str = Field(default="", max_length=64)
+    level: Literal["unit", "integration", "e2e"] = "unit"
+    expected_red: str = Field(default="", max_length=500)
 
 
 class Tests(BaseModel):
@@ -72,6 +116,10 @@ class PipelineState(BaseModel):
     kind: str = "code"
     depends_on: list[str] = Field(default_factory=list)
     blocked_reason: str = ""
+    spec: dict[str, Any] = Field(default_factory=dict)
+    spec_approved: bool = False
+    test_seal: str = ""
+    red_evidence: dict[str, Any] = Field(default_factory=dict)
     status: str = "queued"
     classification: dict[str, Any] = Field(default_factory=dict)
     knowledge: dict[str, Any] = Field(default_factory=dict)

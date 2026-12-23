@@ -190,6 +190,9 @@ class DemandOut(BaseModel):
     kind: str = "code"
     depends_on: list[str] = Field(default_factory=list)
     blocked_reason: str = ""
+    spec: dict = Field(default_factory=dict)
+    spec_approved: bool = False
+    test_seal: str = ""
     status: DemandStatus
     sector: str | None = None
     classification: dict = Field(default_factory=dict)
