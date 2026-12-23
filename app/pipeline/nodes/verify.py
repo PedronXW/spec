@@ -542,7 +542,7 @@ def verify(state: PipelineState) -> PipelineState:
                 attempts += 1
                 continue
 
-            if category == "tests":
+            if category == "tests" and not state.test_seal:
                 state = _repair_tests(state, last_detail)
             else:
                 state = _repair_impl(state, last_detail)
