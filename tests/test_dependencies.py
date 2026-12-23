@@ -77,7 +77,7 @@ def test_start_allows_after_dependency_approved():
 
     assert resp.status_code == 200, resp.text
     got = client.get(f"/demands/{d2['id']}", headers=_hdr(owner)).json()
-    assert got["blocked_reason"] == ""
+    assert "dependências" not in got["blocked_reason"]
 
 
 def test_approve_blocks_on_unapproved_dependency():

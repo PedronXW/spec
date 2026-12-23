@@ -182,7 +182,8 @@ def test_ac005_verify_falhou_pr_nao_abre(monkeypatch, target_repo):
     assert resp.status_code == 200, resp.text
 
     data = client.get(f"/demands/{demand['id']}", headers=hdr).json()
-    assert data["status"] == "verified_failed"
+    assert data["status"] == "blocked"
+    assert "sem teste associado" in data["blocked_reason"]
     assert not data.get("pr") or not data["pr"].get("url")
 
 

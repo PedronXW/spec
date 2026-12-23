@@ -143,8 +143,8 @@ def test_ac003_ac_sem_teste_nao_avanca_para_verified(monkeypatch, target_repo):
     assert resp.status_code == 200, resp.text
 
     data = client.get(f"/demands/{demand['id']}", headers=hdr).json()
-    assert data["status"] == "verified_failed"
-    assert any(r["status"] == "fail" for r in data["test_results"])
+    assert data["status"] == "blocked"
+    assert "sem teste associado" in data["blocked_reason"]
 
 
 def test_ac004_verified_com_test_results_e_history(fake_llm, target_repo):
@@ -180,7 +180,7 @@ def test_fallback_sem_llm(target_repo):
     assert resp.status_code == 200, resp.text
 
     data = client.get(f"/demands/{demand['id']}", headers=hdr).json()
-    assert data["status"] == "verified_failed"
+    assert data["status"] == "blocked"
+    assert "fallback" in data["blocked_reason"]
     assert data["tests"]["fallback"] is True
     assert data["tests"]["files"]
-    assert "fallback" in data["test_results"][0]["detail"]

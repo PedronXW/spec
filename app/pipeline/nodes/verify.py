@@ -358,10 +358,107 @@ def _build_results(state: PipelineState) -> list[dict]:
                 stack.stop()
 
 
+def _classify_failure(detail: str) -> str:
+    text = detail.lower()
+    environment = (
+        "docker indisponível",
+        "serviços indisponíveis",
+        "timeout",
+        "falha ao clonar",
+        "connection refused",
+        "connection reset",
+        "ollama",
+        "postgres",
+        "redis",
+    )
+    tests = (
+        "importerror",
+        "modulenotfounderror",
+        "collecting",
+        "test module",
+        "testes fallback",
+        "sem teste associado",
+        "ac_id não corresponde",
+        "no tests ran",
+    )
+    if any(token in text for token in environment):
+        return "environment"
+    if any(token in text for token in tests):
+        return "tests"
+    return "implementation"
+
+
+def _repair_tests(state: PipelineState, error: str) -> PipelineState:
+    from app.pipeline.nodes.test_author import test_author
+
+    try:
+        return test_author(state, repair_error=error)
+    except Exception:  # noqa: BLE001
+        return state
+
+
+def _repair_impl(state: PipelineState, error: str) -> PipelineState:
+    from app.pipeline.nodes.implement import implement
+
+    try:
+        return implement(state, repair_error=error)
+    except Exception:  # noqa: BLE001
+        return state
+
+
 def verify(state: PipelineState) -> PipelineState:
     with get_tracer().start_as_current_span("verify"):
-        results = _build_results(state)
-        all_ok = all(r["status"] == "ok" for r in results) and len(results) >= 1
-        status = DemandStatus.verified.value if all_ok else DemandStatus.verified_failed.value
-        persist_status(state.demand_id, status, test_results=results)
-        return state.model_copy(update={"test_results": results, "status": status})
+        attempts = 0
+        environment_attempts = 0
+        last_detail = ""
+        results: list[dict] = []
+        while attempts < 5:
+            results = _build_results(state)
+            all_ok = all(r["status"] == "ok" for r in results) and len(results) >= 1
+            if all_ok:
+                persist_status(
+                    state.demand_id,
+                    DemandStatus.verified.value,
+                    test_results=results,
+                    blocked_reason="",
+                )
+                return state.model_copy(
+                    update={
+                        "test_results": results,
+                        "status": DemandStatus.verified.value,
+                        "blocked_reason": "",
+                    }
+                )
+
+            last_detail = next(
+                (str(r.get("detail", "")) for r in results if r.get("status") != "ok"),
+                "falha na verificação",
+            )
+            category = _classify_failure(last_detail)
+            if category == "environment":
+                environment_attempts += 1
+                if environment_attempts > 1:
+                    break
+                attempts += 1
+                continue
+
+            if category == "tests":
+                state = _repair_tests(state, last_detail)
+            else:
+                state = _repair_impl(state, last_detail)
+            attempts += 1
+
+        reason = f"bloqueada após {attempts} tentativas: {last_detail[:600]}"
+        persist_status(
+            state.demand_id,
+            DemandStatus.blocked.value,
+            test_results=results,
+            blocked_reason=reason,
+        )
+        return state.model_copy(
+            update={
+                "test_results": results,
+                "status": DemandStatus.blocked.value,
+                "blocked_reason": reason,
+            }
+        )
