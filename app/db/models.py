@@ -88,6 +88,7 @@ class ProjectConfig(Base):
     )
     review_slugs: Mapped[list | None] = mapped_column(JSON, nullable=True, default=None)
     merge_policy: Mapped[str] = mapped_column(String(20), default="manual")
+    require_spec_approval: Mapped[bool] = mapped_column(default=False)
     types: Mapped[dict] = mapped_column(JSON, default=dict)
     repo_private: Mapped[bool] = mapped_column(default=True)
     repo_name: Mapped[str] = mapped_column(String(100), default="")

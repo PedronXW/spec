@@ -32,13 +32,17 @@ DEMAND_COLUMNS_SQL = [
     "ALTER TABLE demands ADD COLUMN IF NOT EXISTS red_evidence JSON NOT NULL DEFAULT '{}'::json",
 ]
 
+PROJECT_CONFIG_COLUMNS_SQL = [
+    "ALTER TABLE project_configs ADD COLUMN IF NOT EXISTS require_spec_approval BOOLEAN NOT NULL DEFAULT false",
+]
+
 
 def ensure_postgres_columns(engine) -> None:
-    """Migração idempotente de colunas da demanda (no-op fora do Postgres)."""
+    """Migração idempotente de colunas (no-op fora do Postgres)."""
     if engine.dialect.name != "postgresql":
         return
     with engine.begin() as conn:
-        for statement in DEMAND_COLUMNS_SQL:
+        for statement in [*DEMAND_COLUMNS_SQL, *PROJECT_CONFIG_COLUMNS_SQL]:
             conn.execute(text(statement))
 
 

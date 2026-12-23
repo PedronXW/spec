@@ -230,6 +230,7 @@ def _config_out(db, config) -> dict:
     return {
         "review_slugs": _resolved_review_slugs(db, config.project.company_id, config),
         "merge_policy": config.merge_policy,
+        "require_spec_approval": bool(config.require_spec_approval),
         "types": config.types,
         "repo_private": config.repo_private,
         "repo_name": config.repo_name or "",
@@ -252,6 +253,7 @@ def update_project_config(
     project_id: str,
     review_slugs: list[str] | None = None,
     merge_policy: str | None = None,
+    require_spec_approval: bool | None = None,
     types: dict | None = None,
     repo_private: bool | None = None,
     repo_name: str | None = None,
@@ -271,6 +273,8 @@ def update_project_config(
             config.review_slugs = review_slugs
         if merge_policy is not None:
             config.merge_policy = merge_policy
+        if require_spec_approval is not None:
+            config.require_spec_approval = require_spec_approval
         if types is not None:
             config.types = types
         if repo_private is not None:

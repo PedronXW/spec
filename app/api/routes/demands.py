@@ -13,6 +13,8 @@ from app.api.schemas import (
 )
 from app.services.demand import (
     DependencyBlocked,
+    SpecApprovalError,
+    approve_spec,
     create_demand,
     get_demand,
     list_demands,
@@ -66,6 +68,16 @@ def start(demand_id: str, current: CurrentUserDep) -> dict:
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
     except DependencyBlocked as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
+
+
+@router.post("/{demand_id}/spec/approve", response_model=JobOut)
+def spec_approve(demand_id: str, current: CurrentUserDep) -> dict:
+    try:
+        return approve_spec(current.user, demand_id)
+    except (PermissionDenied, NotFound) as e:
+        raise_rbac_error(e)
+    except SpecApprovalError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
 
 

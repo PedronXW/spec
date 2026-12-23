@@ -127,6 +127,7 @@ class ProjectMemberListOut(BaseModel):
 class ProjectConfigOut(BaseModel):
     review_slugs: list[str]
     merge_policy: str
+    require_spec_approval: bool = False
     types: dict
     repo_private: bool = True
     repo_name: str = ""
@@ -136,6 +137,7 @@ class ProjectConfigOut(BaseModel):
 class ProjectConfigUpdate(BaseModel):
     review_slugs: list[str] | None = None
     merge_policy: str | None = None
+    require_spec_approval: bool | None = None
     repo_private: bool | None = None
     repo_name: str | None = None
     repo_description: str | None = None

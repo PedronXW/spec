@@ -40,6 +40,9 @@ def _load_knowledge(state: PipelineState) -> dict:
             "index": index_data,
             "review_slugs": review_slugs,
             "rules": rules,
+            "require_spec_approval": bool(config.require_spec_approval)
+            if config is not None
+            else False,
         }
 
 

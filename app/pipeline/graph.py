@@ -30,6 +30,12 @@ def _blocked(state: PipelineState) -> bool:
     return state.status == DemandStatus.blocked.value
 
 
+def _route_after_analyze(state: PipelineState) -> str:
+    if state.status == DemandStatus.spec_ready.value:
+        return END
+    return "spec_review"
+
+
 def _route_after_spec_review(state: PipelineState) -> str:
     return END if _blocked(state) else "test_author"
 
@@ -60,7 +66,9 @@ def build_graph():
     graph.add_edge(START, "classify")
     graph.add_edge("classify", "knowledge")
     graph.add_edge("knowledge", "analyze")
-    graph.add_edge("analyze", "spec_review")
+    graph.add_conditional_edges(
+        "analyze", _route_after_analyze, {"spec_review": "spec_review", END: END}
+    )
     graph.add_conditional_edges(
         "spec_review", _route_after_spec_review, {"test_author": "test_author", END: END}
     )

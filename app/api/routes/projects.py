@@ -124,6 +124,7 @@ def put_config(
             project_id,
             review_slugs=payload.review_slugs,
             merge_policy=payload.merge_policy,
+            require_spec_approval=payload.require_spec_approval,
             types=payload.types,
             repo_private=payload.repo_private,
             repo_name=payload.repo_name,

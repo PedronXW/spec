@@ -15,6 +15,10 @@ class DependencyBlocked(Exception):
     """Demanda bloqueada porque dependências não foram aprovadas."""
 
 
+class SpecApprovalError(Exception):
+    """Demanda não está aguardando aprovação de spec."""
+
+
 def _require_project_access(db, project_id: str, actor: User) -> None:
     membership = ProjectRepository(db).get_membership(project_id, actor.id)
     if membership is None and actor.company_role not in {"owner", "admin"}:
@@ -93,6 +97,37 @@ def start_demand(actor: User, demand_id: str) -> dict:
     start_demand_task.delay(demand_id, job_id)
 
     # relê o status real do job após o dispatch
+    with SessionLocal() as db:
+        latest = JobRepository(db).get_latest(demand_id)
+        status = latest.status if latest else "queued"
+
+    return {
+        "id": job_id,
+        "demand_id": demand_id,
+        "status": status,
+    }
+
+
+def approve_spec(actor: User, demand_id: str) -> dict:
+    """Aprovação humana da spec: libera a esteira e re-enfileira a partir da análise."""
+    with SessionLocal() as db:
+        demand = DemandRepository(db).get_by_id(demand_id)
+        if demand is None or demand.company_id != actor.company_id:
+            raise NotFound()
+        _require_project_access(db, demand.project_id, actor)
+        if demand.status != DemandStatus.spec_ready.value:
+            raise SpecApprovalError("demanda não está aguardando aprovação da spec")
+        if not demand.spec or not demand.acceptance_criteria:
+            raise SpecApprovalError("spec ausente para aprovação")
+
+        demand.spec_approved = True
+        demand.blocked_reason = ""
+        job = JobRepository(db).create(demand_id)
+        db.commit()
+        job_id = job.id
+
+    start_demand_task.delay(demand_id, job_id)
+
     with SessionLocal() as db:
         latest = JobRepository(db).get_latest(demand_id)
         status = latest.status if latest else "queued"

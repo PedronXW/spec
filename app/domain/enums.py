@@ -27,6 +27,7 @@ class DemandStatus(enum.StrEnum):
     classified = "classified"
     knowledge_ready = "knowledge_ready"
     analyzed = "analyzed"
+    spec_ready = "spec_ready"
     spec_reviewed = "spec_reviewed"
     tests_authored = "tests_authored"
     tests_reviewed = "tests_reviewed"

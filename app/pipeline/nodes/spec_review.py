@@ -76,6 +76,8 @@ def spec_review(state: PipelineState) -> PipelineState:
     with get_tracer().start_as_current_span("spec_review"):
         if not _has_plan(state):
             return state
+        if state.spec_approved:
+            return state
 
         attempts = 0
         last_detail = ""

@@ -48,6 +48,24 @@ def _parse_analysis(result: Analysis) -> tuple[str, list[dict], dict]:
 
 def analyze(state: PipelineState, repair_error: str | None = None) -> PipelineState:
     with get_tracer().start_as_current_span("analyze"):
+        if state.spec_approved and state.spec and state.acceptance_criteria:
+            plan = state.plan or str(state.spec.get("plan", ""))
+            criteria = list(state.acceptance_criteria)
+            persist_status(
+                state.demand_id,
+                DemandStatus.analyzed.value,
+                plan=plan,
+                acceptance_criteria=criteria,
+                spec=state.spec,
+            )
+            return state.model_copy(
+                update={
+                    "plan": plan,
+                    "acceptance_criteria": criteria,
+                    "status": DemandStatus.analyzed.value,
+                }
+            )
+
         try:
             llm = LLMService()
             knowledge = state.knowledge
@@ -75,6 +93,24 @@ def analyze(state: PipelineState, repair_error: str | None = None) -> PipelineSt
             result = _fallback_analysis(state)
 
         plan, criteria, spec = _parse_analysis(result)
+
+        if state.knowledge.get("require_spec_approval") and not state.spec_approved:
+            persist_status(
+                state.demand_id,
+                DemandStatus.spec_ready.value,
+                plan=plan,
+                acceptance_criteria=criteria,
+                spec=spec,
+            )
+            return state.model_copy(
+                update={
+                    "plan": plan,
+                    "acceptance_criteria": criteria,
+                    "spec": spec,
+                    "status": DemandStatus.spec_ready.value,
+                }
+            )
+
         persist_status(
             state.demand_id,
             DemandStatus.analyzed.value,
