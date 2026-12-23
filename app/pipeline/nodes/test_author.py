@@ -70,8 +70,9 @@ def test_author(state: PipelineState, repair_error: str | None = None) -> Pipeli
                 "Gere um arquivo de teste para cada critério de aceite (ac_id). "
                 "Responda apenas com o schema pedido.\n\n"
                 f"{error_block}"
+                f"<plano>\n{state.plan}\n</plano>\n"
                 f"<critérios de aceite>\n{state.acceptance_criteria}\n</critérios de aceite>\n"
-                f"<implementação>\n{state.implementation}\n</implementação>"
+                f"<contexto-do-projeto>\n{state.knowledge}\n</contexto-do-projeto>"
             )
             result = llm.structured_output(Tests, prompt)
         except (LLMUnavailableError, ValidationError):

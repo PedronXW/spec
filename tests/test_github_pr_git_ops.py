@@ -122,8 +122,8 @@ def test_ac003_pr_ready_com_url_e_branch(fake_llm, target_repo):
         "classified",
         "knowledge_ready",
         "analyzed",
-        "implemented",
         "tests_authored",
+        "implemented",
         "verified",
         "pr_ready",
     ]

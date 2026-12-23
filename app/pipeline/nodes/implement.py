@@ -48,7 +48,9 @@ def _parse_implementation(
     target_files: list[str] | None = None,
 ) -> list[dict]:
     files = [
-        {"path": f.path, "content": strip_code_fences(f.content)} for f in result.files
+        {"path": f.path, "content": strip_code_fences(f.content)}
+        for f in result.files
+        if not f.path.startswith("tests/")
     ]
     allowed = set(target_files or [])
     if not allowed:
@@ -93,6 +95,8 @@ def implement(state: PipelineState, repair_error: str | None = None) -> Pipeline
                 f"<arquivos-alvo>\n{json.dumps(target_files)}\n</arquivos-alvo>\n"
                 f"<plano>\n{state.plan}\n</plano>\n"
                 f"<critérios de aceite>\n{state.acceptance_criteria}\n</critérios de aceite>\n"
+                f"<testes>\n{state.tests}\n</testes>\n"
+                "Implemente para fazer esses testes passarem. NÃO altere os arquivos de teste.\n"
                 f"<contexto-do-projeto>\n{state.knowledge}\n</contexto-do-projeto>\n"
                 f"<repo_context>\n{repo_context}\n</repo_context>"
             )

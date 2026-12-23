@@ -59,6 +59,16 @@ def fake_llm(monkeypatch):
                 plan="Implementar endpoint X.",
                 acceptance_criteria=[{"id": "AC-001", "description": "X implementado"}],
             )
+        if name == "Tests":
+            return schema(
+                files=[
+                    {
+                        "path": "tests/test_ac001.py",
+                        "content": "def test_x():\n    assert True\n",
+                        "ac_id": "AC-001",
+                    }
+                ]
+            )
         if name == "Implementation":
             return schema(
                 files=[{"path": "src/feature.py", "content": "def feature():\n    return True\n"}]
@@ -125,14 +135,14 @@ def test_ac004_implement_avanca_para_implemented(fake_llm, target_repo):
     client.post(f"/demands/{demand['id']}/start", headers=hdr)
     data = client.get(f"/demands/{demand['id']}", headers=hdr).json()
 
-    assert "implemented" in data["status_history"]
-    assert data["status_history"] == [
+    assert data["status_history"][:4] == [
         "queued",
         "classified",
         "knowledge_ready",
         "analyzed",
-        "implemented",
     ]
+    assert "tests_authored" in data["status_history"]
+    assert "implemented" in data["status_history"]
 
 
 def test_implement_fallback_sem_llm(target_repo):

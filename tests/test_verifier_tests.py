@@ -163,8 +163,8 @@ def test_ac004_verified_com_test_results_e_history(fake_llm, target_repo):
         "classified",
         "knowledge_ready",
         "analyzed",
-        "implemented",
         "tests_authored",
+        "implemented",
         "verified",
     ]
 
