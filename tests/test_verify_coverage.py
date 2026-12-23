@@ -61,6 +61,21 @@ def test_coverage_missing_file_counts_as_zero(tmp_path):
     assert ok is False
 
 
+def test_coverage_ignores_test_only_targets(tmp_path):
+    _write_cov(tmp_path, {"app/x.py": 0.0}, total=0.0)
+    state = _state(target_files=["tests/test_e2e.py"])
+    ok, detail = module._coverage_ok(str(tmp_path), state, 0.8)
+    assert ok is True and detail == ""
+
+
+def test_coverage_without_targets_uses_total(tmp_path):
+    _write_cov(tmp_path, {"app/x.py": 95.0}, total=50.0)
+    state = _state(target_files=[])
+    ok, detail = module._coverage_ok(str(tmp_path), state, 0.8)
+    assert ok is False
+    assert "total" in detail
+
+
 def test_coverage_requires_cov_json(tmp_path):
     ok, detail = module._coverage_ok(str(tmp_path), _state(), 0.8)
     assert ok is False

@@ -218,9 +218,25 @@ def _run_suite(
     return ok, detail, local_prepared
 
 
+def _is_test_path(path: str) -> bool:
+    posix = path.replace("\\", "/")
+    name = posix.rsplit("/", 1)[-1]
+    return (
+        posix.startswith("tests/")
+        or "/tests/" in posix
+        or name.startswith("test_")
+        or name.endswith("_test.py")
+        or name == "conftest.py"
+    )
+
+
 def _changed_py_files(state: PipelineState) -> list[str]:
-    """Arquivos Python do alvo (sob app/) que a demanda propõe alterar."""
-    files = [str(path) for path in state.target_files if str(path).endswith(".py")]
+    """Arquivos Python de produção do alvo que a demanda propõe alterar."""
+    files = [
+        str(path)
+        for path in state.target_files
+        if str(path).endswith(".py") and not _is_test_path(str(path))
+    ]
     scoped = [path for path in files if path.startswith("app/")]
     return scoped or files
 
@@ -245,6 +261,8 @@ def _coverage_ok(
     }
     targets = [path for path in _changed_py_files(state) if path.endswith(".py")]
     if not targets:
+        if state.target_files:
+            return True, ""
         total = float((report.get("totals") or {}).get("percent_covered", 0.0))
         if total + 1e-9 >= minimum * 100:
             return True, ""
