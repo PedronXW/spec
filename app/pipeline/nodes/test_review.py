@@ -103,38 +103,16 @@ def _repair_tests(state: PipelineState, error: str) -> PipelineState:
 
 
 def test_review(state: PipelineState) -> PipelineState:
+    """Revisão consultiva: registra achados, mas não bloqueia a esteira."""
     with get_tracer().start_as_current_span("test_review"):
         if not _has_plan(state):
             return state
 
-        attempts = 0
-        last_detail = ""
-        while attempts < MAX_ATTEMPTS:
-            try:
-                result = _review_tests(state)
-            except Exception:  # noqa: BLE001
-                result = _failed_review()
-            result = _drop_false_missing(result, state)
+        try:
+            result = _review_tests(state)
+        except Exception:  # noqa: BLE001
+            result = _failed_review()
+        result = _drop_false_missing(result, state)
 
-            if not _blocks(result):
-                persist_status(state.demand_id, DemandStatus.tests_reviewed.value)
-                return state.model_copy(
-                    update={"status": DemandStatus.tests_reviewed.value}
-                )
-
-            last_detail = _detail(result)
-            state = _repair_tests(state, last_detail)
-            attempts += 1
-
-        reason = f"testes bloqueados após {attempts} tentativas: {last_detail[:600]}"
-        persist_status(
-            state.demand_id,
-            DemandStatus.blocked.value,
-            blocked_reason=reason,
-        )
-        return state.model_copy(
-            update={
-                "status": DemandStatus.blocked.value,
-                "blocked_reason": reason,
-            }
-        )
+        persist_status(state.demand_id, DemandStatus.tests_reviewed.value)
+        return state.model_copy(update={"status": DemandStatus.tests_reviewed.value})

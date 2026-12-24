@@ -15,7 +15,7 @@ from app.pipeline.persistence import persist_status
 from app.pipeline.sanitize import strip_code_fences
 from app.pipeline.state import PipelineState, Tests
 
-DRAFT_ATTEMPTS = 5
+DRAFT_ATTEMPTS = 2
 
 _FILE_RE = re.compile(
     r"(?<![\w/])((?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+"

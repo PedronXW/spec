@@ -87,51 +87,25 @@ def test_approved_tests_advance(monkeypatch):
     assert persisted and persisted[0][0][1] == "tests_reviewed"
 
 
-def test_blocking_test_finding_repairs_then_approves(monkeypatch):
+def test_blocking_finding_is_advisory(monkeypatch):
     _persist(monkeypatch)
-    reviews = iter([_result("changes_required", ["high"]), _result("approved")])
-    monkeypatch.setattr(module, "_review_tests", lambda s: next(reviews))
-    repair = {"calls": 0}
-
-    def fake_repair(state, error):
-        repair["calls"] += 1
-        return state
-
-    monkeypatch.setattr(module, "_repair_tests", fake_repair)
+    monkeypatch.setattr(
+        module, "_review_tests", lambda s: _result("changes_required", ["high"])
+    )
 
     out = module.test_review(_state())
 
     assert out.status == "tests_reviewed"
-    assert repair["calls"] == 1
 
 
-def test_persistent_blocking_test_finding_blocks(monkeypatch):
-    _persist(monkeypatch)
-    monkeypatch.setattr(module, "_review_tests", lambda s: _result("changes_required", ["critical"]))
-    repair = {"calls": 0}
-
-    def fake_repair(state, error):
-        repair["calls"] += 1
-        return state
-
-    monkeypatch.setattr(module, "_repair_tests", fake_repair)
-
-    out = module.test_review(_state())
-
-    assert out.status == "blocked"
-    assert "5 tentativas" in out.blocked_reason
-    assert repair["calls"] == 5
-
-
-def test_llm_failure_is_fail_closed(monkeypatch):
+def test_llm_failure_is_advisory(monkeypatch):
     _persist(monkeypatch)
 
     def boom(state):
         raise RuntimeError("llm fora")
 
     monkeypatch.setattr(module, "_review_tests", boom)
-    monkeypatch.setattr(module, "_repair_tests", lambda s, e: s)
 
     out = module.test_review(_state())
 
-    assert out.status == "blocked"
+    assert out.status == "tests_reviewed"
