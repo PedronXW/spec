@@ -96,7 +96,9 @@ def implement(state: PipelineState, repair_error: str | None = None) -> Pipeline
                 f"<plano>\n{state.plan}\n</plano>\n"
                 f"<critérios de aceite>\n{state.acceptance_criteria}\n</critérios de aceite>\n"
                 f"<testes>\n{state.tests}\n</testes>\n"
-                "Implemente para fazer esses testes passarem. NÃO altere os arquivos de teste.\n"
+                "Implemente para fazer esses testes passarem. NÃO altere os arquivos de teste. "
+                "Se um teste compara uma string literal (ex.: 'A->B->C') ou exige uma "
+                "seção/título exato, o conteúdo deve conter exatamente essa string.\n"
                 f"<contexto-do-projeto>\n{state.knowledge}\n</contexto-do-projeto>\n"
                 f"<repo_context>\n{repo_context}\n</repo_context>"
             )
