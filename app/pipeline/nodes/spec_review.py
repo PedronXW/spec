@@ -15,15 +15,43 @@ def _has_plan(state: PipelineState) -> bool:
     return bool((state.spec or {}).get("test_plan"))
 
 
+PARAM_KEYWORDS = (
+    "chunk",
+    "overlap",
+    "top_k",
+    "top-k",
+    "embedding",
+    "token",
+    "threshold",
+    "limit",
+    "window",
+    "batch",
+    "dimension",
+)
+
+
+def _needs_params(state: PipelineState) -> bool:
+    """True quando a demanda é parametrizável (contrato é obrigatório)."""
+    spec = state.spec or {}
+    parts = [state.description, state.plan]
+    for ac in state.acceptance_criteria:
+        parts.extend(
+            [str(ac.get("title", "")), str(ac.get("then", "")), str(ac.get("description", ""))]
+        )
+    for case in spec.get("test_plan") or []:
+        parts.extend([str(case.get("title", "")), str(case.get("then", ""))])
+    text = " ".join(parts).lower()
+    return any(keyword in text for keyword in PARAM_KEYWORDS)
+
+
 def _contract_gaps(state: PipelineState) -> list[str]:
-    """Verificação determinística: o organizador deve definir contrato/params."""
+    """Verificação determinística: demandas parametrizáveis exigem contrato/params."""
     spec = state.spec or {}
     plan = spec.get("test_plan") or []
+    if not _needs_params(state):
+        return []
     gaps: list[str] = []
-    needs_contract = any(
-        case.get("test_kind") in {"behavioral", "e2e"} for case in plan
-    )
-    if needs_contract and not (spec.get("contract") or {}):
+    if not (spec.get("contract") or {}):
         gaps.append("spec contract is missing")
     if plan and not any(case.get("params") for case in plan):
         gaps.append("test_plan has no canonical params")

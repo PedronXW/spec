@@ -20,22 +20,27 @@ def _state(contract=None, params=None) -> PipelineState:
     )
 
 
+def _param_state(contract=None, params=None) -> PipelineState:
+    state = _state(contract=contract, params=params)
+    state.description = "split documents into chunks with overlap"
+    return state
+
+
 def test_contract_gaps_detected():
-    assert module._contract_gaps(_state(contract=None, params=None))
-    assert module._contract_gaps(_state(contract={}, params={}))
+    assert module._contract_gaps(_param_state(contract=None, params=None))
+    assert module._contract_gaps(_param_state(contract={}, params={}))
 
 
 def test_contract_and_params_present():
     gaps = module._contract_gaps(
-        _state(contract={"chunk_size": 800}, params={"input": "x"})
+        _param_state(contract={"chunk_size": 800}, params={"input": "x"})
     )
     assert gaps == []
 
 
-def test_structural_docs_do_not_require_contract():
+def test_infra_without_params_does_not_require_contract():
     state = _state(contract=None, params=None)
-    state.spec["test_plan"][0]["test_kind"] = "structural"
-    assert "spec contract is missing" not in module._contract_gaps(state)
+    assert module._contract_gaps(state) == []
 
 
 def test_spec_review_blocks_missing_contract(monkeypatch):
@@ -45,7 +50,7 @@ def test_spec_review_blocks_missing_contract(monkeypatch):
         module, "_review_spec", lambda s: (_ for _ in ()).throw(AssertionError("no llm"))
     )
 
-    out = module.spec_review(_state(contract=None, params=None))
+    out = module.spec_review(_param_state(contract=None, params=None))
 
     assert out.status == "blocked"
     assert "spec contract is missing" in out.blocked_reason
