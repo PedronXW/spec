@@ -42,16 +42,27 @@ def _allowed_paths(description: str | None) -> set[str]:
     return {path for path in paths if not path.startswith("tests/")}
 
 
+_TOML_BRACKET_KEY = re.compile(r"(?m)^(\s*)([A-Za-z0-9_-]+\[[^\]\n]+\])(\s*=)")
+
+
+def _quote_toml_keys(content: str) -> str:
+    """Cita chaves TOML com caracteres especiais (ex.: psycopg[binary])."""
+    return _TOML_BRACKET_KEY.sub(r'\1"\2"\3', content)
+
+
 def _parse_implementation(
     result: Implementation,
     description: str | None = None,
     target_files: list[str] | None = None,
 ) -> list[dict]:
-    files = [
-        {"path": f.path, "content": strip_code_fences(f.content)}
-        for f in result.files
-        if not f.path.startswith("tests/")
-    ]
+    files = []
+    for f in result.files:
+        if f.path.startswith("tests/"):
+            continue
+        content = strip_code_fences(f.content)
+        if f.path.endswith(".toml"):
+            content = _quote_toml_keys(content)
+        files.append({"path": f.path, "content": content})
     allowed = set(target_files or [])
     if not allowed:
         allowed = _allowed_paths(description)
@@ -98,7 +109,10 @@ def implement(state: PipelineState, repair_error: str | None = None) -> Pipeline
                 f"<testes>\n{state.tests}\n</testes>\n"
                 "Implemente para fazer esses testes passarem. NÃO altere os arquivos de teste. "
                 "Se um teste compara uma string literal (ex.: 'A->B->C') ou exige uma "
-                "seção/título exato, o conteúdo deve conter exatamente essa string.\n"
+                "seção/título exato, o conteúdo deve conter exatamente essa string. "
+                "Em pyproject.toml, use PEP 621: dentro de [project], "
+                "dependencies = ['...'] (array). Cite chaves com caracteres "
+                "especiais, como \"psycopg[binary]\".\n"
                 f"<contexto-do-projeto>\n{state.knowledge}\n</contexto-do-projeto>\n"
                 f"<repo_context>\n{repo_context}\n</repo_context>"
             )
