@@ -156,6 +156,25 @@ def test_duplicate_draft_paths_are_made_unique(monkeypatch):
     assert len(set(paths)) == 2
 
 
+def test_draft_problem_rejects_arrow_notation():
+    content = (
+        "def test_x():\n"
+        "    content = open('ARCHITECTURE.md').read()\n"
+        "    assert 'Controller->Service->Repository' in content\n"
+    )
+    problem = module._draft_problem(content, "tests/test_x.py", {"ARCHITECTURE.md"})
+    assert "->" in problem
+
+
+def test_draft_problem_rejects_long_literal():
+    content = (
+        "def test_x():\n"
+        "    assert 'palavra ' * 6 == 'palavra palavra palavra palavra palavra palavra '\n"
+    )
+    problem = module._draft_problem(content, "tests/test_x.py", set())
+    assert "longa" in problem
+
+
 def test_legacy_without_test_plan_uses_tests_schema(monkeypatch):
     _persist(monkeypatch)
     calls = []

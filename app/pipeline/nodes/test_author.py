@@ -165,6 +165,11 @@ def _draft_problem(content: str, path: str, allowed: set[str]) -> str:
         return "o teste não tem asserção (assert/pytest.raises/pytest.fail)"
     if "**" in content or "os.listdir(" in content:
         return "não liste diretórios: referencie apenas os arquivos-alvo"
+    if re.search(r"assert[^\n]*['\"][^'\"]*->[^'\"]*['\"]", content):
+        return "não compare notações com '->'; valide os termos-chave separadamente"
+    long_literal = re.search(r"'([^'\n]{41,})'|\"([^\"\n]{41,})\"", content)
+    if long_literal:
+        return "asserção literal longa demais; valide termos/seções-chave"
     if allowed:
         outside = sorted(_referenced_paths(content) - allowed)
         if outside:
