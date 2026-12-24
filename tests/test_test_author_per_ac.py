@@ -258,6 +258,37 @@ def test_draft_problem_requires_target_import():
     )
 
 
+def test_draft_problem_rejects_external_tools():
+    content = (
+        "import subprocess\n\ndef test_x():\n"
+        "    assert subprocess.run(['true']).returncode == 0\n"
+    )
+    problem = module._draft_problem(content, "tests/test_x.py", set())
+    assert "externas" in problem
+
+
+def test_draft_problem_rejects_env_values():
+    content = (
+        "def test_x():\n"
+        "    content = open('.env.example').read()\n"
+        "    assert 'API_KEY=abc' in content\n"
+    )
+    problem = module._draft_problem(content, "tests/test_x.py", {".env.example"})
+    assert "nomes de chaves" in problem
+
+
+def test_draft_problem_rejects_invented_headings():
+    content = (
+        "def test_x():\n"
+        "    content = open('docs/README.md').read().lower()\n"
+        "    assert '## contributing guidelines' in content\n"
+    )
+    problem = module._draft_problem(
+        content, "tests/test_x.py", {"docs/README.md"}, None, "critério de aceite em português"
+    )
+    assert "não invente seções" in problem
+
+
 def test_legacy_without_test_plan_uses_tests_schema(monkeypatch):
     _persist(monkeypatch)
     calls = []

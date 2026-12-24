@@ -45,7 +45,7 @@ def test_sealed_tests_are_not_regenerated(monkeypatch):
     out = module.verify(_state(test_seal="hash"))
 
     assert out.status == "blocked"
-    assert calls == {"tests": 0, "impl": 5}
+    assert calls == {"tests": 0, "impl": 8}
 
 
 def test_unsealed_tests_can_be_repaired(monkeypatch):
@@ -53,4 +53,4 @@ def test_unsealed_tests_can_be_repaired(monkeypatch):
 
     module.verify(_state(test_seal=""))
 
-    assert calls == {"tests": 5, "impl": 0}
+    assert calls == {"tests": 8, "impl": 0}

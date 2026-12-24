@@ -1,7 +1,9 @@
 """Nó test_author — gera testes cobrindo cada AC."""
 
 import ast
+import json
 import re
+from pathlib import Path
 
 from pydantic import BaseModel, ValidationError
 
@@ -156,6 +158,7 @@ def _draft_problem(
     path: str,
     allowed: set[str],
     required_modules: set[str] | None = None,
+    ac_text: str = "",
 ) -> str:
     """Retorna o motivo de rejeição do rascunho, ou '' se estiver válido."""
     if not path.startswith("tests/") or not path.endswith(".py"):
@@ -168,6 +171,13 @@ def _draft_problem(
         return "teste vacuoso: exercite o comportamento (não só assert True/pass)"
     if not _has_assertion(content):
         return "o teste não tem asserção (assert/pytest.raises/pytest.fail)"
+    if re.search(
+        r"\b(subprocess|socket|requests|httpx|urllib|http\.client)\b|"
+        r"\bos\.(system|popen|spawn\w*)\b|"
+        r"shutil\.which\(\s*['\"]docker",
+        content,
+    ):
+        return "o teste não deve usar ferramentas externas/rede (subprocess, docker, sockets)"
     if "**" in content or "os.listdir(" in content:
         return "não liste diretórios: referencie apenas os arquivos-alvo"
     if re.search(r"assert[^\n]*['\"][^'\"]*->[^'\"]*['\"]", content):
@@ -178,6 +188,14 @@ def _draft_problem(
                 "não combine termos com símbolos (+/|&) numa única string; "
                 "valide cada termo separadamente"
             )
+    if any(Path(target).name.startswith(".env") for target in allowed):
+        if re.search(r"assert[^\n]*['\"][A-Za-z0-9_]+=[^'\"]+['\"]", content):
+            return "para arquivos .env, valide apenas nomes de chaves (não valores)"
+    if ac_text:
+        for heading in re.findall(r"['\"](##+[^'\"]+)['\"]", content):
+            term = re.sub(r"^#+\s*", "", heading).strip().lower()
+            if term and term not in ac_text:
+                return "não invente seções; use os termos do critério de aceite"
     if re.search(
         r"\b(os\.remove|os\.unlink|shutil\.rmtree)\(|"
         r"open\([^\n)]*,\s*['\"][wa]|"
@@ -295,7 +313,11 @@ def _draft_for_ac(
             continue
         content = strip_code_fences(draft.content)
         problem = _draft_problem(
-            content, draft.path, allowed, required_modules
+            content,
+            draft.path,
+            allowed,
+            required_modules,
+            json.dumps(ac, ensure_ascii=False).lower(),
         )
         if not problem:
             return {

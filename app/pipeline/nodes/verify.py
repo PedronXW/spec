@@ -28,6 +28,7 @@ from app.runner.services import (
 )
 
 PYTEST_TIMEOUT = 120
+MAX_REPAIR_ATTEMPTS = 8
 
 _BLOCKED_ENV = {
     "JWT_SECRET",
@@ -483,6 +484,19 @@ def _build_results(state: PipelineState, red_only: bool = False) -> list[dict]:
                 stack.stop()
 
 
+def _assertion_summary(detail: str) -> str:
+    """Destaca as asserções/FAILED exatas para orientar o reparo da implementação."""
+    lines: list[str] = []
+    for raw in detail.splitlines():
+        line = raw.strip()
+        if line.startswith("FAILED") or line.startswith("E ") or "AssertionError" in line:
+            lines.append(line[:300])
+    head = "\n".join(list(dict.fromkeys(lines))[:20])[:1500]
+    if not head:
+        return detail
+    return f"<assercoes-falhas>\n{head}\n</assercoes-falhas>\n{detail[:4000]}"
+
+
 def _classify_failure(detail: str) -> str:
     text = detail.lower()
     environment = (
@@ -540,7 +554,7 @@ def verify(state: PipelineState) -> PipelineState:
         environment_attempts = 0
         last_detail = ""
         results: list[dict] = []
-        while attempts < 5:
+        while attempts < MAX_REPAIR_ATTEMPTS:
             results = _build_results(state)
             all_ok = all(r["status"] == "ok" for r in results) and len(results) >= 1
             if all_ok:
@@ -570,10 +584,11 @@ def verify(state: PipelineState) -> PipelineState:
                 attempts += 1
                 continue
 
+            guidance = _assertion_summary(last_detail)
             if category == "tests" and not state.test_seal:
-                state = _repair_tests(state, last_detail)
+                state = _repair_tests(state, guidance)
             else:
-                state = _repair_impl(state, last_detail)
+                state = _repair_impl(state, guidance)
             attempts += 1
 
         reason = f"bloqueada após {attempts} tentativas: {last_detail[:600]}"

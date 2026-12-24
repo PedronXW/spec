@@ -73,7 +73,7 @@ def test_repairs_implementation_then_verified(monkeypatch):
     assert calls == {"build": 2, "impl": 1}
 
 
-def test_blocks_after_five_attempts(monkeypatch):
+def test_blocks_after_max_attempts(monkeypatch):
     calls = {"build": 0, "repair": 0}
 
     def build(_state):
@@ -91,9 +91,9 @@ def test_blocks_after_five_attempts(monkeypatch):
     out = module.verify(_state())
 
     assert out.status == "blocked"
-    assert "5 tentativas" in out.blocked_reason
-    assert calls["build"] == 5
-    assert calls["repair"] == 5
+    assert "8 tentativas" in out.blocked_reason
+    assert calls["build"] == 8
+    assert calls["repair"] == 8
 
 
 def test_environment_blocks_after_one_retry(monkeypatch):
@@ -144,3 +144,10 @@ def test_implement_includes_repair_error(monkeypatch):
     implement_module.implement(_state(), repair_error="boom")
     assert "<erro-anterior>" in fake.prompts[0]
     assert "boom" in fake.prompts[0]
+
+
+def test_assertion_summary_extracts_failures():
+    detail = "FAILED tests/test_x.py::test_x - AssertionError\nE       assert 1 == 2\nresto"
+    summary = module._assertion_summary(detail)
+    assert "<assercoes-falhas>" in summary
+    assert "assert 1 == 2" in summary
