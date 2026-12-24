@@ -135,6 +135,27 @@ def test_draft_problem_accepts_allowed_target():
     assert problem == ""
 
 
+def test_duplicate_draft_paths_are_made_unique(monkeypatch):
+    _persist(monkeypatch)
+    calls = {"n": 0}
+
+    def handler(schema, prompt):
+        calls["n"] += 1
+        n = calls["n"]
+        return schema(
+            path="tests/test_docs.py",
+            content=f"def test_{n}():\n    assert {n} == {n}\n",
+        )
+
+    _fake_llm(monkeypatch, handler)
+
+    out = module.test_author(_state())
+
+    paths = [f["path"] for f in out.tests["files"]]
+    assert len(paths) == 2
+    assert len(set(paths)) == 2
+
+
 def test_legacy_without_test_plan_uses_tests_schema(monkeypatch):
     _persist(monkeypatch)
     calls = []

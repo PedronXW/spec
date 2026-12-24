@@ -251,11 +251,25 @@ def _draft_for_ac(
     return None
 
 
+def _unique_path(path: str, ac_id: str, used: set[str]) -> str:
+    if path not in used:
+        return path
+    stem = path[:-3] if path.endswith(".py") else path
+    suffix = "".join(c for c in ac_id.lower() if c.isalnum()) or "ac"
+    candidate = f"{stem}_{suffix}.py"
+    n = 2
+    while candidate in used:
+        candidate = f"{stem}_{suffix}_{n}.py"
+        n += 1
+    return candidate
+
+
 def _draft_per_ac(
     state: PipelineState, repair_error: str | None
 ) -> tuple[list[dict], bool]:
     """Gera um teste por AC do test_plan, injetando ac_id/case_id de forma confiável."""
     files: list[dict] = []
+    used_paths: set[str] = set()
     used_fallback = False
     fallback_by_ac = {
         f["ac_id"]: f for f in _as_files(_fallback_tests(state).files)
@@ -267,6 +281,9 @@ def _draft_per_ac(
             used_fallback = True
             file = fallback_by_ac.get(ac_id)
         if file is not None:
+            file = dict(file)
+            file["path"] = _unique_path(file["path"], ac_id, used_paths)
+            used_paths.add(file["path"])
             files.append(file)
     return files, used_fallback
 
