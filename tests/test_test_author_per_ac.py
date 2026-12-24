@@ -367,6 +367,18 @@ def test_draft_problem_rejects_invented_tool_sections():
     assert "config sections" in problem
 
 
+def test_draft_problem_rejects_literal_outside_spec():
+    content = (
+        "def test_x():\n"
+        "    content = open('ARCHITECTURE.md').read().lower()\n"
+        "    assert 'data_flow' in content\n"
+    )
+    problem = module._draft_problem(
+        content, "tests/test_x.py", {"ARCHITECTURE.md"}, None, "architecture data flow", ""
+    )
+    assert "not in the acceptance criteria" in problem
+
+
 def test_legacy_without_test_plan_uses_tests_schema(monkeypatch):
     _persist(monkeypatch)
     calls = []

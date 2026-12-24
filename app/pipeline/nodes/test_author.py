@@ -223,8 +223,9 @@ def _draft_problem(
         return "não liste diretórios: referencie apenas os arquivos-alvo"
     if re.search(r"assert[^\n]*['\"][^'\"]*->[^'\"]*['\"]", content):
         return "não compare notações com '->'; valide os termos-chave separadamente"
-    for match in re.finditer(r"assert\s+['\"]([^'\"]+)['\"]\s+in\s+", content):
-        if re.search(r"[+/|&]", match.group(1)):
+    for match in re.finditer(r"assert\s+['\"]([^'\"]+)['\"]\s+(?:not\s+)?in\s+", content):
+        literal = match.group(1)
+        if re.search(r"[+/|&]", literal):
             return (
                 "não combine termos com símbolos (+/|&) numa única string; "
                 "valide cada termo separadamente"
@@ -285,6 +286,13 @@ def _draft_problem(
         ):
             names = ", ".join(sorted(required_modules))
             return f"o teste deve importar e exercitar o módulo do alvo ({names})"
+    for match in re.finditer(r"assert\s+['\"]([^'\"]+)['\"]\s+(?:not\s+)?in\s+", content):
+        literal = match.group(1)
+        if (
+            literal.lower() not in ac_text
+            and literal.lower() not in params_text.lower()
+        ):
+            return f"literal {literal!r} is not in the acceptance criteria/params"
     return ""
 
 
