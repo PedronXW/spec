@@ -46,7 +46,7 @@ def test_full_suite_failure_blocks_all(monkeypatch):
     results = module._build_results(_state(tests=tests))
 
     assert results[0]["status"] == "fail"
-    assert "suíte completa falhou" in results[0]["detail"]
+    assert "unit test suite failed" in results[0]["detail"]
 
 
 def test_code_fallback_is_rejected(monkeypatch):

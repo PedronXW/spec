@@ -278,7 +278,7 @@ def test_draft_problem_rejects_env_values():
         "    assert 'API_KEY=abc' in content\n"
     )
     problem = module._draft_problem(content, "tests/test_x.py", {".env.example"})
-    assert "nomes de chaves" in problem
+    assert "key names" in problem
 
 
 def test_draft_problem_rejects_invented_headings():
@@ -290,7 +290,7 @@ def test_draft_problem_rejects_invented_headings():
     problem = module._draft_problem(
         content, "tests/test_x.py", {"docs/README.md"}, None, "critério de aceite em português"
     )
-    assert "não invente seções" in problem
+    assert "do not invent sections" in problem
 
 
 def test_draft_problem_rejects_fixtures_and_mocks():
@@ -300,6 +300,44 @@ def test_draft_problem_rejects_fixtures_and_mocks():
     )
     problem = module._draft_problem(content, "tests/test_x.py", set())
     assert "fixtures/mocks" in problem
+
+
+def test_draft_problem_rejects_magic_numbers():
+    content = (
+        "def test_x():\n"
+        "    chunks = [1, 2, 3]\n"
+        "    assert len(chunks) == 23\n"
+    )
+    problem = module._draft_problem(
+        content, "tests/test_x.py", set(), None, "critério", ""
+    )
+    assert "magic number 23" in problem
+
+    allowed_problem = module._draft_problem(
+        content, "tests/test_x.py", set(), None, "critério", '{"expected": 23}'
+    )
+    assert "magic number" not in allowed_problem
+
+
+def test_test_kind_is_propagated(monkeypatch):
+    _persist(monkeypatch)
+    state = _state()
+    state.spec["test_plan"] = [
+        {"id": "TC-1", "ac_id": "AC-001", "test_kind": "structural"},
+        {"id": "TC-2", "ac_id": "AC-002", "test_kind": "behavioral"},
+    ]
+    _fake_llm(
+        monkeypatch,
+        lambda schema, prompt: schema(
+            path="tests/test_x.py",
+            content="def test_x():\n    assert 1 == 1\n",
+        ),
+    )
+
+    out = module.test_author(state)
+
+    kinds = [f["test_kind"] for f in out.tests["files"]]
+    assert kinds == ["structural", "behavioral"]
 
 
 def test_legacy_without_test_plan_uses_tests_schema(monkeypatch):

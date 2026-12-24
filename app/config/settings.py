@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     verify_build: bool = False
     verify_smoke: bool = False
     verify_min_coverage: float = 0.8
+    artifact_language: str = "en"
 
     jwt_secret: str = "change-me"
     jwt_algorithm: str = "HS256"

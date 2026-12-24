@@ -43,6 +43,9 @@ def _load_knowledge(state: PipelineState) -> dict:
             "require_spec_approval": bool(config.require_spec_approval)
             if config is not None
             else False,
+            "artifact_language": (config.artifact_language or "en")
+            if config is not None
+            else "en",
         }
 
 

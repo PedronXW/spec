@@ -39,6 +39,7 @@ class TestCase(BaseModel):
     id: str = Field(min_length=1, max_length=64)
     ac_id: str = Field(min_length=1, max_length=64)
     level: Literal["unit", "integration", "e2e"] = "unit"
+    test_kind: Literal["structural", "behavioral", "e2e"] = "behavioral"
     title: str = Field(default="", max_length=255)
     given: str = Field(default="", max_length=1000)
     when: str = Field(default="", max_length=1000)
@@ -46,6 +47,7 @@ class TestCase(BaseModel):
     fixtures: list[str] = Field(default_factory=list)
     data: dict = Field(default_factory=dict)
     services: list[str] = Field(default_factory=list)
+    params: dict = Field(default_factory=dict)
     expected_red: str = Field(default="", max_length=500)
 
 
@@ -60,6 +62,7 @@ class Analysis(BaseModel):
     assumptions: list[str] = Field(default_factory=list)
     risks: list[str] = Field(default_factory=list)
     contracts: dict = Field(default_factory=dict)
+    contract: dict = Field(default_factory=dict)
     tasks: list[SpecTask] = Field(default_factory=list)
     test_plan: list[TestCase] = Field(default_factory=list)
     coverage_matrix: dict = Field(default_factory=dict)
@@ -80,6 +83,7 @@ class TestFile(BaseModel):
     ac_id: str = Field(min_length=1, max_length=64, description="critério de aceite coberto")
     case_id: str = Field(default="", max_length=64)
     level: Literal["unit", "integration", "e2e"] = "unit"
+    test_kind: Literal["structural", "behavioral", "e2e"] = "behavioral"
     expected_red: str = Field(default="", max_length=500)
 
 

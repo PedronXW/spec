@@ -12,7 +12,14 @@ def _state(spec=None, status="analyzed") -> PipelineState:
         title="t",
         description="d",
         acceptance_criteria=[{"id": "AC-001", "description": "x"}],
-        spec=spec if spec is not None else {"test_plan": [{"id": "TC-1", "ac_id": "AC-001"}]},
+        spec=spec
+        if spec is not None
+        else {
+            "contract": {"value": 1},
+            "test_plan": [
+                {"id": "TC-1", "ac_id": "AC-001", "params": {"value": 1}}
+            ],
+        },
         status=status,
     )
 

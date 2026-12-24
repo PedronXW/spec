@@ -458,18 +458,30 @@ def _build_results(state: PipelineState, red_only: bool = False) -> list[dict]:
                     "OLLAMA_BASE_URL", "http://host.docker.internal:11434"
                 )
 
-            full_ok, full_detail, _ = _run_suite(
-                tmp,
-                [],
-                settings,
-                docker_provider,
-                local_prepared,
-                network=network,
-                environment=service_env,
-                coverage=coverage,
-            )
-            if not full_ok:
-                return _fail_all(ac_ids, f"suíte completa falhou: {full_detail}")
+            e2e_paths = [
+                str(f.get("path"))
+                for f in files
+                if f.get("test_kind") == "e2e"
+            ]
+            unit_paths = [
+                str(f.get("path"))
+                for f in files
+                if f.get("test_kind") != "e2e"
+            ]
+            full_detail = ""
+            if unit_paths or not e2e_paths:
+                full_ok, full_detail, _ = _run_suite(
+                    tmp,
+                    unit_paths,
+                    settings,
+                    docker_provider,
+                    local_prepared,
+                    network=network,
+                    environment=service_env,
+                    coverage=coverage,
+                )
+                if not full_ok:
+                    return _fail_all(ac_ids, f"unit test suite failed: {full_detail}")
 
             if coverage:
                 cov_ok, cov_detail = _coverage_ok(
@@ -477,6 +489,28 @@ def _build_results(state: PipelineState, red_only: bool = False) -> list[dict]:
                 )
                 if not cov_ok:
                     return _fail_all(ac_ids, cov_detail)
+
+            if e2e_paths:
+                if not (use_docker and settings.verify_services):
+                    return _fail_all(
+                        ac_ids,
+                        "e2e tests require docker + verify_services",
+                    )
+                e2e_ok, e2e_detail, _ = _run_suite(
+                    tmp,
+                    e2e_paths,
+                    settings,
+                    docker_provider,
+                    local_prepared,
+                    network=network,
+                    environment=service_env,
+                    coverage=False,
+                )
+                if not e2e_ok:
+                    return _fail_all(
+                        ac_ids, f"e2e test suite failed: {e2e_detail}"
+                    )
+                full_detail = f"{full_detail}\n{e2e_detail}".strip()
 
             results: list[dict] = []
             if (

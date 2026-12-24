@@ -10,6 +10,7 @@ from pydantic import BaseModel, ValidationError
 from app.domain.enums import DemandStatus
 from app.integrations.llm import LLMService, LLMUnavailableError
 from app.integrations.telemetry import get_tracer
+from app.pipeline.conventions import canonical_sections, language_policy, resolve_language
 from app.pipeline.persistence import persist_status
 from app.pipeline.sanitize import strip_code_fences
 from app.pipeline.state import PipelineState, Tests
@@ -41,7 +42,7 @@ def _fallback_tests(state: PipelineState) -> Tests:
                 "path": f"tests/test_{slug}.py",
                 "content": (
                     f"def test_{slug}():\n"
-                    f"    # cobertura do AC {ac_id}\n"
+                    f"    # coverage for AC {ac_id}\n"
                     f"    assert True\n"
                 ),
                 "ac_id": ac_id,
@@ -159,6 +160,7 @@ def _draft_problem(
     allowed: set[str],
     required_modules: set[str] | None = None,
     ac_text: str = "",
+    params_text: str = "",
 ) -> str:
     """Retorna o motivo de rejeição do rascunho, ou '' se estiver válido."""
     if not path.startswith("tests/") or not path.endswith(".py"):
@@ -195,12 +197,21 @@ def _draft_problem(
             )
     if any(Path(target).name.startswith(".env") for target in allowed):
         if re.search(r"assert[^\n]*['\"][A-Za-z0-9_]+=[^'\"]+['\"]", content):
-            return "para arquivos .env, valide apenas nomes de chaves (não valores)"
-    if ac_text:
+            return "for .env files validate key names only (not values)"
+    for match in re.finditer(
+        r"assert[^\n]*(?:==|!=|>=|<=|>|<)\s*(\d+)\b", content
+    ):
+        number = match.group(1)
+        if number not in params_text and number not in ac_text:
+            return f"magic number {number}: derive it from spec params/input"
+    allowed_terms = ac_text
+    for target in allowed:
+        allowed_terms += " " + " ".join(canonical_sections(target))
+    if ac_text or allowed:
         for heading in re.findall(r"['\"](##+[^'\"]+)['\"]", content):
             term = re.sub(r"^#+\s*", "", heading).strip().lower()
-            if term and term not in ac_text:
-                return "não invente seções; use os termos do critério de aceite"
+            if term and term not in allowed_terms:
+                return "do not invent sections; use the acceptance criteria terms"
     if re.search(
         r"\b(os\.remove|os\.unlink|shutil\.rmtree)\(|"
         r"open\([^\n)]*,\s*['\"][wa]|"
@@ -262,6 +273,7 @@ def _as_files(files) -> list[dict]:
             "ac_id": f.ac_id,
             "case_id": f.case_id,
             "level": f.level,
+            "test_kind": f.test_kind,
             "expected_red": f.expected_red,
         }
         for f in files
@@ -283,6 +295,9 @@ def _draft_for_ac(
     required_modules = _allowed_modules(
         {path for path in ac_files if not path.endswith("__init__.py")}
     )
+    contract = json.dumps((state.spec or {}).get("contract") or {}, ensure_ascii=False)
+    params = json.dumps(case.get("params") or {}, ensure_ascii=False)
+    policy = language_policy(resolve_language(state.knowledge))
 
     def build_prompt(error: str | None) -> str:
         error_block = (
@@ -297,11 +312,16 @@ def _draft_for_ac(
             "nem ordem literal, e compare conteúdo com .lower() (case-insensitive). "
             "Referencie SOMENTE os arquivos-alvo listados; não invente outros caminhos. "
             "Não liste diretórios (glob/listdir). Não escreva comentários. "
-            "No máximo 80 linhas. Responda apenas com o schema pedido.\n\n"
+            "No máximo 80 linhas. Responda apenas com o schema pedido. "
+            "Derive expected values from the contract/case params; never hardcode "
+            "magic numbers. "
+            f"\n\n{policy}\n\n"
             f"{error_block}"
             f"<arquivos-alvo>\n{sorted(allowed)}\n</arquivos-alvo>\n"
             f"<critério>\n{ac}\n</critério>\n"
             f"<caso-de-teste>\n{case}\n</caso-de-teste>\n"
+            f"<contrato>\n{contract}\n</contrato>\n"
+            f"<params>\n{params}\n</params>\n"
             f"<plano>\n{state.plan}\n</plano>\n"
             f"<contexto-do-projeto>\n{state.knowledge}\n</contexto-do-projeto>"
         )
@@ -323,14 +343,18 @@ def _draft_for_ac(
             allowed,
             required_modules,
             json.dumps(ac, ensure_ascii=False).lower(),
+            contract + params,
         )
         if not problem:
+            level = str(case.get("level", ac.get("test_level", "unit")))
+            kind = str(case.get("test_kind") or ("e2e" if level == "e2e" else "behavioral"))
             return {
                 "path": draft.path,
                 "content": content,
                 "ac_id": str(ac["id"]),
                 "case_id": str(case.get("id", "")),
-                "level": str(case.get("level", ac.get("test_level", "unit"))),
+                "level": level,
+                "test_kind": kind,
                 "expected_red": str(case.get("expected_red", "")),
             }
         error = f"o teste gerado é inválido: {problem}"
@@ -367,6 +391,7 @@ def _safe_fallback_for_ac(state: PipelineState, ac: dict) -> dict | None:
         "ac_id": str(ac["id"]),
         "case_id": str(case.get("id", "")),
         "level": str(case.get("level", ac.get("test_level", "unit"))),
+        "test_kind": "behavioral" if code_files else "structural",
         "expected_red": str(case.get("expected_red", "")),
     }
 
