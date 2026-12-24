@@ -115,6 +115,26 @@ def test_llm_unavailable_falls_back(monkeypatch):
     assert out.tests["fallback"] is True
 
 
+def test_file_read_test_is_not_vacuous():
+    content = (
+        "import os\n\ndef test_x():\n"
+        "    assert os.path.exists('app/x.py')\n"
+    )
+    assert module._is_vacuous(content) is False
+
+
+def test_draft_problem_rejects_outside_targets():
+    content = "def test_x():\n    content = open('docs/other.md').read()\n    assert content\n"
+    problem = module._draft_problem(content, "tests/test_x.py", {"docs/README.md"})
+    assert "fora dos alvos" in problem
+
+
+def test_draft_problem_accepts_allowed_target():
+    content = "def test_x():\n    content = open('docs/README.md').read()\n    assert content\n"
+    problem = module._draft_problem(content, "tests/test_x.py", {"docs/README.md"})
+    assert problem == ""
+
+
 def test_legacy_without_test_plan_uses_tests_schema(monkeypatch):
     _persist(monkeypatch)
     calls = []

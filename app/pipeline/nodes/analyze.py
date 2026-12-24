@@ -46,6 +46,23 @@ def _parse_analysis(result: Analysis) -> tuple[str, list[dict], dict]:
     return (result.plan, criteria, result.model_dump())
 
 
+def _align_targets(
+    criteria: list[dict], spec: dict, target_files: list[str]
+) -> tuple[list[dict], dict]:
+    """Remove arquivos inventados dos ACs/tarefas, mantendo só os alvos da demanda."""
+    allowed = set(target_files or [])
+    if not allowed:
+        return criteria, spec
+    for ac in criteria:
+        if ac.get("files"):
+            ac["files"] = [path for path in ac["files"] if path in allowed]
+    for task in spec.get("tasks", []):
+        if task.get("files"):
+            task["files"] = [path for path in task["files"] if path in allowed]
+    spec["acceptance_criteria"] = criteria
+    return criteria, spec
+
+
 def analyze(state: PipelineState, repair_error: str | None = None) -> PipelineState:
     with get_tracer().start_as_current_span("analyze"):
         if state.spec_approved and state.spec and state.acceptance_criteria:
@@ -82,8 +99,12 @@ def analyze(state: PipelineState, repair_error: str | None = None) -> PipelineSt
                 "serviços, expected_red) e matriz AC->arquivo->teste. "
                 "ACs em Gherkin com id canônico AC-###, title, given/when/then, type, "
                 "priority, test_level, evidence, files e depends_on. "
+                "Use SOMENTE os arquivos-alvo listados em 'files' e nas tarefas; "
+                "não invente caminhos. Para ACs de documentação, mapeie para o "
+                "arquivo-alvo correspondente. "
                 "Responda apenas com o schema pedido.\n\n"
                 f"{error_block}"
+                f"<arquivos-alvo>\n{state.target_files}\n</arquivos-alvo>\n"
                 f"<demanda>\nTítulo: {state.title}\nDescrição: {state.description}\n"
                 f"Classificação: {state.classification}\n</demanda>\n"
                 f"<contexto-do-projeto>\n{knowledge}\n</contexto-do-projeto>"
@@ -93,6 +114,7 @@ def analyze(state: PipelineState, repair_error: str | None = None) -> PipelineSt
             result = _fallback_analysis(state)
 
         plan, criteria, spec = _parse_analysis(result)
+        criteria, spec = _align_targets(criteria, spec, state.target_files)
 
         if state.knowledge.get("require_spec_approval") and not state.spec_approved:
             persist_status(
