@@ -51,6 +51,22 @@ def _quote_toml_keys(content: str) -> str:
     return _TOML_BRACKET_KEY.sub(r'\1"\2"\3', content)
 
 
+_LICENSE_FILE = re.compile(
+    r"(?m)^(\s*)license\s*=\s*\{\s*file\s*=\s*['\"]([^'\"]+)['\"]\s*\}"
+)
+
+
+def _sanitize_pyproject(content: str, paths: set[str]) -> str:
+    """Evita referência a arquivo de licença inexistente (quebra o build)."""
+    def replace(match):
+        license_path = match.group(2)
+        if license_path in paths:
+            return match.group(0)
+        return f'{match.group(1)}license = {{ text = "Proprietary" }}'
+
+    return _LICENSE_FILE.sub(replace, content)
+
+
 def _parse_implementation(
     result: Implementation,
     description: str | None = None,
@@ -64,6 +80,10 @@ def _parse_implementation(
         if f.path.endswith(".toml"):
             content = _quote_toml_keys(content)
         files.append({"path": f.path, "content": content})
+    paths = {change["path"] for change in files}
+    for change in files:
+        if change["path"].endswith(".toml"):
+            change["content"] = _sanitize_pyproject(change["content"], paths)
     allowed = set(target_files or [])
     if not allowed:
         allowed = _allowed_paths(description)

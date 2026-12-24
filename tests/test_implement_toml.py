@@ -16,3 +16,15 @@ def test_parse_implementation_quotes_toml():
     )
     files = module._parse_implementation(impl, "", ["pyproject.toml"])
     assert '"psycopg[binary]"' in files[0]["content"]
+
+
+def test_sanitize_pyproject_drops_missing_license_file():
+    raw = '[project]\nlicense = { file = "LICENSE" }\n'
+    out = module._sanitize_pyproject(raw, {"pyproject.toml"})
+    assert 'text = "Proprietary"' in out
+
+
+def test_sanitize_pyproject_keeps_existing_license_file():
+    raw = '[project]\nlicense = { file = "LICENSE" }\n'
+    out = module._sanitize_pyproject(raw, {"LICENSE"})
+    assert 'file = "LICENSE"' in out
