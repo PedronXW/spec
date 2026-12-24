@@ -259,6 +259,39 @@ def _has_statements(content: str) -> bool:
         return True
 
 
+def _is_interface_module(content: str) -> bool:
+    """True se o módulo só declara imports/classes de interface (sem lógica real)."""
+    import ast
+
+    try:
+        tree = ast.parse(content)
+    except Exception:  # noqa: BLE001
+        return False
+
+    def trivial(stmts) -> bool:
+        for stmt in stmts:
+            if isinstance(stmt, (ast.Pass, ast.AnnAssign)):
+                continue
+            if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant):
+                continue
+            if isinstance(stmt, ast.FunctionDef) and trivial(stmt.body):
+                continue
+            if isinstance(stmt, ast.Raise) and stmt.exc is not None:
+                name = getattr(getattr(stmt.exc, "func", stmt.exc), "id", "")
+                if name == "NotImplementedError":
+                    continue
+            return False
+        return True
+
+    for node in tree.body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        if isinstance(node, ast.ClassDef) and trivial(node.body):
+            continue
+        return False
+    return True
+
+
 def _coverage_ok(
     tmp: str, state: PipelineState, minimum: float
 ) -> tuple[bool, str]:
@@ -293,14 +326,15 @@ def _coverage_ok(
     below: list[str] = []
     for target in targets:
         posix = target.replace("\\", "/")
+        content = _file_content(state, target)
+        if content is not None and (
+            not _has_statements(content) or _is_interface_module(content)
+        ):
+            continue
         match = next(
             (data for name, data in measured.items() if name.endswith(posix)),
             None,
         )
-        if match is None:
-            content = _file_content(state, target)
-            if content is not None and not _has_statements(content):
-                continue
         percent = (
             float((match.get("summary") or {}).get("percent_covered", 0.0))
             if match is not None

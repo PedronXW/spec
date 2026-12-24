@@ -91,6 +91,33 @@ def test_coverage_skips_targets_outside_app(tmp_path):
     assert ok is True and detail == ""
 
 
+PROTOCOLS = (
+    "from typing import Protocol\n\n"
+    "class Loader(Protocol):\n"
+    "    def load(self, data: str) -> None:\n"
+    "        pass\n\n"
+    "class Chunker(Protocol):\n"
+    "    def chunk(self, data: str) -> list[str]:\n"
+    "        pass\n"
+)
+
+
+def test_interface_module_detection():
+    assert module._is_interface_module(PROTOCOLS) is True
+    real = "def f():\n    return 1\n"
+    assert module._is_interface_module(real) is False
+
+
+def test_coverage_skips_interface_module(tmp_path):
+    _write_cov(tmp_path, {"app/contracts.py": 60.0})
+    state = _state(target_files=["app/contracts.py"])
+    state.implementation = {
+        "files": [{"path": "app/contracts.py", "content": PROTOCOLS}]
+    }
+    ok, detail = module._coverage_ok(str(tmp_path), state, 0.8)
+    assert ok is True and detail == ""
+
+
 def test_coverage_requires_cov_json(tmp_path):
     ok, detail = module._coverage_ok(str(tmp_path), _state(), 0.8)
     assert ok is False
