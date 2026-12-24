@@ -488,13 +488,16 @@ def _classify_failure(detail: str) -> str:
     environment = (
         "docker indisponível",
         "serviços indisponíveis",
-        "timeout",
+        "timeout ao executar pytest",
+        "timeout ao clonar",
         "falha ao clonar",
         "connection refused",
         "connection reset",
-        "ollama",
-        "postgres",
-        "redis",
+        "name or service not known",
+        "temporary failure in name resolution",
+        "could not connect",
+        "operationalerror",
+        "no daemon",
     )
     tests = (
         "importerror",

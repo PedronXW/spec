@@ -29,6 +29,10 @@ def test_classifier():
     assert module._classify_failure("sem teste associado") == "tests"
     assert module._classify_failure("assert 1 == 2") == "implementation"
     assert module._classify_failure("build falhou: COPY") == "implementation"
+    assert (
+        module._classify_failure("assert 'Postgres+pgvector' in content")
+        == "implementation"
+    )
 
 
 def test_repairs_tests_then_verified(monkeypatch):
