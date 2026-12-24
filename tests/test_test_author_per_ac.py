@@ -340,6 +340,12 @@ def test_test_kind_is_propagated(monkeypatch):
     assert kinds == ["structural", "behavioral"]
 
 
+def test_draft_problem_rejects_unknown_fixtures():
+    content = "def test_x(read_file):\n    assert read_file\n"
+    problem = module._draft_problem(content, "tests/test_x.py", set())
+    assert "unknown fixtures" in problem
+
+
 def test_legacy_without_test_plan_uses_tests_schema(monkeypatch):
     _persist(monkeypatch)
     calls = []

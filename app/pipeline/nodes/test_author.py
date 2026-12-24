@@ -148,6 +148,27 @@ def _import_roots(content: str) -> set[str]:
     return roots
 
 
+def _requires_unknown_fixture(content: str) -> bool:
+    """True se alguma função test_* exige parâmetros sem @pytest.mark.parametrize."""
+    try:
+        tree = ast.parse(content)
+    except (SyntaxError, ValueError):
+        return False
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.FunctionDef) or not node.name.startswith("test_"):
+            continue
+        if not node.args.args:
+            continue
+        has_parametrize = False
+        for decorator in node.decorator_list:
+            target = decorator.func if isinstance(decorator, ast.Call) else decorator
+            if isinstance(target, ast.Attribute) and target.attr == "parametrize":
+                has_parametrize = True
+        if not has_parametrize:
+            return True
+    return False
+
+
 def _has_assertion(content: str) -> bool:
     if re.search(r"(?m)^\s*assert\b", content):
         return True
@@ -185,6 +206,8 @@ def _draft_problem(
         content,
     ):
         return "não use fixtures/mocks; leia o arquivo real ou exercite o código real"
+    if _requires_unknown_fixture(content):
+        return "test functions must not require unknown fixtures/pytest args"
     if "**" in content or "os.listdir(" in content:
         return "não liste diretórios: referencie apenas os arquivos-alvo"
     if re.search(r"assert[^\n]*['\"][^'\"]*->[^'\"]*['\"]", content):
