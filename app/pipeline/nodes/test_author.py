@@ -246,6 +246,9 @@ def _draft_problem(
             term = re.sub(r"^#+\s*", "", heading).strip().lower()
             if term and term not in allowed_terms:
                 return "do not invent sections; use the acceptance criteria terms"
+    for section in re.findall(r"['\"](\[tool\.[A-Za-z0-9_.-]+\])['\"]", content):
+        if section.lower() not in ac_text and section.lower() not in params_text.lower():
+            return "do not assert config sections not present in the spec"
     if re.search(
         r"\b(os\.remove|os\.unlink|shutil\.rmtree)\(|"
         r"open\([^\n)]*,\s*['\"][wa]|"

@@ -355,6 +355,18 @@ def test_draft_problem_rejects_unknown_fixtures():
     )
 
 
+def test_draft_problem_rejects_invented_tool_sections():
+    content = (
+        "def test_x():\n"
+        "    content = open('pyproject.toml').read().lower()\n"
+        "    assert '[tool.poetry]' in content\n"
+    )
+    problem = module._draft_problem(
+        content, "tests/test_x.py", {"pyproject.toml"}, None, "pyproject toml valid", ""
+    )
+    assert "config sections" in problem
+
+
 def test_legacy_without_test_plan_uses_tests_schema(monkeypatch):
     _persist(monkeypatch)
     calls = []
