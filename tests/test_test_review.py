@@ -43,6 +43,30 @@ def _persist(monkeypatch):
     return calls
 
 
+def test_false_missing_finding_is_dropped(monkeypatch):
+    _persist(monkeypatch)
+    monkeypatch.setattr(
+        module,
+        "_review_tests",
+        lambda s: {
+            "slug": "tests",
+            "verdict": "changes_required",
+            "findings": [
+                {
+                    "severity": "critical",
+                    "file": "",
+                    "issue": "Test cases for AC-001 are missing",
+                    "suggestion": "add tests",
+                }
+            ],
+        },
+    )
+
+    out = module.test_review(_state())
+
+    assert out.status == "tests_reviewed"
+
+
 def test_legacy_without_test_plan_is_skipped(monkeypatch):
     persisted = _persist(monkeypatch)
     monkeypatch.setattr(module, "_review_tests", lambda s: _result("approved"))

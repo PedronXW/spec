@@ -1,5 +1,7 @@
 """Nó test_review — gate de revisão dos testes antes de executar o red phase."""
 
+import re
+
 from app.domain.enums import DemandStatus
 from app.integrations.llm import LLMService
 from app.integrations.telemetry import get_tracer
@@ -13,6 +15,30 @@ BLOCKING_SEVERITIES = {"critical", "high"}
 
 def _has_plan(state: PipelineState) -> bool:
     return bool((state.spec or {}).get("test_plan"))
+
+
+_AC_RE = re.compile(r"AC-\d+")
+
+
+def _drop_false_missing(result: dict, state: PipelineState) -> dict:
+    """Remove achados de 'falta teste' para ACs que já têm arquivo de teste."""
+    have = {
+        str(file.get("ac_id", "")).upper()
+        for file in (state.tests or {}).get("files", [])
+    }
+    kept: list[dict] = []
+    for finding in result.get("findings", []):
+        issue = str(finding.get("issue", ""))
+        text = f"{issue} {finding.get('suggestion', '')}".lower()
+        mentions_missing = any(
+            term in text
+            for term in ("missing", "no test", "not covered", "absent", "without test")
+        )
+        mentioned = set(_AC_RE.findall(issue.upper()))
+        if mentions_missing and mentioned and mentioned <= have:
+            continue
+        kept.append(finding)
+    return {**result, "findings": kept}
 
 
 def _review_tests(state: PipelineState) -> dict:
@@ -88,6 +114,7 @@ def test_review(state: PipelineState) -> PipelineState:
                 result = _review_tests(state)
             except Exception:  # noqa: BLE001
                 result = _failed_review()
+            result = _drop_false_missing(result, state)
 
             if not _blocks(result):
                 persist_status(state.demand_id, DemandStatus.tests_reviewed.value)
