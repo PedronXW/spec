@@ -28,3 +28,13 @@ def test_sanitize_pyproject_keeps_existing_license_file():
     raw = '[project]\nlicense = { file = "LICENSE" }\n'
     out = module._sanitize_pyproject(raw, {"LICENSE"})
     assert 'file = "LICENSE"' in out
+
+
+def test_sanitize_pyproject_adds_hatch_packages():
+    raw = (
+        "[build-system]\nrequires = ['hatchling']\n"
+        "build-backend = 'hatchling.build'\n"
+    )
+    out = module._sanitize_pyproject(raw, {"pyproject.toml"})
+    assert '[tool.hatch.build.targets.wheel]' in out
+    assert 'packages = ["app"]' in out

@@ -64,7 +64,16 @@ def _sanitize_pyproject(content: str, paths: set[str]) -> str:
             return match.group(0)
         return f'{match.group(1)}license = {{ text = "Proprietary" }}'
 
-    return _LICENSE_FILE.sub(replace, content)
+    content = _LICENSE_FILE.sub(replace, content)
+    if (
+        "hatchling.build" in content
+        and "[tool.hatch.build.targets.wheel]" not in content
+    ):
+        content = (
+            content.rstrip()
+            + '\n\n[tool.hatch.build.targets.wheel]\npackages = ["app"]\n'
+        )
+    return content
 
 
 def _parse_implementation(
