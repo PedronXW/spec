@@ -167,6 +167,13 @@ def _draft_problem(content: str, path: str, allowed: set[str]) -> str:
         return "não liste diretórios: referencie apenas os arquivos-alvo"
     if re.search(r"assert[^\n]*['\"][^'\"]*->[^'\"]*['\"]", content):
         return "não compare notações com '->'; valide os termos-chave separadamente"
+    if re.search(
+        r"\b(os\.remove|os\.unlink|shutil\.rmtree)\(|"
+        r"open\([^\n)]*,\s*['\"][wa]|"
+        r"open\([^\n)]*mode\s*=\s*['\"][wa]",
+        content,
+    ):
+        return "o teste não deve criar/remover/alterar arquivos do alvo (somente leitura)"
     long_literal = re.search(r"'([^'\n]{41,})'|\"([^\"\n]{41,})\"", content)
     if long_literal:
         return "asserção literal longa demais; valide termos/seções-chave"
@@ -182,6 +189,11 @@ def _draft_problem(content: str, path: str, allowed: set[str]) -> str:
                     "esta demanda é só documentação; não importe módulos do "
                     f"projeto: {stray}"
                 )
+    if (
+        re.search(r"\bin\s+(content|text|conteudo|conteúdo)\b", content)
+        and ".lower()" not in content
+    ):
+        return "compare conteúdo de documentos com .lower() (case-insensitive)"
     return ""
 
 
@@ -221,7 +233,7 @@ def _draft_for_ac(
             "O teste deve validar o comportamento esperado do código JÁ IMPLEMENTADO; "
             "não use pytest.raises(ImportError) nem espere que módulos estejam ausentes. "
             "Para documentos, valide termos/seções-chave; não exija frases longas "
-            "nem ordem literal. "
+            "nem ordem literal, e compare conteúdo com .lower() (case-insensitive). "
             "Referencie SOMENTE os arquivos-alvo listados; não invente outros caminhos. "
             "Não liste diretórios (glob/listdir). Não escreva comentários. "
             "No máximo 80 linhas. Responda apenas com o schema pedido.\n\n"
@@ -271,6 +283,46 @@ def _unique_path(path: str, ac_id: str, used: set[str]) -> str:
     return candidate
 
 
+def _safe_fallback_for_ac(state: PipelineState, ac: dict) -> dict | None:
+    """Teste read-only determinístico para ACs de arquivo vazio/não-código."""
+    allowed = set(state.target_files or [])
+    files = [path for path in (ac.get("files") or []) if path and path in allowed]
+    if not files:
+        return None
+    if any(path.endswith(".py") and not path.endswith("__init__.py") for path in files):
+        return None
+
+    lines = ["import os", ""]
+    for index, path in enumerate(files):
+        name = f"test_exists_{index}"
+        if path.endswith("__init__.py"):
+            lines.extend(
+                [
+                    f"def {name}():",
+                    f"    with open({path!r}) as fh:",
+                    '        assert fh.read().strip() == ""',
+                    "",
+                ]
+            )
+        else:
+            lines.extend(
+                [f"def {name}():", f"    assert os.path.exists({path!r})", ""]
+            )
+    content = "\n".join(lines).rstrip() + "\n"
+    test_path = f"tests/test_{''.join(c for c in str(ac['id']).lower() if c.isalnum())}_exists.py"
+    if _draft_problem(content, test_path, allowed):
+        return None
+    case = _plan_case(state, str(ac["id"]))
+    return {
+        "path": test_path,
+        "content": content,
+        "ac_id": str(ac["id"]),
+        "case_id": str(case.get("id", "")),
+        "level": str(case.get("level", ac.get("test_level", "unit"))),
+        "expected_red": str(case.get("expected_red", "")),
+    }
+
+
 def _draft_per_ac(
     state: PipelineState, repair_error: str | None
 ) -> tuple[list[dict], bool]:
@@ -284,6 +336,8 @@ def _draft_per_ac(
     for ac in state.acceptance_criteria:
         ac_id = str(ac.get("id", ""))
         file = _draft_for_ac(state, ac, repair_error)
+        if file is None:
+            file = _safe_fallback_for_ac(state, ac)
         if file is None:
             used_fallback = True
             file = fallback_by_ac.get(ac_id)

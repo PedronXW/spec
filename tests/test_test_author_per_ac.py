@@ -175,6 +175,59 @@ def test_draft_problem_rejects_long_literal():
     assert "longa" in problem
 
 
+def test_draft_problem_requires_case_insensitive_doc_compare():
+    content = (
+        "def test_x():\n"
+        "    content = open('docs/README.md').read()\n"
+        "    assert 'mapa' in content\n"
+    )
+    problem = module._draft_problem(content, "tests/test_x.py", {"docs/README.md"})
+    assert "lower" in problem
+
+
+def test_draft_problem_rejects_mutating_tests():
+    content = (
+        "import os\n\ndef test_x():\n"
+        "    os.remove('app/__init__.py')\n"
+        "    assert not os.path.exists('app/__init__.py')\n"
+    )
+    problem = module._draft_problem(content, "tests/test_x.py", {"app/__init__.py"})
+    assert "somente leitura" in problem
+
+
+def test_mutating_draft_uses_safe_readonly_fallback(monkeypatch):
+    _persist(monkeypatch)
+    state = _state()
+    state.target_files = ["app/__init__.py"]
+    state.acceptance_criteria = [{"id": "AC-001", "files": ["app/__init__.py"]}]
+    state.spec = {"test_plan": [{"id": "TC-1", "ac_id": "AC-001"}]}
+    _fake_llm(
+        monkeypatch,
+        lambda schema, prompt: schema(
+            path="tests/test_x.py",
+            content=(
+                "import os\n\ndef test_x():\n"
+                "    os.remove('app/__init__.py')\n"
+                "    assert not os.path.exists('app/__init__.py')\n"
+            ),
+        ),
+    )
+
+    out = module.test_author(state)
+
+    assert out.tests["fallback"] is False
+    assert "open('app/__init__.py')" in out.tests["files"][0]["content"]
+    assert "os.remove" not in out.tests["files"][0]["content"]
+
+
+def test_safe_fallback_ignores_regular_python_targets():
+    state = _state()
+    state.target_files = ["app/models.py"]
+    ac = {"id": "AC-001", "files": ["app/models.py"]}
+
+    assert module._safe_fallback_for_ac(state, ac) is None
+
+
 def test_legacy_without_test_plan_uses_tests_schema(monkeypatch):
     _persist(monkeypatch)
     calls = []
