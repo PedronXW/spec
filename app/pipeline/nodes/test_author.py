@@ -151,7 +151,12 @@ def _has_assertion(content: str) -> bool:
     return "pytest.raises" in content or "pytest.fail" in content
 
 
-def _draft_problem(content: str, path: str, allowed: set[str]) -> str:
+def _draft_problem(
+    content: str,
+    path: str,
+    allowed: set[str],
+    required_modules: set[str] | None = None,
+) -> str:
     """Retorna o motivo de rejeição do rascunho, ou '' se estiver válido."""
     if not path.startswith("tests/") or not path.endswith(".py"):
         return "o caminho do teste deve ser tests/*.py"
@@ -167,6 +172,12 @@ def _draft_problem(content: str, path: str, allowed: set[str]) -> str:
         return "não liste diretórios: referencie apenas os arquivos-alvo"
     if re.search(r"assert[^\n]*['\"][^'\"]*->[^'\"]*['\"]", content):
         return "não compare notações com '->'; valide os termos-chave separadamente"
+    for match in re.finditer(r"assert\s+['\"]([^'\"]+)['\"]\s+in\s+", content):
+        if re.search(r"[+/|&]", match.group(1)):
+            return (
+                "não combine termos com símbolos (+/|&) numa única string; "
+                "valide cada termo separadamente"
+            )
     if re.search(
         r"\b(os\.remove|os\.unlink|shutil\.rmtree)\(|"
         r"open\([^\n)]*,\s*['\"][wa]|"
@@ -194,7 +205,30 @@ def _draft_problem(content: str, path: str, allowed: set[str]) -> str:
         and ".lower()" not in content
     ):
         return "compare conteúdo de documentos com .lower() (case-insensitive)"
+    if required_modules:
+        imported = _imported_modules(content)
+        if not any(
+            required == module or module.startswith(f"{required}.")
+            for required in required_modules
+            for module in imported
+        ):
+            names = ", ".join(sorted(required_modules))
+            return f"o teste deve importar e exercitar o módulo do alvo ({names})"
     return ""
+
+
+def _imported_modules(content: str) -> set[str]:
+    try:
+        tree = ast.parse(content)
+    except (SyntaxError, ValueError):
+        return set()
+    modules: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            modules.add(node.module)
+    return modules
 
 
 def _as_files(files) -> list[dict]:
@@ -222,6 +256,10 @@ def _draft_for_ac(
     """Gera e valida um único teste para um AC; None se o LLM falhar."""
     case = _plan_case(state, str(ac.get("id", "")))
     allowed = set(state.target_files or [])
+    ac_files = {path for path in (ac.get("files") or []) if path in allowed}
+    required_modules = _allowed_modules(
+        {path for path in ac_files if not path.endswith("__init__.py")}
+    )
 
     def build_prompt(error: str | None) -> str:
         error_block = (
@@ -256,7 +294,9 @@ def _draft_for_ac(
             )
             continue
         content = strip_code_fences(draft.content)
-        problem = _draft_problem(content, draft.path, allowed)
+        problem = _draft_problem(
+            content, draft.path, allowed, required_modules
+        )
         if not problem:
             return {
                 "path": draft.path,
@@ -306,7 +346,12 @@ def _safe_fallback_for_ac(state: PipelineState, ac: dict) -> dict | None:
             )
         else:
             lines.extend(
-                [f"def {name}():", f"    assert os.path.exists({path!r})", ""]
+                [
+                    f"def {name}():",
+                    f"    with open({path!r}) as fh:",
+                    "        assert fh.read().strip()",
+                    "",
+                ]
             )
     content = "\n".join(lines).rstrip() + "\n"
     test_path = f"tests/test_{''.join(c for c in str(ac['id']).lower() if c.isalnum())}_exists.py"

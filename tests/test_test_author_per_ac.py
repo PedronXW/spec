@@ -228,6 +228,36 @@ def test_safe_fallback_ignores_regular_python_targets():
     assert module._safe_fallback_for_ac(state, ac) is None
 
 
+def test_draft_problem_rejects_symbol_combined_literal():
+    content = (
+        "def test_x():\n"
+        "    content = open('ARCHITECTURE.md').read().lower()\n"
+        "    assert 'postgres+pgvector' in content\n"
+    )
+    problem = module._draft_problem(content, "tests/test_x.py", {"ARCHITECTURE.md"})
+    assert "separadamente" in problem
+
+
+def test_draft_problem_requires_target_import():
+    literal = (
+        "def test_x():\n"
+        "    content = open('app/models.py').read()\n"
+        "    assert content\n"
+    )
+    problem = module._draft_problem(
+        literal, "tests/test_x.py", {"app/models.py"}, {"app.models"}
+    )
+    assert "importar" in problem
+
+    imported = "from app.models import Document\n\ndef test_x():\n    assert Document\n"
+    assert (
+        module._draft_problem(
+            imported, "tests/test_x.py", {"app/models.py"}, {"app.models"}
+        )
+        == ""
+    )
+
+
 def test_legacy_without_test_plan_uses_tests_schema(monkeypatch):
     _persist(monkeypatch)
     calls = []
