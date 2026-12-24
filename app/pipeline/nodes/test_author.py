@@ -148,8 +148,11 @@ def _import_roots(content: str) -> set[str]:
     return roots
 
 
+_SAFE_FIXTURES = {"tmp_path", "tmp_path_factory", "tmpdir", "tmpdir_factory"}
+
+
 def _requires_unknown_fixture(content: str) -> bool:
-    """True se alguma função test_* exige parâmetros sem @pytest.mark.parametrize."""
+    """True se um argumento de teste não é fixture segura nem parametrizado."""
     try:
         tree = ast.parse(content)
     except (SyntaxError, ValueError):
@@ -159,13 +162,21 @@ def _requires_unknown_fixture(content: str) -> bool:
             continue
         if not node.args.args:
             continue
-        has_parametrize = False
+        parametrized: set[str] = set()
         for decorator in node.decorator_list:
             target = decorator.func if isinstance(decorator, ast.Call) else decorator
-            if isinstance(target, ast.Attribute) and target.attr == "parametrize":
-                has_parametrize = True
-        if not has_parametrize:
-            return True
+            if not (isinstance(target, ast.Attribute) and target.attr == "parametrize"):
+                continue
+            if not decorator.args:
+                continue
+            first = decorator.args[0]
+            if isinstance(first, ast.Constant) and isinstance(first.value, str):
+                parametrized.update(
+                    name.strip() for name in first.value.split(",") if name.strip()
+                )
+        for arg in node.args.args:
+            if arg.arg not in parametrized and arg.arg not in _SAFE_FIXTURES:
+                return True
     return False
 
 

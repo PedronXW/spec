@@ -345,6 +345,15 @@ def test_draft_problem_rejects_unknown_fixtures():
     problem = module._draft_problem(content, "tests/test_x.py", set())
     assert "unknown fixtures" in problem
 
+    partial = (
+        "import pytest\n\n"
+        "@pytest.mark.parametrize('section', ['a'])\n"
+        "def test_x(file, section):\n    assert section\n"
+    )
+    assert "unknown fixtures" in module._draft_problem(
+        partial, "tests/test_x.py", set()
+    )
+
 
 def test_legacy_without_test_plan_uses_tests_schema(monkeypatch):
     _persist(monkeypatch)

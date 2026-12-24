@@ -1,5 +1,7 @@
 """Nó spec_review — gate de revisão da spec antes de qualquer teste/código."""
 
+import re
+
 from app.domain.enums import DemandStatus
 from app.integrations.llm import LLMService
 from app.integrations.telemetry import get_tracer
@@ -16,17 +18,15 @@ def _has_plan(state: PipelineState) -> bool:
 
 
 PARAM_KEYWORDS = (
-    "chunk",
     "overlap",
     "top_k",
     "top-k",
-    "embedding",
-    "token",
+    "min_score",
+    "chunk size",
+    "chunk_size",
+    "batch size",
+    "window size",
     "threshold",
-    "limit",
-    "window",
-    "batch",
-    "dimension",
 )
 
 
@@ -41,6 +41,8 @@ def _needs_params(state: PipelineState) -> bool:
     for case in spec.get("test_plan") or []:
         parts.extend([str(case.get("title", "")), str(case.get("then", ""))])
     text = " ".join(parts).lower()
+    if re.search(r"\b[a-z_][a-z0-9_]*\s*=\s*\d+", text):
+        return True
     return any(keyword in text for keyword in PARAM_KEYWORDS)
 
 
