@@ -14,7 +14,7 @@ from app.pipeline.persistence import persist_status
 from app.pipeline.sanitize import strip_code_fences
 from app.pipeline.state import PipelineState, Tests
 
-DRAFT_ATTEMPTS = 3
+DRAFT_ATTEMPTS = 5
 
 _FILE_RE = re.compile(
     r"(?<![\w/])((?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+"
@@ -178,6 +178,11 @@ def _draft_problem(
         content,
     ):
         return "o teste não deve usar ferramentas externas/rede (subprocess, docker, sockets)"
+    if re.search(
+        r"@pytest\.fixture\b|\bmonkeypatch\b|\bunittest\.mock\b|\bMagicMock\b|\bpatch\(",
+        content,
+    ):
+        return "não use fixtures/mocks; leia o arquivo real ou exercite o código real"
     if "**" in content or "os.listdir(" in content:
         return "não liste diretórios: referencie apenas os arquivos-alvo"
     if re.search(r"assert[^\n]*['\"][^'\"]*->[^'\"]*['\"]", content):
@@ -346,13 +351,42 @@ def _unique_path(path: str, ac_id: str, used: set[str]) -> str:
 
 
 def _safe_fallback_for_ac(state: PipelineState, ac: dict) -> dict | None:
-    """Teste read-only determinístico para ACs de arquivo vazio/não-código."""
+    """Fallback determinístico read-only: importa módulos ou valida arquivos."""
     allowed = set(state.target_files or [])
     files = [path for path in (ac.get("files") or []) if path and path in allowed]
     if not files:
         return None
-    if any(path.endswith(".py") and not path.endswith("__init__.py") for path in files):
-        return None
+    code_files = {
+        path
+        for path in files
+        if path.endswith(".py") and not path.endswith("__init__.py")
+    }
+    case = _plan_case(state, str(ac["id"]))
+    slug = "".join(c for c in str(ac["id"]).lower() if c.isalnum())
+    meta = {
+        "ac_id": str(ac["id"]),
+        "case_id": str(case.get("id", "")),
+        "level": str(case.get("level", ac.get("test_level", "unit"))),
+        "expected_red": str(case.get("expected_red", "")),
+    }
+
+    if code_files:
+        modules = sorted(_allowed_modules(code_files))
+        lines = [f"import {module} as mod_{index}" for index, module in enumerate(modules)]
+        lines.append("")
+        for index in range(len(modules)):
+            lines.extend(
+                [
+                    f"def test_module_imports_{index}():",
+                    f"    assert mod_{index} is not None",
+                    "",
+                ]
+            )
+        content = "\n".join(lines).rstrip() + "\n"
+        test_path = f"tests/test_{slug}_imports.py"
+        if _draft_problem(content, test_path, allowed):
+            return None
+        return {"path": test_path, "content": content, **meta}
 
     lines = ["import os", ""]
     for index, path in enumerate(files):
@@ -376,18 +410,10 @@ def _safe_fallback_for_ac(state: PipelineState, ac: dict) -> dict | None:
                 ]
             )
     content = "\n".join(lines).rstrip() + "\n"
-    test_path = f"tests/test_{''.join(c for c in str(ac['id']).lower() if c.isalnum())}_exists.py"
+    test_path = f"tests/test_{slug}_exists.py"
     if _draft_problem(content, test_path, allowed):
         return None
-    case = _plan_case(state, str(ac["id"]))
-    return {
-        "path": test_path,
-        "content": content,
-        "ac_id": str(ac["id"]),
-        "case_id": str(case.get("id", "")),
-        "level": str(case.get("level", ac.get("test_level", "unit"))),
-        "expected_red": str(case.get("expected_red", "")),
-    }
+    return {"path": test_path, "content": content, **meta}
 
 
 def _draft_per_ac(

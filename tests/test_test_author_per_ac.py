@@ -220,12 +220,16 @@ def test_mutating_draft_uses_safe_readonly_fallback(monkeypatch):
     assert "os.remove" not in out.tests["files"][0]["content"]
 
 
-def test_safe_fallback_ignores_regular_python_targets():
+def test_safe_fallback_imports_regular_python_targets():
     state = _state()
     state.target_files = ["app/models.py"]
     ac = {"id": "AC-001", "files": ["app/models.py"]}
 
-    assert module._safe_fallback_for_ac(state, ac) is None
+    fallback = module._safe_fallback_for_ac(state, ac)
+
+    assert fallback is not None
+    assert "import app.models as mod_0" in fallback["content"]
+    assert "assert mod_0 is not None" in fallback["content"]
 
 
 def test_draft_problem_rejects_symbol_combined_literal():
@@ -287,6 +291,15 @@ def test_draft_problem_rejects_invented_headings():
         content, "tests/test_x.py", {"docs/README.md"}, None, "critério de aceite em português"
     )
     assert "não invente seções" in problem
+
+
+def test_draft_problem_rejects_fixtures_and_mocks():
+    content = (
+        "import pytest\n\n@pytest.fixture\ndef read_file():\n    return 'x'\n\n"
+        "def test_x(read_file):\n    assert read_file()\n"
+    )
+    problem = module._draft_problem(content, "tests/test_x.py", set())
+    assert "fixtures/mocks" in problem
 
 
 def test_legacy_without_test_plan_uses_tests_schema(monkeypatch):
