@@ -65,6 +65,18 @@ def _sanitize_pyproject(content: str, paths: set[str]) -> str:
         return f'{match.group(1)}license = {{ text = "Proprietary" }}'
 
     content = _LICENSE_FILE.sub(replace, content)
+    if "[project]" in content:
+        additions: list[str] = []
+        if not re.search(r"(?m)^\s*readme\s*=", content):
+            additions.append('readme = "README.md"')
+        if not re.search(r"(?m)^\s*license\s*=", content):
+            additions.append('license = { text = "Proprietary" }')
+        if additions:
+            content = content.replace(
+                "[project]\n",
+                "[project]\n" + "\n".join(additions) + "\n",
+                1,
+            )
     if (
         "hatchling.build" in content
         and "[tool.hatch.build.targets.wheel]" not in content

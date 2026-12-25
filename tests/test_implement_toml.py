@@ -50,3 +50,10 @@ def test_reconcile_keeps_unknown_paths_out():
     files = [{"path": "other.txt", "content": "x"}]
     out = module._reconcile_paths(files, {"Dockerfile"})
     assert out == []
+
+
+def test_sanitize_pyproject_adds_readme_and_license():
+    raw = '[project]\nname = "x"\n'
+    out = module._sanitize_pyproject(raw, {"pyproject.toml"})
+    assert 'readme = "README.md"' in out
+    assert 'license = { text = "Proprietary" }' in out
