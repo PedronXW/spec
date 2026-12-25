@@ -76,6 +76,32 @@ def _sanitize_pyproject(content: str, paths: set[str]) -> str:
     return content
 
 
+def _norm_name(path: str) -> str:
+    name = path.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    return name.replace(".yml", ".yaml")
+
+
+def _reconcile_paths(files: list[dict], allowed: set[str]) -> list[dict]:
+    """Mapeia caminhos retornados para os alvos (basename/extensão)."""
+    if not allowed:
+        return files
+    targets = sorted(allowed)
+    out: list[dict] = []
+    for change in files:
+        path = change["path"]
+        if path in allowed:
+            out.append(change)
+            continue
+        candidates = [t for t in targets if _norm_name(t) == _norm_name(path)]
+        if len(candidates) != 1:
+            candidates = [
+                t for t in targets if t.endswith(path) or path.endswith(t)
+            ]
+        if len(candidates) == 1:
+            out.append({**change, "path": candidates[0]})
+    return out
+
+
 def _parse_implementation(
     result: Implementation,
     description: str | None = None,
@@ -97,6 +123,7 @@ def _parse_implementation(
     if not allowed:
         allowed = _allowed_paths(description)
     if allowed:
+        files = _reconcile_paths(files, allowed)
         files = [f for f in files if f["path"] in allowed]
     merged: dict[str, dict] = {}
     for change in files:

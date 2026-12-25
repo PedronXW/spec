@@ -38,3 +38,15 @@ def test_sanitize_pyproject_adds_hatch_packages():
     out = module._sanitize_pyproject(raw, {"pyproject.toml"})
     assert '[tool.hatch.build.targets.wheel]' in out
     assert 'packages = ["app"]' in out
+
+
+def test_reconcile_compose_extension():
+    files = [{"path": "docker-compose.yml", "content": "services: {}\n"}]
+    out = module._reconcile_paths(files, {"docker-compose.yaml"})
+    assert out[0]["path"] == "docker-compose.yaml"
+
+
+def test_reconcile_keeps_unknown_paths_out():
+    files = [{"path": "other.txt", "content": "x"}]
+    out = module._reconcile_paths(files, {"Dockerfile"})
+    assert out == []
