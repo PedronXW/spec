@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	whoami/events/evidence chamam endpoints com bearer	T-SPEC
+AC-002	U-002	exit codes 0/1/2 e JSON	T-SPEC
+AC-003	U-001	token/base via env ou flags	T-SPEC

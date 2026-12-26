@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	CLI usa HTTP API existente
+A-002	A	confirmed	Cliente httpx injetavel (MockTransport)
+A-003	A	confirmed	JSON em stdout; erros em stderr

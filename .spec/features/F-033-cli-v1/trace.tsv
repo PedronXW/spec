@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_cli.py::test_whoami_events_evidence -q	T-SPEC	proven	255fff1	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_cli.py::test_main_exit_codes -q	T-SPEC	proven	255fff1	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_cli.py::test_token_and_base_resolution -q	T-SPEC	proven	255fff1	0
