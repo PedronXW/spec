@@ -8,6 +8,11 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.auth.supabase import (
+    AuthProviderError,
+    resolve_supabase_user,
+    verify_supabase_token,
+)
 from app.config.settings import Settings, get_settings
 from app.db.models import (
     OrganizationMembership,
@@ -172,32 +177,43 @@ def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="autenticação requerida"
         )
-    try:
-        payload = _decode_token(credentials.credentials, settings)
-        if payload.get("type") != "access":
+
+    payload: dict = {}
+    if settings.auth_provider == "supabase":
+        try:
+            identity = verify_supabase_token(credentials.credentials, settings)
+            user = resolve_supabase_user(db, identity)
+        except AuthProviderError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)
+            ) from None
+    else:
+        try:
+            payload = _decode_token(credentials.credentials, settings)
+            if payload.get("type") != "access":
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED, detail="token inválido"
+                )
+        except jwt.ExpiredSignatureError:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED, detail="token expirado"
+            ) from None
+        except jwt.InvalidTokenError:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED, detail="token inválido"
+            ) from None
+
+        sub = payload.get("sub")
+        if not isinstance(sub, str):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED, detail="token inválido"
             )
-    except jwt.ExpiredSignatureError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="token expirado"
-        ) from None
-    except jwt.InvalidTokenError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="token inválido"
-        ) from None
-
-    sub = payload.get("sub")
-    if not isinstance(sub, str):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="token inválido"
-        )
-
-    user = UserRepository(db).get_by_id(sub)
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="usuário não encontrado"
-        )
+        user = UserRepository(db).get_by_id(sub)
+        if user is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="usuário não encontrado",
+            )
 
     context = _resolve_context(db, user, payload, x_org_id, x_workspace_id)
     return CurrentUser(user, settings, **context)

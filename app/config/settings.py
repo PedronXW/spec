@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     verify_smoke: bool = False
     verify_min_coverage: float = 0.8
     artifact_language: str = "en"
+    auth_provider: str = "local"
+    supabase_jwt_secret: str = ""
+    supabase_jwks_url: str = ""
+    supabase_audience: str = ""
+    supabase_issuer: str = ""
 
     jwt_secret: str = "change-me"
     jwt_algorithm: str = "HS256"

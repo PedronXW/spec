@@ -18,11 +18,20 @@ from app.services.auth import AuthError, AuthService, DuplicateEmailError
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
+def _require_local(settings: Settings) -> None:
+    if settings.auth_provider != "local":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="use Supabase Auth para autenticação",
+        )
+
+
 @router.post("/register", response_model=AuthResponse)
 def register(
     payload: RegisterRequest,
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> dict:
+    _require_local(settings)
     try:
         return AuthService(settings).register(
             payload.email, payload.password, payload.company_name
@@ -38,6 +47,7 @@ def login(
     payload: LoginRequest,
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> dict:
+    _require_local(settings)
     try:
         return AuthService(settings).login(payload.email, payload.password)
     except AuthError:
@@ -49,6 +59,7 @@ def refresh(
     payload: RefreshRequest,
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> dict:
+    _require_local(settings)
     try:
         return AuthService(settings).refresh(payload.refresh_token)
     except AuthError as e:
@@ -61,6 +72,7 @@ def change_password(
     current: CurrentUserDep,
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> dict:
+    _require_local(settings)
     try:
         AuthService(settings).change_password(
             current.user.id, payload.current_password, payload.new_password
