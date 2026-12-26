@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Neo v1 aplica arquivos; execucao/sandbox no verify
+A-002	A	confirmed	Caminhos relativos POSIX
+A-003	A	confirmed	Conteudo texto

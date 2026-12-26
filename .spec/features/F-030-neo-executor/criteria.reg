@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	aplica arquivos e retorna caminhos	T-SPEC
+AC-002	U-002	rejeita absoluto e traversal	T-SPEC
+AC-003	U-002	duplicado divergente gera erro; identico ok	T-SPEC

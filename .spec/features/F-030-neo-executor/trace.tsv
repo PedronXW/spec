@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_neo.py::test_apply_artifacts -q	T-SPEC	proven	8bcf96b	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_neo.py::test_rejects_traversal -q	T-SPEC	proven	8bcf96b	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_neo.py::test_duplicate_conflict -q	T-SPEC	proven	8bcf96b	0
