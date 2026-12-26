@@ -1,0 +1,40 @@
+{
+  "name": "demand-pipeline",
+  "displayName": "Demand Pipeline",
+  "description": "Thin VS Code client for Demand Pipeline CLI",
+  "version": "1.0.0",
+  "publisher": "demand-pipeline",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": [
+    "onCommand:demandPipeline.whoami",
+    "onCommand:demandPipeline.evidence"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "demandPipeline.whoami", "title": "Demand Pipeline: Who am I" },
+      { "command": "demandPipeline.evidence", "title": "Demand Pipeline: Evidence" }
+    ],
+    "configuration": {
+      "title": "Demand Pipeline",
+      "properties": {
+        "demandPipeline.token": {
+          "type": "string",
+          "default": "",
+          "description": "API token (user token) used by the dp CLI"
+        },
+        "demandPipeline.baseUrl": {
+          "type": "string",
+          "default": "http://localhost:8000",
+          "description": "Demand Pipeline API base URL"
+        }
+      }
+    }
+  },
+  "scripts": { "compile": "tsc -p ." },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5"
+  }
+}
