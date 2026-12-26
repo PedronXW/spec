@@ -127,6 +127,10 @@ def _compliant_fixture(root: Path) -> None:
     (root / "docker-compose.yaml").write_text(
         "services:\n  x:\n    image: busybox\n", encoding="utf-8"
     )
+    (root / "app" / "events").mkdir(parents=True, exist_ok=True)
+    (root / "app" / "events" / "service.py").write_text(
+        "def build_evidence_pack():\n    return {}\n", encoding="utf-8"
+    )
     (root / "app" / "x.py").write_text("# safe\n", encoding="utf-8")
 
 
