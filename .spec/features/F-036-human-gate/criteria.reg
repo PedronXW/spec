@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	approve libera approved_for_dev_review	T-SPEC
+AC-002	U-001	reject leva changes_required	T-SPEC
+AC-003	U-001	extra_cycles marca flag e changes_required	T-SPEC
+AC-004	U-002	decisao invalida gera erro	T-SPEC

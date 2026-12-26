@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Entrada AssemblyVerdict; sem persistencia
+A-002	A	confirmed	Decisoes approve/reject/extra_cycles
+A-003	A	confirmed	Aprovacao humana nao faz merge automatico
