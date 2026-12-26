@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_morpheus.py::test_nodes_and_tools -q	T-SPEC	proven	6be761e	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_morpheus.py::test_dependencies -q	T-SPEC	proven	6be761e	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_morpheus.py::test_errors_and_fallback -q	T-SPEC	proven	6be761e	0

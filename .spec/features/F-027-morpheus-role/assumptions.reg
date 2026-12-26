@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Entrada ExpectationPack + test_plan; sem LLM
+A-002	A	confirmed	Node id T-AC e dependencias de ACs existentes
+A-003	A	confirmed	Ferramentas inspect/implement/verify

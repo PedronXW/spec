@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	PlanNode por AC com tool por test_kind e params	T-SPEC
+AC-002	U-001	dependencias mapeadas e acceptance_checks	T-SPEC
+AC-003	U-002	sem AC gera erro; ids unicos; fallback implement	T-SPEC
