@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Testes pathlib read-only
+A-002	A	confirmed	Sem LLM; deterministico
+A-003	A	confirmed	Saida path/content/ac_id

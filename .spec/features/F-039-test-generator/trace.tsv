@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/architect/test_test_generator.py::test_generate_file_test -q	T-SPEC	proven	94a3f27	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/architect/test_test_generator.py::test_generate_sections_test -q	T-SPEC	proven	94a3f27	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/architect/test_test_generator.py::test_invalid_inputs -q	T-SPEC	proven	94a3f27	0

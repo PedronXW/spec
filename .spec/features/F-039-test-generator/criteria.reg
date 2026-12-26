@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	generate_file_test read-only nao-vazio	T-SPEC
+AC-002	U-001	generate_sections_test afirma secoes	T-SPEC
+AC-003	U-002	entradas vazias geram erro	T-SPEC
