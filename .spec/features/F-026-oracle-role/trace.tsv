@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_oracle.py::test_pack_from_state -q	T-SPEC	proven	d352438	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_oracle.py::test_policies -q	T-SPEC	proven	d352438	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_oracle.py::test_derived_and_error -q	T-SPEC	proven	d352438	0

@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	ExpectationPack a partir do estado/spec	T-SPEC
+AC-002	U-002	policies com capabilities/idioma/gate/merge manual	T-SPEC
+AC-003	U-001	DoD/contratos/riscos e erro sem AC	T-SPEC

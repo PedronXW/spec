@@ -1,0 +1,5 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Fonte PipelineState/Analysis; sem LLM
+A-002	A	confirmed	Policies de knowledge (capabilities/idioma/spec approval)
+A-003	A	confirmed	Merge sempre manual
+A-004	A	confirmed	DoD derivado dos ACs
