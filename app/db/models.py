@@ -3,7 +3,7 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
@@ -195,6 +195,37 @@ class Job(Base):
     )
 
     demand: Mapped["Demand"] = relationship(back_populates="jobs")
+
+class EventRecord(Base):
+    __tablename__ = "events"
+    __table_args__ = (
+        UniqueConstraint(
+            "company_id",
+            "project_id",
+            "idempotency_key",
+            name="uq_event_company_project_idempotency",
+        ),
+    )
+
+    seq: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(
+        String(36), nullable=False, unique=True, default=_uuid, index=True
+    )
+    company_id: Mapped[str] = mapped_column(
+        ForeignKey("companies.id"), nullable=False, index=True
+    )
+    project_id: Mapped[str] = mapped_column(
+        ForeignKey("projects.id"), nullable=False, index=True
+    )
+    run_id: Mapped[str] = mapped_column(String(64), default="", index=True)
+    correlation_id: Mapped[str] = mapped_column(String(64), default="", index=True)
+    type: Mapped[str] = mapped_column(String(100), nullable=False)
+    actor: Mapped[str] = mapped_column(String(50), nullable=False)
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)
+    artifact_hash: Mapped[str] = mapped_column(String(128), default="")
+    idempotency_key: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
 
 class ReviewType(Base):
     __tablename__ = "review_types"

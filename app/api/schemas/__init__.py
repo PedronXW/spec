@@ -1,5 +1,6 @@
 """Schemas Pydantic da API."""
 
+import json
 import re
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
@@ -267,3 +268,37 @@ class ReviewTypeOut(BaseModel):
     temperature: float
     is_base: bool
     enabled: bool
+
+class EventCreate(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    project_id: str = Field(min_length=1, max_length=64)
+    type: str = Field(min_length=1, max_length=100)
+    actor: str = Field(min_length=1, max_length=50)
+    run_id: str = Field(default="", max_length=64)
+    correlation_id: str = Field(default="", max_length=64)
+    payload: dict = Field(default_factory=dict)
+    artifact_hash: str = Field(default="", max_length=128)
+    idempotency_key: str | None = Field(default=None, max_length=128)
+
+    @field_validator("payload")
+    @classmethod
+    def _payload_size(cls, value: dict) -> dict:
+        if len(json.dumps(value, ensure_ascii=False)) > 65536:
+            raise ValueError("payload excede 64KB")
+        return value
+
+
+class EventOut(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    seq: int
+    id: str
+    project_id: str
+    run_id: str
+    correlation_id: str
+    type: str
+    actor: str
+    payload: dict
+    artifact_hash: str
+    created_at: str = ""
