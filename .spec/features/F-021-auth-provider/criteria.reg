@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	auth_provider local/supabase e config obrigatoria	T-SPEC
+AC-002	U-002	verificacao de token Supabase HS256/JWKS e rejeicoes	T-SPEC
+AC-003	U-002	vinculo de identidade por email verificado idempotente	T-SPEC
+AC-004	U-003	/users/me com token Supabase; local inalterado; senha 409	T-SPEC

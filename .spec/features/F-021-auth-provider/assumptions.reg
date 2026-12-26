@@ -1,0 +1,7 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Default auth_provider=local; credenciais Supabase entram depois
+A-002	A	confirmed	Verificacao Supabase suporta HS256 e JWKS; testes usam HS256
+A-003	A	confirmed	Vinculo so com email verificado; sem auto-provisionamento
+A-004	A	confirmed	Org/workspace vem das memberships; token Supabase sem claims de tenant
+A-005	A	confirmed	Endpoints de senha retornam 409 no modo Supabase
+A-006	A	confirmed	MFA fica para fase posterior
