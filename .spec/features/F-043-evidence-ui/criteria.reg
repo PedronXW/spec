@@ -1,4 +1,0 @@
-#AC-id	U-id	descricao	T-id
-AC-001	U-001	pagina consulta listEvents/getRunEvidence	T-SPEC
-AC-002	U-001	pagina exibe status/artefatos/achados	T-SPEC
-AC-003	U-002	endpoints/tipos e link do projeto	T-SPEC

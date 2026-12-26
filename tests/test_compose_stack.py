@@ -22,7 +22,6 @@ EXPECTED_SERVICES = {
     "minio",
     "backend",
     "worker",
-    "frontend",
 }
 
 EXPECTED_PORTS = {
@@ -30,7 +29,6 @@ EXPECTED_PORTS = {
     "redis": ("6379", "6379"),
     "langfuse": ("3000", "3000"),
     "backend": ("8000", "8000"),
-    "frontend": ("3001", "3000"),
 }
 
 SECRET_KEYWORDS = ("password", "secret", "token", "apikey", "api_key", "api-key", "senha")
@@ -95,16 +93,12 @@ def test_ac002_mapeamento_de_portas(compose: dict) -> None:
         assert ports.get(container) == host, f"{name}: esperado {host}:{container}, achado {ports}"
 
 
-def test_ac003_imagens_backend_worker_frontend(compose: dict) -> None:
+def test_ac003_imagens_backend_worker(compose: dict) -> None:
     backend = service(compose, "backend")
     worker = service(compose, "worker")
     assert backend.get("build") is not None, "backend precisa de build (Dockerfile raiz)"
     assert worker.get("build") is None, "worker não deve buildar imagem própria (usa a do backend)"
     assert worker.get("image") == backend.get("image"), "backend e worker devem usar a mesma imagem"
-    frontend = service(compose, "frontend")
-    frontend_build = frontend.get("build")
-    assert frontend_build is not None, "frontend precisa de build"
-    assert "frontend" in str(frontend_build.get("context", frontend_build))
 
 
 def test_ac004_depends_on_e_healthchecks(compose: dict) -> None:
@@ -113,7 +107,6 @@ def test_ac004_depends_on_e_healthchecks(compose: dict) -> None:
         "worker": {"postgres", "redis"},
         "langfuse": {"postgres", "redis", "clickhouse", "minio"},
         "langfuse-worker": {"postgres", "redis", "clickhouse", "minio"},
-        "frontend": {"backend"},
     }
     for name, required in deps.items():
         svc = service(compose, name)
@@ -151,8 +144,6 @@ def test_ac006_env_example_documenta_variaveis() -> None:
         "GITHUB_TOKEN",
         "GITHUB_PROVIDER",
         "JWT_SECRET",
-        "NEXTAUTH_URL",
-        "NEXTAUTH_SECRET",
     ):
         assert var in content, f".env.example deve documentar {var}"
 
@@ -174,11 +165,6 @@ def test_ac008_wiring_de_env(compose: dict) -> None:
         assert "langfuse" in env.get("LANGFUSE_HOST", "")
         assert "host.docker.internal" in resolve_env(env.get("LLM_BASE_URL", ""))
 
-    frontend_env = service(compose, "frontend").get("environment", {})
-    assert resolve_env(frontend_env.get("NEXT_PUBLIC_API_URL", "")).startswith(
-        "http://localhost:8000"
-    )
-    assert resolve_env(frontend_env.get("NEXTAUTH_URL", "")).startswith("http://localhost:3001")
 
 
 def test_ac009_documentacao_compose() -> None:
@@ -186,5 +172,5 @@ def test_ac009_documentacao_compose() -> None:
     assert docs.exists(), "docs/features/F-001-compose-full-stack.md ausente"
     content = docs.read_text()
     assert "docker compose up" in content, "docs devem citar o comando de subida"
-    assert "3001" in content and "8000" in content, "docs devem citar endpoints"
+    assert "8000" in content, "docs devem citar endpoint da API"
     assert "ollama" in content.lower(), "docs devem explicar o LLM externo (Ollama)"

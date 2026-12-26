@@ -1,6 +1,5 @@
 """F-048: OIDC SSO."""
 
-import json
 from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlparse
 

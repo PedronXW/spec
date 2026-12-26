@@ -3,7 +3,7 @@
 import pytest
 from sqlalchemy import select
 
-from app.billing.plans import plans, plan_entitlements
+from app.billing.plans import plan_entitlements, plans
 from app.billing.service import (
     BillingError,
     InsufficientCredits,
