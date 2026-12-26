@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	organizations/workspaces/projects com FKs e slug unico	T-SPEC
+AC-002	U-002	memberships de org/workspace com papeis e unicidade	T-SPEC
+AC-003	U-003	reset_schema remove e recria schema vazio	T-SPEC
+AC-004	U-003	CLI de reset recusa fora de dev e executa em dev	T-SPEC

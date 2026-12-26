@@ -1,0 +1,5 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/tenancy/test_tenancy_schema.py::test_organizations_workspaces_projects -q	T-SPEC	proven	4df5bac	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/tenancy/test_tenancy_schema.py::test_memberships -q	T-SPEC	proven	4df5bac	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/tenancy/test_tenancy_schema.py::test_reset_schema -q	T-SPEC	proven	4df5bac	0
+AC-004	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/tenancy/test_tenancy_schema.py::test_reset_guard -q	T-SPEC	proven	4df5bac	0

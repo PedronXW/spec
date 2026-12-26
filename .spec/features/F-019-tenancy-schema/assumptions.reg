@@ -1,0 +1,6 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Company e User.company_id continuam como legado ate F-020; schema novo coexiste
+A-002	A	confirmed	Project.organization_id e workspace_id opcionais ate o cutover da F-020
+A-003	A	confirmed	Reset apaga dados e so e permitido em dev; banco local pode ser apagado
+A-004	A	confirmed	slug unico por organizacao (workspace) e por workspace
+A-005	A	confirmed	create_all cria tabelas novas; sem migracao de dados
