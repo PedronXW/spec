@@ -9,6 +9,17 @@ class CompanyRole(enum.StrEnum):
     member = "member"
 
 
+class OrganizationRole(enum.StrEnum):
+    owner = "owner"
+    admin = "admin"
+    member = "member"
+
+
+class WorkspaceRole(enum.StrEnum):
+    admin = "admin"
+    member = "member"
+
+
 class ProjectRole(enum.StrEnum):
     owner = "owner"
     admin = "admin"
