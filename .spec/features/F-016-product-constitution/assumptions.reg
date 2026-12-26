@@ -1,0 +1,5 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Preset de educacao substituido por regras do produto
+A-002	A	confirmed	Scans usam grep/scripts e imprimem nada em sucesso
+A-003	A	confirmed	Regras de comportamento usam scripts silenciosos; regras positivas ainda nao implementadas usam meta-checagem
+A-004	A	confirmed	Banco local e migracao de tenancy ficam fora desta spec

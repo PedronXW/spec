@@ -1,68 +1,91 @@
-# Constituição do projeto
+# Constituição do produto
 
-Regras inegociáveis do projeto. Cada regra carrega uma verificação executável
-(`- scan: <comando>`) que `specs constitution scan` roda contra o repositório.
-O comando DEVE ter saída vazia quando a regra é respeitada — qualquer saída é
-violação, rastreada até arquivo e linha. **Sem prova, a regra não fecha feature.**
+Regras inegociáveis da plataforma. Cada regra tem uma verificação executável
+(`- scan: <comando>`). O comando deve sair com código 0 e **sem saída** quando a
+regra é respeitada; qualquer saída é violação. `specs constitution scan` é o gate.
 
-> Os scans usam `grep -r n` (zero dependências). Se o comando do scan não
-> existir no ambiente, `specs constitution` responde **NAO-VERIFICADO (exit 1)** —
-> nunca um "respeitada" falso.
+## C-TENANT-001 — Isolamento entre tenants
 
----
+Nenhum dado cruza organizações. Bypass de escopo (`skip_tenant`, `all_tenants`,
+`unscoped`) é proibido no código de aplicação.
 
-## C-PRIV-001 — Nota de aluno nunca exposta a outro aluno
+- scan: python3 scripts/constitution/checks.py tenant
 
-`scan: grep -rniE --include='*.py' --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.rs' --include='*.go' --include='*.java' --exclude-dir=.git --exclude-dir=.spec --exclude-dir=node_modules 'nota[[:space:]]+(do|de|por|para)[[:space:]]+aluno|grade[[:space:]]+(by|of|for)[[:space:]]+student' src/ app/ lib/ 2>/dev/null`
+## C-TENANT-002 — Rotas protegidas com contexto de tenant
 
-Resultados indicam código expondo a nota de um aluno — possivelmente a outro aluno.
+Rotas de dados usam `CurrentUserDep` (organização/workspace ativos) e não
+expõem consultas sem escopo.
 
-## C-PRIV-002 — Dado pessoal de aluno nunca em log
+- scan: python3 scripts/constitution/checks.py route_auth
 
-`scan: grep -rniE --include='*.py' --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.rs' --include='*.go' --include='*.java' --exclude-dir=.git --exclude-dir=.spec --exclude-dir=node_modules --exclude='*.test.js' --exclude='*.test.ts' --exclude='*.test.tsx' --exclude='*.test.jsx' --exclude='*.spec.js' --exclude='*.spec.ts' --exclude='*_test.py' --exclude='test_*.py' --exclude='*_test.go' 'logger\.(info|debug|warn|error)|console\.log|print\(' src/ app/ lib/ 2>/dev/null | grep -iE 'cpf|cnpj|email|telefone|documento|matricula|nascimento|rgm|password|senha'`
+## C-LOG-001 — Sem dado sensível em log
 
-Aponta log que pode conter dado pessoal (cpf, e-mail, …). Dado pessoal não
-entra em log em hipótese alguma.
+Logs e prints não podem conter senha, token, segredo, chave, e-mail ou
+documento pessoal.
 
-## C-PRIV-003 — Lista de alunos não vazada em endpoint público
+- scan: python3 scripts/constitution/checks.py logs
 
-`scan: grep -rniE --include='*.py' --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --exclude-dir=.git --exclude-dir=.spec --exclude-dir=node_modules 'alunos|listStudents' src/ app/ 2>/dev/null | grep -viE 'test|mock|fake|private|auth|admin|role'`
+## C-SEC-001 — Sem segredo em texto plano
 
-Sinaliza rota/controller que pode listar alunos sem autorização.
+Credenciais e chaves não podem aparecer como literais no código de
+aplicação/servidor (`app/`, `scripts/`); vêm de ambiente/secret manager.
+Placeholders conhecidos são permitidos.
 
-## C-PRIV-004 — Senha/token nunca em texto plano
+- scan: python3 scripts/constitution/checks.py secrets
 
-`scan: grep -rniE --include='*.py' --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.rs' --include='*.go' --include='*.java' --exclude-dir=.git --exclude-dir=.spec --exclude-dir=node_modules --exclude-dir=.venv --exclude-dir=test --exclude-dir=tests '"(senha|password|token|api[_k]?ey|secret)[[:space:]]*[:=][[:space:]]*[^[:space:]]{6,}"' . 2>/dev/null`
+## C-DATA-001 — Exclusão de conta anonimiza ou remove dados pessoais
 
-Derrame de credencial em texto plano no código. Credenciais vêm de secrets/ambiente.
+Exclusão de usuário/organização não pode preservar dado pessoal sem
+anonimização.
 
-## C-DATA-001 — Remoção de dado pessoal ao excluir conta
+- scan: python3 scripts/constitution/checks.py data
 
-`scan: grep -rniE --include='*.py' --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.sql' --exclude-dir=.git --exclude-dir=.spec --exclude-dir=node_modules '(delete|destroy|remove)[[:space:]]+(user|account|aluno|graduation)' src/ app/ 2>/dev/null | grep -viE 'phone|email|tombstone|soft|logical|hard'`
+## C-AUTH-001 — Rotas de escrita exigem autenticação/RBAC
 
-Contração (account/aluno) não pode preservar dado pessoal sem anonimização.
+Rotas `POST/PUT/PATCH/DELETE` em módulos protegidos exigem contexto autenticado
+(`CurrentUserDep`) e respeitam RBAC.
 
-## C-AUDIT-001 — Acesso não-autorizado bloqueado em endpoints de dado pessoal
+- scan: python3 scripts/constitution/checks.py auth
 
-`scan: grep -rniE --include='*.py' --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --exclude-dir=.git --exclude-dir=.spec --exclude-dir=node_modules 'app\.(get|post|put|delete)|@(Get|Post|Put|Delete)|@app\.route|@router\.(get|post)|router\.(get|post|put|delete)|def (get|post|put|delete)' src/ app/ 2>/dev/null | grep -iE 'aluno|cpf|matricula|nota' | grep -viE '(auth|jwt|token|role|permission|session|middleware|guard|require)'`
+## C-OPS-001 — Sem imports privados/secretos
 
-Endpoint que manipula dado pessoal sem nenhuma evidência próxima de controle
-de acesso.
+Não atravessar fronteiras de módulo por caminhos internos/secretos.
 
-## C-OPS-001 — Sem importações secretas/privadas
+- scan: python3 scripts/constitution/checks.py ops
 
-`scan: grep -rniE --include='*.py' --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.rs' --include='*.go' --exclude-dir=.git --exclude-dir=.spec --exclude-dir=node_modules '((from|import|require)[[:space:]]+)(["'"'"'])[^"'"'"']*(/private/|/secret/|/internal/)('"'"'|")' src/ 2>/dev/null`
+## C-GATE-001 — Sem merge automático
 
-Não atravessar fronteiras de módulo via caminhos internos/secretos.
+O default de merge é manual; não existe flag de merge automático. O humano
+sempre revisa e mergeia.
 
----
+- scan: python3 scripts/constitution/checks.py gate
 
-## Como editar esta constituição
+## C-EVID-001 — Toda entrega gera evidence pack
 
-- Nunca **apague** uma regra sem substituí-la por outra — constituição é para ser
-  endurecida, não amolecida.
-- Ao adicionar regra, adicione também o `scan:` executável (a regra sem prova é
-  só opinião).
-- `specs constitution` roda todos os scans; o agente reporta o exit code
-  (0 = respeito; 1 = violação; 1 = NAO-VERIFICADO se um comando do scan faltar).
-  A feature não fecha com constituição violada ou não verificada.
+Toda execução/entrega deve produzir evidência auditável. Até a feature do
+Merovingian (F-018), a regra é verificada por declaração + teste obrigatório;
+depois passa a exigir o event store.
+
+- scan: python3 scripts/constitution/checks.py evidence
+
+## C-LANG-001 — Artefatos em inglês; texto do usuário verbatim
+
+Artefatos gerados (código, identificadores, docstrings, testes, docs) saem em
+inglês por padrão, com override por projeto; texto fornecido pelo usuário não é
+traduzido.
+
+- scan: python3 scripts/constitution/checks.py language
+
+## C-SANDBOX-001 — Sandbox sem host network por padrão
+
+Execução de código do alvo não pode usar `network_mode: host` nem `--network
+host`.
+
+- scan: python3 scripts/constitution/checks.py sandbox
+
+## C-PROV-001 — Chaves de provider fora do código/repo
+
+Chaves de OpenRouter/OpenAI/Bedrock/AWS não podem estar no código ou no repo;
+vêm de ambiente/secret manager.
+
+- scan: python3 scripts/constitution/checks.py provider_keys

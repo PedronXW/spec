@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	constituicao contem 12 regras do produto e nenhuma regra de educacao	T-SPEC
+AC-002	U-002	cada regra tem scan executavel e specs constitution scan sai 0	T-SPEC
+AC-003	U-002	scans detectam violacoes em fixtures e passam em conformes	T-SPEC
+AC-004	U-003	validador garante ids unicos/completos e preset de educacao removido	T-SPEC
