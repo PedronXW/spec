@@ -18,6 +18,12 @@ SKIP_DIRS = {
     "dist",
     "build",
     ".ruff_cache",
+    ".mypy_cache",
+    ".tox",
+    ".cache",
+    ".next",
+    "htmlcov",
+    ".coverage",
 }
 BINARY_SUFFIXES = {
     ".ico", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".woff", ".woff2",
