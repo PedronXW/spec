@@ -1,0 +1,5 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Pydantic v2 disponivel
+A-002	A	confirmed	Contratos v1 usam extra=forbid
+A-003	A	confirmed	Versao unica CONTRACT_VERSION=1.0.0 sem versao por modelo
+A-004	A	confirmed	Persistencia e event store ficam para F-018

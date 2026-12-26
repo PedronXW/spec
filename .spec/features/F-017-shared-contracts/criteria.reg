@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	app.contracts exporta 9 contratos e CONTRACT_VERSION semver	T-SPEC
+AC-002	U-003	contratos rejeitam campo obrigatorio ausente e extra proibido	T-SPEC
+AC-003	U-001	round-trip JSON preserva valores	T-SPEC
+AC-004	U-002	JSON Schema deterministico para todos os contratos	T-SPEC
