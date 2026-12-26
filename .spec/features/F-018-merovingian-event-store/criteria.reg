@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	append persiste evento com tenant/projeto/run e seq crescente	T-SPEC
+AC-002	U-001	idempotency_key evita duplicata	T-SPEC
+AC-003	U-002	listagem filtra e isola tenant	T-SPEC
+AC-004	U-003	replay ordenado e EvidencePack agrega dados	T-SPEC
+AC-005	U-004	API autenticada e nega cross-tenant	T-SPEC

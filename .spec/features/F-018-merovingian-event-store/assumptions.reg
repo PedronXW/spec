@@ -1,0 +1,6 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Company e Project atuais representam tenant e projeto ate F-019
+A-002	A	confirmed	Input e o contrato Event de app.contracts; payload JSON
+A-003	A	confirmed	Ordem por seq autoincrement; timestamps UTC
+A-004	A	confirmed	idempotency_key opcional e unica por company/project
+A-005	A	confirmed	CLI fica para F-032; esta spec entrega servico e API
