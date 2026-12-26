@@ -160,3 +160,35 @@ export interface ReviewType {
   is_base: boolean;
   enabled: boolean;
 }
+
+
+export interface EventOut {
+  seq: number;
+  id: string;
+  project_id: string;
+  run_id: string;
+  correlation_id: string;
+  type: string;
+  actor: string;
+  payload: Record<string, unknown>;
+  artifact_hash: string;
+  created_at?: string;
+}
+
+export interface EvidenceFinding {
+  severity: string;
+  file: string;
+  issue: string;
+  suggestion?: string;
+}
+
+export interface EvidencePack {
+  run_id: string;
+  project_id: string;
+  events: EventOut[];
+  artifacts: Array<Record<string, unknown>>;
+  verdict?: { status: string; findings: EvidenceFinding[] } | null;
+  hashes: Record<string, string>;
+  cost?: Record<string, unknown>;
+  latency_ms?: number;
+}

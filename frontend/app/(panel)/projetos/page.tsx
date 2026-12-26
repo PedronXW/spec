@@ -92,9 +92,14 @@ export default function ProjectsPage() {
               />
               <CardBody>
                 <p className="mb-2 text-xs text-foreground-muted">Tipo: {p.type}</p>
-                <Link href={`/projetos/${p.id}`} className="text-xs text-primary hover:underline">
-                  Ver detalhes e config →
-                </Link>
+                <div className="flex gap-3">
+                  <Link href={`/projetos/${p.id}`} className="text-xs text-primary hover:underline">
+                    Ver detalhes e config →
+                  </Link>
+                  <Link href={`/projetos/${p.id}/evidencias`} className="text-xs text-primary hover:underline">
+                    Evidências →
+                  </Link>
+                </div>
               </CardBody>
             </Card>
           ))}

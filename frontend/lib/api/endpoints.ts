@@ -6,6 +6,8 @@ import type {
   Demand,
   DemandDetail,
   DemandStatus,
+  EventOut,
+  EvidencePack,
   JobStatus,
   Project,
   ProjectConfig,
@@ -168,4 +170,16 @@ export class ApiEndpoints {
   deleteReviewType(slug: string) {
     return this.api.delete<ReviewType>(`/review-types/${slug}`);
   }
+
+  // events / evidence
+  listEvents(projectId: string, runId?: string) {
+    const query = runId ? `?run_id=${encodeURIComponent(runId)}` : "";
+    return this.api.get<EventOut[]>(`/projects/${projectId}/events${query}`);
+  }
+  getRunEvidence(projectId: string, runId: string) {
+    return this.api.get<EvidencePack>(
+      `/projects/${projectId}/runs/${encodeURIComponent(runId)}/evidence`,
+    );
+  }
 }
+
