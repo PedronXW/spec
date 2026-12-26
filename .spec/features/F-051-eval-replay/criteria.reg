@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	run_cases avalia e marca passed	T-SPEC
+AC-002	U-002	summary total/passed/rate	T-SPEC
+AC-003	U-001	expectativa divergente failed	T-SPEC
