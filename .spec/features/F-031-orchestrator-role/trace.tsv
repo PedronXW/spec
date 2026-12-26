@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_orchestrator.py::test_run_delivery_applies -q	T-SPEC	proven	a698509	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_orchestrator.py::test_blocked_does_not_apply -q	T-SPEC	proven	a698509	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_orchestrator.py::test_missing_implementation -q	T-SPEC	proven	a698509	0

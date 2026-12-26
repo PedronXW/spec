@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Entrada PipelineState com implementation/spec/target_files
+A-002	A	confirmed	LLM opcional via gateway; sem gateway deterministico
+A-003	A	confirmed	Neo aplica em raiz local; sandbox/verify fora

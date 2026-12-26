@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	compõe papéis e aplica quando aprovado	T-SPEC
+AC-002	U-002	changes_required bloqueia aplicacao	T-SPEC
+AC-003	U-001	sem implementacao gera erro; plano cobre ACs	T-SPEC
