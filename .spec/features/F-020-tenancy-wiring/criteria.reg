@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	registro cria org/workspace/memberships e espelho legado	T-SPEC
+AC-002	U-002	CurrentUser resolve/valida org e workspace (headers) e /users/me expoe	T-SPEC
+AC-003	U-003	projeto grava org/workspace e lista/get escopados	T-SPEC
+AC-004	U-003	eventos no escopo da org do projeto e isolados	T-SPEC

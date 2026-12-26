@@ -1,0 +1,6 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Bridge: Company espelha Organization com o mesmo id; limpeza posterior
+A-002	A	confirmed	Project.company_id e alias transitorio; organization_id/workspace_id autoritativos
+A-003	A	confirmed	Sem header usa token ou primeira membership; headers exigem membership valida
+A-004	A	confirmed	Membros adicionados pelo endpoint legado usam fallback user.company_id
+A-005	A	confirmed	Tokens continuam JWT HS256; Supabase na F-021
