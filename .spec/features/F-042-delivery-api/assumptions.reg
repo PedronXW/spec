@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Payload traz ACs/test_plan/implementation
+A-002	A	confirmed	Aplicacao em temp; evidencia com artefatos/hashes
+A-003	A	confirmed	Eventos via Merovingian no tenant do projeto

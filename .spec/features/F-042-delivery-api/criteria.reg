@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	delivery limpo approved e aplica	T-SPEC
+AC-002	U-002	invalido changes_required sem aplicar	T-SPEC
+AC-003	U-001	eventos e evidence por run	T-SPEC
+AC-004	U-002	cross-tenant/projeto negado	T-SPEC
