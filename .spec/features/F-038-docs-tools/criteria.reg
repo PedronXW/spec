@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	generate_docs deterministico	T-SPEC
+AC-002	U-002	validate_docs secoes faltantes	T-SPEC
+AC-003	U-002	titulo vazio erro; conteudo vazio faltantes	T-SPEC

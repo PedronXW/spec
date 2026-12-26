@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/architect/test_docs_tools.py::test_generate_docs -q	T-SPEC	proven	a3cc7ac	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/architect/test_docs_tools.py::test_validate_docs -q	T-SPEC	proven	a3cc7ac	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/architect/test_docs_tools.py::test_errors_and_empty -q	T-SPEC	proven	a3cc7ac	0

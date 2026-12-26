@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Secoes string; ordem do dict
+A-002	A	confirmed	Cabecalho ## secao
+A-003	A	confirmed	Sem LLM; deterministico
