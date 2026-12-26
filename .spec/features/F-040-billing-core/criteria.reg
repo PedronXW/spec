@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	planos e entitlements; desconhecido erro	T-SPEC
+AC-002	U-002	adicionar/cobrar gera usage e saldo	T-SPEC
+AC-003	U-002	saldo insuficiente bloqueia e preserva	T-SPEC
+AC-004	U-002	historico de uso por organizacao	T-SPEC

@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Creditos inteiros; custo calculado fora
+A-002	A	confirmed	Planos em codigo; sem Stripe
+A-003	A	confirmed	Carteira sob demanda com saldo 0
