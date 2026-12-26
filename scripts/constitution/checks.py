@@ -245,12 +245,15 @@ def check_ops(root: Path) -> list[str]:
     )
 
 
+AUTH_ANNOTATIONS = {"CurrentUserDep", "ApiTokenPrincipalDep"}
+
+
 def _annotation_has_current(annotation) -> bool:
     if annotation is None:
         return False
     return any(
-        (isinstance(node, ast.Name) and node.id == "CurrentUserDep")
-        or (isinstance(node, ast.Attribute) and node.attr == "CurrentUserDep")
+        (isinstance(node, ast.Name) and node.id in AUTH_ANNOTATIONS)
+        or (isinstance(node, ast.Attribute) and node.attr in AUTH_ANNOTATIONS)
         for node in ast.walk(annotation)
     )
 

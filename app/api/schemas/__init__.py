@@ -2,6 +2,7 @@
 
 import json
 import re
+from datetime import datetime
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
@@ -308,3 +309,38 @@ class EventOut(BaseModel):
     payload: dict
     artifact_hash: str
     created_at: str = ""
+
+
+class ApiTokenCreate(BaseModel):
+    owner_type: str
+    owner_id: str = Field(min_length=1)
+    name: str = ""
+    scopes: list[str] = Field(default_factory=list)
+    expires_in_days: int | None = None
+
+
+class ApiTokenOut(BaseModel):
+    id: str
+    owner_type: str
+    owner_id: str
+    name: str
+    scopes: list[str]
+    prefix: str
+    expires_at: datetime | None = None
+    revoked_at: datetime | None = None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class ApiTokenCreated(ApiTokenOut):
+    token: str
+
+
+class ApiTokenWhoami(BaseModel):
+    token_id: str
+    owner_type: str
+    owner_id: str
+    organization_id: str
+    workspace_id: str | None = None
+    scopes: list[str]

@@ -1,5 +1,6 @@
 """Dependências FastAPI: CurrentUser e guards RBAC."""
 
+from dataclasses import dataclass
 from typing import Annotated
 
 import jwt
@@ -22,8 +23,19 @@ from app.db.models import (
 )
 from app.db.session import get_db
 from app.repositories.user import UserRepository
+from app.tokens.service import TokenError, verify_token
 
 bearer = HTTPBearer(auto_error=False)
+
+
+@dataclass
+class ApiTokenPrincipal:
+    token_id: str
+    owner_type: str
+    owner_id: str
+    organization_id: str
+    workspace_id: str | None
+    scopes: list[str]
 
 
 class CurrentUser:
@@ -178,6 +190,31 @@ def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="autenticação requerida"
         )
 
+    if credentials.credentials.startswith("dp_"):
+        try:
+            token = verify_token(db, credentials.credentials)
+        except TokenError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)
+            ) from None
+        if token.owner_type != "user":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="token de API não é de usuário",
+            )
+        user = db.get(User, token.owner_id)
+        if user is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="usuário não encontrado",
+            )
+        payload = {
+            "organization_id": token.company_id,
+            "workspace_id": token.workspace_id,
+        }
+        context = _resolve_context(db, user, payload, x_org_id, x_workspace_id)
+        return CurrentUser(user, settings, **context)
+
     payload: dict = {}
     if settings.auth_provider == "supabase":
         try:
@@ -220,6 +257,35 @@ def get_current_user(
 
 
 CurrentUserDep = Annotated[CurrentUser, Depends(get_current_user)]
+
+
+def get_api_token_principal(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    db: Annotated[Session, Depends(get_db)],
+) -> ApiTokenPrincipal:
+    if credentials is None or not credentials.credentials.startswith("dp_"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="token de API requerido"
+        )
+    try:
+        token = verify_token(db, credentials.credentials)
+    except TokenError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)
+        ) from None
+    return ApiTokenPrincipal(
+        token_id=token.id,
+        owner_type=token.owner_type,
+        owner_id=token.owner_id,
+        organization_id=token.company_id,
+        workspace_id=token.workspace_id,
+        scopes=list(token.scopes or []),
+    )
+
+
+ApiTokenPrincipalDep = Annotated[
+    ApiTokenPrincipal, Depends(get_api_token_principal)
+]
 
 
 def require_manage_review_types(current: CurrentUserDep) -> CurrentUser:
