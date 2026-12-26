@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/billing/test_checkout.py::test_checkout_session -q	T-SPEC	proven	e88e0e9	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/billing/test_checkout.py::test_portal_session -q	T-SPEC	proven	e88e0e9	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/billing/test_checkout.py::test_missing_key -q	T-SPEC	proven	e88e0e9	0

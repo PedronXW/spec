@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	checkout session body/auth/metadata	T-SPEC
+AC-002	U-001	portal session body/auth	T-SPEC
+AC-003	U-002	sem chave gera erro	T-SPEC

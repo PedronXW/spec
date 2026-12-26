@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Stripe REST via httpx; MockTransport
+A-002	A	confirmed	Checkout mode=subscription
+A-003	A	confirmed	Credenciais reais depois (F-058)
