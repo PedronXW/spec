@@ -11,16 +11,25 @@ from app.contracts import Event, EvidencePack
 from app.db.models import EventRecord, Project
 from app.db.session import get_db
 from app.events import service
+from app.repositories.project import ProjectRepository
 
 router = APIRouter(tags=["events"])
 
 
 def _project(db: Session, current: CurrentUserDep, project_id: str) -> Project:
     project = db.get(Project, project_id)
-    if project is None or project.company_id != current.company_id:
+    tenant_id = project.organization_id or project.company_id if project else None
+    if project is None or tenant_id != (current.organization_id or current.company_id):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="projeto não encontrado"
         )
+    if current.company_role not in {"owner", "admin"}:
+        membership = ProjectRepository(db).get_membership(project.id, current.id)
+        if membership is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="projeto não encontrado",
+            )
     return project
 
 
@@ -46,10 +55,11 @@ def append_event(
     db: Annotated[Session, Depends(get_db)],
 ) -> EventOut:
     project = _project(db, current, payload.project_id)
+    tenant_id = project.organization_id or project.company_id
     event = Event(
         type=payload.type,
         actor=payload.actor,
-        tenant_id=project.company_id,
+        tenant_id=tenant_id,
         project_id=project.id,
         run_id=payload.run_id,
         correlation_id=payload.correlation_id,
@@ -58,7 +68,7 @@ def append_event(
     )
     record = service.append_event(
         db,
-        company_id=project.company_id,
+        company_id=tenant_id,
         project_id=project.id,
         event=event,
         idempotency_key=payload.idempotency_key,
@@ -79,7 +89,7 @@ def list_events(
     project = _project(db, current, project_id)
     records = service.list_events(
         db,
-        company_id=project.company_id,
+        company_id=project.organization_id or project.company_id,
         project_id=project.id,
         run_id=run_id,
         correlation_id=correlation_id,
@@ -100,5 +110,8 @@ def run_evidence(
 ) -> EvidencePack:
     project = _project(db, current, project_id)
     return service.build_evidence_pack(
-        db, company_id=project.company_id, project_id=project.id, run_id=run_id
+        db,
+        company_id=project.organization_id or project.company_id,
+        project_id=project.id,
+        run_id=run_id,
     )

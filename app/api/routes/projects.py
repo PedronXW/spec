@@ -41,11 +41,13 @@ def create(
 ) -> dict:
     try:
         return create_project(
-            current.user,
+            current,
             payload.name,
             payload.type.value,
             repo_url=payload.repo_url,
             create_repo=payload.create_repo.model_dump() if payload.create_repo else None,
+            organization_id=current.organization_id,
+            workspace_id=current.workspace_id,
         )
     except PermissionDenied as e:
         raise_rbac_error(e)
@@ -56,7 +58,7 @@ def create(
 @router.get("", response_model=list[ProjectOut])
 def list_all(current: CurrentUserDep) -> list[dict]:
     try:
-        return list_projects(current.user)
+        return list_projects(current)
     except PermissionDenied as e:
         raise_rbac_error(e)
 
@@ -64,7 +66,7 @@ def list_all(current: CurrentUserDep) -> list[dict]:
 @router.get("/{project_id}", response_model=ProjectOut)
 def get_one(project_id: str, current: CurrentUserDep) -> dict:
     try:
-        return get_project(current.user, project_id)
+        return get_project(current, project_id)
     except NotFound as e:
         raise_rbac_error(e)
 
@@ -72,7 +74,7 @@ def get_one(project_id: str, current: CurrentUserDep) -> dict:
 @router.delete("/{project_id}")
 def remove(project_id: str, current: CurrentUserDep) -> Response:
     try:
-        delete_project(current.user, project_id)
+        delete_project(current, project_id)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -86,7 +88,7 @@ def add_member(
 ) -> dict:
     try:
         return add_project_member(
-            current.user, project_id, payload.email, payload.role.value
+            current, project_id, payload.email, payload.role.value
         )
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
@@ -97,7 +99,7 @@ def add_member(
 @router.post("/{project_id}/scan", response_model=ScanResultOut)
 def scan(project_id: str, current: CurrentUserDep) -> dict:
     try:
-        return scan_project(current.user, project_id)
+        return scan_project(current, project_id)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
     except ScanError as e:
@@ -107,7 +109,7 @@ def scan(project_id: str, current: CurrentUserDep) -> dict:
 @router.get("/{project_id}/config", response_model=ProjectConfigOut)
 def get_config(project_id: str, current: CurrentUserDep) -> dict:
     try:
-        return get_project_config(current.user, project_id)
+        return get_project_config(current, project_id)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
 
@@ -120,7 +122,7 @@ def put_config(
 ) -> dict:
     try:
         return update_project_config(
-            current.user,
+            current,
             project_id,
             review_slugs=payload.review_slugs,
             merge_policy=payload.merge_policy,
@@ -143,6 +145,6 @@ def put_config(
 @router.get("/{project_id}/members", response_model=list[ProjectMemberListOut])
 def list_members(project_id: str, current: CurrentUserDep) -> list[dict]:
     try:
-        return list_project_members(current.user, project_id)
+        return list_project_members(current, project_id)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)

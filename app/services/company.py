@@ -2,7 +2,14 @@
 
 from sqlalchemy import func, select
 
-from app.db.models import Company, User
+from app.db.models import (
+    Company,
+    Organization,
+    OrganizationMembership,
+    User,
+    Workspace,
+    WorkspaceMembership,
+)
 from app.db.session import SessionLocal
 from app.domain.enums import CompanyRole
 from app.repositories.user import UserRepository
@@ -25,7 +32,34 @@ def _create_member_in_company(
     users = UserRepository(db)
     if users.get_by_email(email):
         raise DuplicateEmailError("email já cadastrado")
-    return users.create(email, hash_password(password), company_id, company_role)
+    user = users.create(email, hash_password(password), company_id, company_role)
+    organization = db.get(Organization, company_id)
+    if organization is not None:
+        workspace = (
+            db.query(Workspace)
+            .filter_by(organization_id=company_id)
+            .order_by(Workspace.created_at)
+            .first()
+        )
+        if workspace is None:
+            workspace = Workspace(
+                organization_id=company_id, name="Default", slug="default"
+            )
+            db.add(workspace)
+            db.flush()
+        db.add(
+            OrganizationMembership(
+                organization_id=company_id, user_id=user.id, role=company_role
+            )
+        )
+        db.add(
+            WorkspaceMembership(
+                workspace_id=workspace.id,
+                user_id=user.id,
+                role="admin" if company_role in {"owner", "admin"} else "member",
+            )
+        )
+    return user
 
 
 def add_company_member(
@@ -155,6 +189,24 @@ def update_member_role(actor: User, target_user_id: str, new_role: str) -> dict:
                 raise CompanyRuleError("não é possível rebaixar o último owner")
 
         target.company_role = role.value
+        membership = db.query(OrganizationMembership).filter_by(
+            organization_id=actor.company_id, user_id=target.id
+        ).first()
+        if membership is not None:
+            membership.role = role.value
+        ws_memberships = (
+            db.query(WorkspaceMembership)
+            .join(Workspace, Workspace.id == WorkspaceMembership.workspace_id)
+            .filter(
+                Workspace.organization_id == actor.company_id,
+                WorkspaceMembership.user_id == target.id,
+            )
+            .all()
+        )
+        for ws_membership in ws_memberships:
+            ws_membership.role = (
+                "admin" if role.value in {"owner", "admin"} else "member"
+            )
         db.commit()
         return {
             "id": target.id,
@@ -189,6 +241,10 @@ def remove_member(actor: User, target_user_id: str) -> dict:
             "company_id": target.company_id,
             "company_role": target.company_role,
         }
+        db.query(OrganizationMembership).filter_by(
+            organization_id=actor.company_id, user_id=target.id
+        ).delete()
+        db.query(WorkspaceMembership).filter_by(user_id=target.id).delete()
         db.delete(target)
         db.commit()
         return result

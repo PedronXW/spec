@@ -39,6 +39,10 @@ class UserOut(BaseModel):
     email: EmailStr
     company_id: str | None
     company_role: CompanyRole
+    organization_id: str | None = None
+    workspace_id: str | None = None
+    organization_role: str | None = None
+    workspace_role: str | None = None
 
     model_config = {"from_attributes": True}
 
@@ -106,6 +110,8 @@ class ProjectCreate(BaseModel):
 class ProjectOut(BaseModel):
     id: str
     company_id: str
+    organization_id: str | None = None
+    workspace_id: str | None = None
     name: str
     repo_url: str
     type: DemandType

@@ -48,6 +48,10 @@ def create_app() -> FastAPI:
             "email": current.email,
             "company_id": current.company_id,
             "company_role": current.company_role,
+            "organization_id": current.organization_id,
+            "workspace_id": current.workspace_id,
+            "organization_role": current.organization_role,
+            "workspace_role": current.workspace_role,
         }
 
     app.include_router(auth.router)

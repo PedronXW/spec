@@ -1,7 +1,7 @@
 """Serviço de projetos."""
 
 from app.config.settings import Settings, get_settings
-from app.db.models import User
+from app.db.models import Organization, User, Workspace
 from app.db.session import SessionLocal
 from app.domain.enums import ProjectRole
 from app.projects.scanner import scan_repo
@@ -49,8 +49,11 @@ def create_project(
     type: str,
     repo_url: str | None = None,
     create_repo: dict | None = None,
+    organization_id: str | None = None,
+    workspace_id: str | None = None,
 ) -> dict:
-    if actor.company_id is None:
+    tenant_id = organization_id or actor.company_id
+    if tenant_id is None:
         raise PermissionDenied()
     # apenas owner/admin da company criam projetos (member só cria demandas)
     if actor.company_role not in {"owner", "admin"}:
@@ -71,7 +74,20 @@ def create_project(
 
     with SessionLocal() as db:
         repo = ProjectRepository(db)
-        project = repo.create(actor.company_id, name, repo_url, type)
+        project = repo.create(tenant_id, name, repo_url, type)
+        organization = db.get(Organization, tenant_id)
+        if organization is not None:
+            workspace = db.get(Workspace, workspace_id) if workspace_id else None
+            if workspace is None or workspace.organization_id != tenant_id:
+                workspace = db.query(Workspace).filter_by(organization_id=tenant_id).first()
+            if workspace is None:
+                workspace = Workspace(
+                    organization_id=tenant_id, name="Default", slug="default"
+                )
+                db.add(workspace)
+                db.flush()
+            project.organization_id = tenant_id
+            project.workspace_id = workspace.id
         # actor vira owner do projeto
         repo.add_member(project.id, actor.id, ProjectRole.owner.value)
         config = repo.ensure_config(project.id)
@@ -84,6 +100,8 @@ def create_project(
         return {
             "id": project.id,
             "company_id": project.company_id,
+            "organization_id": project.organization_id,
+            "workspace_id": project.workspace_id,
             "name": project.name,
             "repo_url": project.repo_url,
             "type": project.type,
@@ -96,6 +114,8 @@ def _project_out(db, project) -> dict:
     return {
         "id": project.id,
         "company_id": project.company_id,
+        "organization_id": project.organization_id,
+        "workspace_id": project.workspace_id,
         "name": project.name,
         "repo_url": project.repo_url,
         "type": project.type,
