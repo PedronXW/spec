@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Token org com scim:users ou admin
+A-002	A	confirmed	Usuario member sem senha de login util
+A-003	A	confirmed	Desativacao remove memberships sem apagar registro

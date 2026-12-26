@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	create SCIM user + memberships	T-SPEC
+AC-002	U-001	list SCIM users da org	T-SPEC
+AC-003	U-002	deactivate remove memberships; token negado	T-SPEC
+AC-004	U-002	payload invalido 400	T-SPEC

@@ -1,0 +1,5 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/scim/test_scim.py::test_create_and_list -q	T-SPEC	proven	61577a4	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/scim/test_scim.py::test_create_and_list -q	T-SPEC	proven	61577a4	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/scim/test_scim.py::test_deactivate_and_denied_tokens -q	T-SPEC	proven	61577a4	0
+AC-004	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/scim/test_scim.py::test_invalid_payload -q	T-SPEC	proven	61577a4	0
