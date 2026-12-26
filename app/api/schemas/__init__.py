@@ -346,3 +346,21 @@ class ApiTokenWhoami(BaseModel):
     organization_id: str
     workspace_id: str | None = None
     scopes: list[str]
+
+
+class DeliveryRequest(BaseModel):
+    summary: str = Field(min_length=1)
+    acceptance_criteria: list[dict] = Field(min_length=1)
+    contract: dict = Field(default_factory=dict)
+    test_plan: list[dict] = Field(default_factory=list)
+    implementation: list[dict] = Field(min_length=1)
+    target_files: list[str] = Field(default_factory=list)
+
+
+class DeliveryResponse(BaseModel):
+    run_id: str
+    status: str
+    expectation: dict
+    plan: dict
+    verdict: dict
+    applied: list[str]

@@ -11,6 +11,7 @@ from app.api.deps import CurrentUserDep
 from app.api.routes import (
     auth,
     company,
+    deliveries,
     demands,
     events,
     projects,
@@ -69,6 +70,7 @@ def create_app() -> FastAPI:
     app.include_router(review_types.router)
     app.include_router(events.router)
     app.include_router(tokens.router)
+    app.include_router(deliveries.router)
 
     return app
 
