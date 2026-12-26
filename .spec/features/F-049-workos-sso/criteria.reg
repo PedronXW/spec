@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	authorization_url WorkOS	T-SPEC
+AC-002	U-001	get_profile troca code e perfil	T-SPEC
+AC-003	U-002	config ausente/resposta invalida erro	T-SPEC

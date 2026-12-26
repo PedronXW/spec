@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/auth/test_workos.py::test_authorization_url -q	T-SPEC	proven	35d4541	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/auth/test_workos.py::test_get_profile -q	T-SPEC	proven	35d4541	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/auth/test_workos.py::test_errors -q	T-SPEC	proven	35d4541	0

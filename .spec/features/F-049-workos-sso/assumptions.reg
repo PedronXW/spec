@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	WorkOS REST via httpx; mock
+A-002	A	confirmed	Profile vem da resposta do token
+A-003	A	confirmed	Credenciais reais depois (F-058)
