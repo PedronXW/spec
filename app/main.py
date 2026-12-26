@@ -16,6 +16,7 @@ from app.api.routes import (
     events,
     projects,
     review_types,
+    scim,
     tokens,
 )
 from app.config.settings import get_settings
@@ -71,6 +72,7 @@ def create_app() -> FastAPI:
     app.include_router(events.router)
     app.include_router(tokens.router)
     app.include_router(deliveries.router)
+    app.include_router(scim.router)
 
     return app
 

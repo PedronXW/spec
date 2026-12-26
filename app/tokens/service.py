@@ -15,6 +15,7 @@ ALLOWED_SCOPES = {
     "events:write",
     "events:read",
     "audit:read",
+    "scim:users",
     "admin",
 }
 OWNER_TYPES = {"user", "org", "project"}
