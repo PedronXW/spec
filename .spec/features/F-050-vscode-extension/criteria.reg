@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	package declara comandos/engine	T-SPEC
+AC-002	U-001	extensao usa dp execFile com DP_TOKEN	T-SPEC
+AC-003	U-001	evidence pede projeto/run	T-SPEC

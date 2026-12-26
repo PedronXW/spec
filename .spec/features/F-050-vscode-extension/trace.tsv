@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_vscode_extension.py::test_package_commands -q	T-SPEC	proven	312f332	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_vscode_extension.py::test_extension_uses_cli -q	T-SPEC	proven	312f332	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_vscode_extension.py::test_evidence_prompts -q	T-SPEC	proven	312f332	0

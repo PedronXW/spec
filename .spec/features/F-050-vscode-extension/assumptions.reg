@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Extensao fina chama CLI dp
+A-002	A	confirmed	Token de config demandPipeline.token
+A-003	A	confirmed	Build/deps VS Code fora do CI desta spec
