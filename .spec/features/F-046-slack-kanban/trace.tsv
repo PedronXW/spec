@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/integrations/test_slack_kanban.py::test_slack_notify tests/integrations/test_slack_kanban.py::test_slack_missing_url -q	T-SPEC	proven	80469ea	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/integrations/test_slack_kanban.py::test_kanban_parse -q	T-SPEC	proven	80469ea	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/integrations/test_slack_kanban.py::test_kanban_invalid -q	T-SPEC	proven	80469ea	0

@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	slack posta mensagem; URL ausente erro	T-SPEC
+AC-002	U-002	parse kanban campos	T-SPEC
+AC-003	U-002	payload invalido gera erro	T-SPEC

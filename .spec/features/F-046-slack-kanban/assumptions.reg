@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Slack webhook; httpx mock
+A-002	A	confirmed	Kanban generico id/title/description
+A-003	A	confirmed	Sem credenciais reais
