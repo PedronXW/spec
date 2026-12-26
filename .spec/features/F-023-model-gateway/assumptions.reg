@@ -1,0 +1,7 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Adapters ollama/openrouter/openai/bedrock
+A-002	A	confirmed	Chaves via env; testes usam fakes
+A-003	A	confirmed	JSON validado no schema; tokens da resposta ou 0
+A-004	A	confirmed	Integracao no pipeline fica para F-025+
+A-005	A	confirmed	Fallback via LLM_FALLBACK_PROVIDERS
+A-006	A	confirmed	Modelos por etapa via LLM_MODEL_<STAGE>

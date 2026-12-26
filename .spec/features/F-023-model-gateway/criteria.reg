@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	seleciona provedor e modelo por etapa	T-SPEC
+AC-002	U-002	fallback na ordem e resultado com provedor/modelo/uso	T-SPEC
+AC-003	U-002	registra tentativas e uso por chamada	T-SPEC
+AC-004	U-003	erros claros para provider/config/json e protocolo	T-SPEC
