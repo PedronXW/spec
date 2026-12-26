@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Gate de credenciais reais (F-058 operacional)
+A-002	A	confirmed	Checks stdlib sem rede
+A-003	A	confirmed	Placeholders change-me/localhost falham

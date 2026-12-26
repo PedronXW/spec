@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-002	real_gate credenciais ausentes/presentes	T-SPEC
+AC-002	U-001	selfhost_check segredos/urls/docs	T-SPEC
+AC-003	U-001	docs self-host	T-SPEC

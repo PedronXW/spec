@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_selfhost_gate.py::test_real_gate -q	T-SPEC	proven	f19228e	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_selfhost_gate.py::test_selfhost_check -q	T-SPEC	proven	f19228e	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_selfhost_gate.py::test_selfhost_docs -q	T-SPEC	proven	f19228e	0
