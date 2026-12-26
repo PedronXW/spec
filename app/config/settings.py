@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     bedrock_region: str = ""
     bedrock_model: str = "amazon.nova-lite-v1:0"
     stripe_secret_key: str = ""
+    workos_client_id: str = ""
+    workos_client_secret: str = ""
+    workos_redirect_uri: str = ""
     verify_install_target: bool = False
     verify_services: bool = False
     verify_build: bool = False
