@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	aprovacao inicial sem correcoes	T-SPEC
+AC-002	U-001	correcao e aprovacao em ate 2 ciclos	T-SPEC
+AC-003	U-002	2 correcoes sem aprovacao needs_human_decision	T-SPEC

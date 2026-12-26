@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	correct_fn recebe CorrectionList e devolve votos
+A-002	A	confirmado	Maximo 2 correcoes (3 assembleias)
+A-003	A	confirmed	Sem LLM; callbacks fake

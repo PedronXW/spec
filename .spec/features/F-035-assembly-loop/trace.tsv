@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_assembly_loop.py::test_immediate_approval -q	T-SPEC	proven	8c66e3a	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_assembly_loop.py::test_one_correction_then_approval -q	T-SPEC	proven	8c66e3a	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_assembly_loop.py::test_two_corrections_then_human -q	T-SPEC	proven	8c66e3a	0
