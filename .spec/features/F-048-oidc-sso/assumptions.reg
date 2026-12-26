@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Config por org (issuer/client/secret/endpoints)
+A-002	A	confirmed	JWKS em prod; testes HS256 com chave injetada
+A-003	A	confirmed	Persistencia/API de conexao em spec posterior

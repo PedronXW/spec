@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	authorization_url com parametros	T-SPEC
+AC-002	U-001	exchange_code e id_token	T-SPEC
+AC-003	U-002	verify_id_token valida e extrai	T-SPEC
