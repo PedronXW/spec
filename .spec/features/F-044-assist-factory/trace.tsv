@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/architect/test_assist_factory.py::test_suggest_tools -q	T-SPEC	proven	6b6dd59	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/architect/test_assist_factory.py::test_assist -q	T-SPEC	proven	6b6dd59	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/architect/test_assist_factory.py::test_factory -q	T-SPEC	proven	6b6dd59	0

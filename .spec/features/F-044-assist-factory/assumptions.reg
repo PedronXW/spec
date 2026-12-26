@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Templates embutidos
+A-002	A	confirmed	Revisao usa review_artifacts
+A-003	A	confirmed	Sem persistencia de ferramentas

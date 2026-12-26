@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	suggest_tools por extensao	T-SPEC
+AC-002	U-001	assist veredito + ferramentas; vazio erro	T-SPEC
+AC-003	U-002	build_manifest templates e kind invalido	T-SPEC
