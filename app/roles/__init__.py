@@ -3,11 +3,14 @@
 from app.roles.morpheus import MorpheusError, plan_from_expectation
 from app.roles.oracle import OracleError, expectation_from_state
 from app.roles.smith import smith_review
+from app.roles.smith_llm import llm_review, review_artifacts
 
 __all__ = [
     "MorpheusError",
     "OracleError",
     "expectation_from_state",
+    "llm_review",
     "plan_from_expectation",
+    "review_artifacts",
     "smith_review",
 ]
