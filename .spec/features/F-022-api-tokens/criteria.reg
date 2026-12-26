@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	criar token org/projeto/usuario; hash+prefixo no banco	T-SPEC
+AC-002	U-002	verificar token, atualizar last_used e rejeitar revogado/expirado	T-SPEC
+AC-003	U-001	autorizacao de criacao por papel e helper de escopo	T-SPEC
+AC-004	U-003	token de usuario em /users/me; org/projeto em /tokens/whoami; list/revoke	T-SPEC

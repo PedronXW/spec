@@ -1,0 +1,7 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Formato dp_owner_segredo; hash SHA-256; prefixo armazenado
+A-002	A	confirmed	owner_type user|org|project; company_id tenant; workspace_id opcional
+A-003	A	confirmed	Escopos allowlist runs/reviews/events/audit/admin
+A-004	A	confirmed	Tokens nao contornam autorizacao de rota; principal carrega escopos
+A-005	A	confirmed	Expiracao opcional em dias; revoked_at desabilita
+A-006	A	confirmed	Gestao em /tokens; texto plano so na criacao
