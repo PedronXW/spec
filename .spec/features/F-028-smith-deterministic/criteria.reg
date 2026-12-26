@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	erro de compilacao gera critical/changes_required	T-SPEC
+AC-002	U-002	segredo literal gera finding bloqueante	T-SPEC
+AC-003	U-002	fora de allowed_paths e destrutivo geram high	T-SPEC
+AC-004	U-001	limpo approved e determinismo	T-SPEC

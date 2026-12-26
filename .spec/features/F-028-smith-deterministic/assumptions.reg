@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Entrada path/content e allowed_paths opcional
+A-002	A	confirmed	Sem LLM; critical/high bloqueiam
+A-003	A	confirmed	Saida ReviewVerdict
