@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/architect/test_registry.py::test_register_list_get -q	T-SPEC	proven	fa7e76a	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/architect/test_registry.py::test_duplicate -q	T-SPEC	proven	fa7e76a	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/architect/test_registry.py::test_invalid_version -q	T-SPEC	proven	fa7e76a	0

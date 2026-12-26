@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Registry em memoria
+A-002	A	confirmed	Semver x.y.z
+A-003	A	confirmed	Manifesto usa ToolManifest

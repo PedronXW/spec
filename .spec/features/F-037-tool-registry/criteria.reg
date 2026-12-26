@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	registrar/listar/obter manifest	T-SPEC
+AC-002	U-002	nome duplicado gera erro	T-SPEC
+AC-003	U-002	versao invalida gera erro	T-SPEC
