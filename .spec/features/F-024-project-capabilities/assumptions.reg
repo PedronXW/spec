@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Defaults autonomous/assist/assembly/architect_tools true; audit_export false
+A-002	A	confirmed	Allowlist fixa e valores booleanos
+A-003	A	confirmed	JSON no ProjectConfig com merge de defaults na saida

@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	defaults de capabilities por projeto	T-SPEC
+AC-002	U-001	update persiste e rejeita chave/tipo invalido	T-SPEC
+AC-003	U-002	helper capability_enabled usado na saida	T-SPEC
