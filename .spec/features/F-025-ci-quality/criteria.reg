@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	workflow push/PR chama quality.sh	T-SPEC
+AC-002	U-002	quality.sh roda ruff pytest e scans	T-SPEC
+AC-003	U-001	workflow python 3.12 e install	T-SPEC
+AC-004	U-002	teste valida workflow/script	T-SPEC

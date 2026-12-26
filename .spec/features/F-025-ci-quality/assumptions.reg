@@ -1,0 +1,5 @@
+#id	tipo	status	texto
+A-001	A	confirmed	GitHub Actions com Python 3.12
+A-002	A	confirmed	pip install -e . via hatchling
+A-003	A	confirmed	Scans por checks.py e check_rules.py
+A-004	A	confirmed	Sem segredos no workflow; providers reais em F-058
