@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Assinatura t=...,v1=... HMAC SHA-256
+A-002	A	confirmed	Acao aplicada por outro servico
+A-003	A	confirmed	Credenciais reais depois; testes locais

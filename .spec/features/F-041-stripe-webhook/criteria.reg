@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	verificacao de assinatura Stripe	T-SPEC
+AC-002	U-002	checkout completed activate_plan	T-SPEC
+AC-003	U-002	invoice/subscription/ignorados	T-SPEC
+AC-004	U-001	metadata invalida gera StripeError	T-SPEC
