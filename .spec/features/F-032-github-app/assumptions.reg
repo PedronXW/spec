@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Credenciais reais depois; testes com HMAC local e httpx mock
+A-002	A	confirmed	Acoes opened/synchronize/reopened
+A-003	A	confirmed	GitHub REST check-runs com Bearer token

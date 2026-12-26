@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	verificacao HMAC da assinatura	T-SPEC
+AC-002	U-001	parse de pull_request e acoes relevantes	T-SPEC
+AC-003	U-002	create_check_run com token e body	T-SPEC
+AC-004	U-001	evento invalido gera erro claro	T-SPEC
