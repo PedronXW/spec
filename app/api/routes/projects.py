@@ -14,6 +14,7 @@ from app.api.schemas import (
     ProjectOut,
     ScanResultOut,
 )
+from app.domain.capabilities import InvalidCapabilitiesError
 from app.projects.scanner import ScanError
 from app.services.errors import DuplicateMembershipError
 from app.services.project import (
@@ -128,6 +129,7 @@ def put_config(
             merge_policy=payload.merge_policy,
             require_spec_approval=payload.require_spec_approval,
             artifact_language=payload.artifact_language,
+            capabilities=payload.capabilities,
             types=payload.types,
             repo_private=payload.repo_private,
             repo_name=payload.repo_name,
@@ -135,6 +137,10 @@ def put_config(
         )
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
+    except InvalidCapabilitiesError as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)
+        ) from None
     except InvalidReviewSlugsError:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,

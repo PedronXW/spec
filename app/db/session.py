@@ -35,6 +35,7 @@ DEMAND_COLUMNS_SQL = [
 PROJECT_CONFIG_COLUMNS_SQL = [
     "ALTER TABLE project_configs ADD COLUMN IF NOT EXISTS require_spec_approval BOOLEAN NOT NULL DEFAULT false",
     "ALTER TABLE project_configs ADD COLUMN IF NOT EXISTS artifact_language VARCHAR(10) NOT NULL DEFAULT 'en'",
+    "ALTER TABLE project_configs ADD COLUMN IF NOT EXISTS capabilities JSON NOT NULL DEFAULT '{}'::json",
 ]
 
 

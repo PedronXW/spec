@@ -137,6 +137,7 @@ class ProjectConfigOut(BaseModel):
     merge_policy: str
     require_spec_approval: bool = False
     artifact_language: str = "en"
+    capabilities: dict = Field(default_factory=dict)
     types: dict
     repo_private: bool = True
     repo_name: str = ""
@@ -148,6 +149,7 @@ class ProjectConfigUpdate(BaseModel):
     merge_policy: str | None = None
     require_spec_approval: bool | None = None
     artifact_language: str | None = None
+    capabilities: dict | None = None
     repo_private: bool | None = None
     repo_name: str | None = None
     repo_description: str | None = None

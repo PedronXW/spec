@@ -3,6 +3,10 @@
 from app.config.settings import Settings, get_settings
 from app.db.models import Organization, User, Workspace
 from app.db.session import SessionLocal
+from app.domain.capabilities import (
+    merged_capabilities,
+    normalize_capabilities,
+)
 from app.domain.enums import ProjectRole
 from app.projects.scanner import scan_repo
 from app.repositories.project import ProjectRepository
@@ -252,6 +256,7 @@ def _config_out(db, config) -> dict:
         "merge_policy": config.merge_policy,
         "require_spec_approval": bool(config.require_spec_approval),
         "artifact_language": config.artifact_language,
+        "capabilities": merged_capabilities(config.capabilities),
         "types": config.types,
         "repo_private": config.repo_private,
         "repo_name": config.repo_name or "",
@@ -276,6 +281,7 @@ def update_project_config(
     merge_policy: str | None = None,
     require_spec_approval: bool | None = None,
     artifact_language: str | None = None,
+    capabilities: dict | None = None,
     types: dict | None = None,
     repo_private: bool | None = None,
     repo_name: str | None = None,
@@ -299,6 +305,10 @@ def update_project_config(
             config.require_spec_approval = require_spec_approval
         if artifact_language is not None:
             config.artifact_language = artifact_language
+        if capabilities is not None:
+            config.capabilities = merged_capabilities(
+                normalize_capabilities(capabilities)
+            )
         if types is not None:
             config.types = types
         if repo_private is not None:

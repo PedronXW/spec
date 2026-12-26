@@ -51,7 +51,7 @@ def test_executes_statements_on_postgres():
 
     ensure_postgres_columns(engine)
 
-    assert len(engine.conn.statements) == 10
+    assert len(engine.conn.statements) == 11
     assert "target_files" in engine.conn.statements[0]
     assert "kind" in engine.conn.statements[1]
     assert "depends_on" in engine.conn.statements[2]
@@ -62,6 +62,7 @@ def test_executes_statements_on_postgres():
     assert "red_evidence" in engine.conn.statements[7]
     assert "require_spec_approval" in engine.conn.statements[8]
     assert "artifact_language" in engine.conn.statements[9]
+    assert "capabilities" in engine.conn.statements[10]
 
 
 def test_noop_sqlite():

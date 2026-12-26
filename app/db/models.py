@@ -188,6 +188,7 @@ class ProjectConfig(Base):
     merge_policy: Mapped[str] = mapped_column(String(20), default="manual")
     require_spec_approval: Mapped[bool] = mapped_column(default=False)
     artifact_language: Mapped[str] = mapped_column(String(10), default="en")
+    capabilities: Mapped[dict] = mapped_column(JSON, default=dict)
     types: Mapped[dict] = mapped_column(JSON, default=dict)
     repo_private: Mapped[bool] = mapped_column(default=True)
     repo_name: Mapped[str] = mapped_column(String(100), default="")
