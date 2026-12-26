@@ -46,6 +46,9 @@ def _load_knowledge(state: PipelineState) -> dict:
             "artifact_language": (config.artifact_language or "en")
             if config is not None
             else "en",
+            "capabilities": (config.capabilities or {})
+            if config is not None
+            else {},
         }
 
 
