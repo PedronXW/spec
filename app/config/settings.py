@@ -26,6 +26,16 @@ class Settings(BaseSettings):
     llm_base_url: str = "http://localhost:11434"
     llm_model: str = "qwen2.5-coder"
     llm_max_output_tokens: int = 1500
+    llm_fallback_providers: str = ""
+    llm_model_analyze: str = ""
+    llm_model_implement: str = ""
+    llm_model_test: str = ""
+    llm_model_review: str = ""
+    llm_timeout_seconds: int = 120
+    openrouter_api_key: str = ""
+    openai_api_key: str = ""
+    bedrock_region: str = ""
+    bedrock_model: str = "amazon.nova-lite-v1:0"
     verify_install_target: bool = False
     verify_services: bool = False
     verify_build: bool = False
