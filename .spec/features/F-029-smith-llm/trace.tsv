@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_smith_llm.py::test_llm_review_calls_gateway -q	T-SPEC	proven	779d7b0	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_smith_llm.py::test_gateway_failure_is_fail_closed -q	T-SPEC	proven	779d7b0	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles/test_smith_llm.py::test_combined_review_and_dedupe -q	T-SPEC	proven	779d7b0	0

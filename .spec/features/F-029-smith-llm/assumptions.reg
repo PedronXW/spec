@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	Gateway injetavel; fakes nos testes
+A-002	A	confirmed	Prompt inclui caminho e conteudo como dados
+A-003	A	confirmed	Blocking critical/high

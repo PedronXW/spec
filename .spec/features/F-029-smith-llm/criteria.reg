@@ -1,0 +1,4 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	llm_review chama gateway com ReviewVerdict em review	T-SPEC
+AC-002	U-002	falha do gateway fail-closed	T-SPEC
+AC-003	U-001	review_artifacts combina, deduplica e bloqueia	T-SPEC
