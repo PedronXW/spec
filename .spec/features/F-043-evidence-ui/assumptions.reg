@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmed	UI consome API events/evidence
+A-002	A	confirmed	Pagina Next client component
+A-003	A	confirmed	Testes estaticos; eslint executado

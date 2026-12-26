@@ -1,0 +1,4 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_evidence_ui.py::test_page_fetches_data -q	T-SPEC	proven	f663b68	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_evidence_ui.py::test_page_renders_sections -q	T-SPEC	proven	f663b68	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_evidence_ui.py::test_endpoints_types_and_link -q	T-SPEC	proven	f663b68	0
