@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     bedrock_region: str = ""
     bedrock_model: str = "amazon.nova-lite-v1:0"
+    stripe_secret_key: str = ""
     verify_install_target: bool = False
     verify_services: bool = False
     verify_build: bool = False
