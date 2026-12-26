@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	quorum+maioria sem grave aprova	T-SPEC
+AC-002	U-002	grave bloqueia e gera CorrectionList	T-SPEC
+AC-003	U-001	sem quorum/empate needs_human_decision	T-SPEC
+AC-004	U-002	CorrectionList com owner/target/severity	T-SPEC
