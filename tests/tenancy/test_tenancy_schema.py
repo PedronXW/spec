@@ -31,7 +31,6 @@ def test_organizations_workspaces_projects():
             company_id=organization.id,
             name="API",
             repo_url="local://api",
-            organization_id=organization.id,
             workspace_id=workspace.id,
         )
         db.add(project)
@@ -39,7 +38,7 @@ def test_organizations_workspaces_projects():
 
         stored = db.get(Project, project.id)
         assert stored is not None
-        assert stored.organization_id == organization.id
+        assert stored.company_id == organization.id
         assert stored.workspace_id == workspace.id
         assert stored.workspace.organization_id == organization.id
 

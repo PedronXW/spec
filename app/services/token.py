@@ -28,7 +28,7 @@ def _authorize_create(
         return current.organization_id, current.workspace_id
     if payload.owner_type == "project":
         project = ProjectRepository(db).get_by_id(payload.owner_id)
-        tenant = (project.organization_id or project.company_id) if project else None
+        tenant = (project.company_id) if project else None
         if project is None or tenant != current.organization_id:
             raise LookupError("projeto não encontrado")
         if current.company_role not in {"owner", "admin"}:

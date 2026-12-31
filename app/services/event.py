@@ -10,7 +10,7 @@ from app.services.rbac import require_project_access
 
 
 def _tenant(project) -> str:
-    return project.organization_id or project.company_id
+    return project.company_id
 
 
 def append(db: Session, actor, payload: EventCreate) -> EventRecord:

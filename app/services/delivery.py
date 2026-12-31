@@ -46,7 +46,7 @@ def deliver(
     tmp_root: Path | None = None,
 ) -> DeliveryResponse:
     project = require_project_access(db, project_id, actor)
-    tenant = project.organization_id or project.company_id
+    tenant = project.company_id
     run_id = uuid.uuid4().hex
 
     state = PipelineState(

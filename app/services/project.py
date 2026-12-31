@@ -81,7 +81,7 @@ def create_project(
         workspace = workspaces.get(workspace_id) if workspace_id else None
         if workspace is None or workspace.organization_id != tenant_id:
             workspace = workspaces.first_or_create_default(tenant_id)
-        project.organization_id = tenant_id
+        project.company_id = tenant_id
         project.workspace_id = workspace.id
     repo.add_member(project.id, actor.id, ProjectRole.owner.value)
     config = repo.ensure_config(project.id)
@@ -97,7 +97,7 @@ def create_project(
     return {
         "id": project.id,
         "company_id": project.company_id,
-        "organization_id": project.organization_id,
+        "organization_id": project.company_id,
         "workspace_id": project.workspace_id,
         "name": project.name,
         "repo_url": project.repo_url,
@@ -111,7 +111,7 @@ def _project_out(db: Session, project) -> dict:
     return {
         "id": project.id,
         "company_id": project.company_id,
-        "organization_id": project.organization_id,
+        "organization_id": project.company_id,
         "workspace_id": project.workspace_id,
         "name": project.name,
         "repo_url": project.repo_url,

@@ -141,9 +141,6 @@ class Project(Base):
     type: Mapped[str] = mapped_column(String(30), default=DemandType.dev.value)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
-    organization_id: Mapped[str | None] = mapped_column(
-        ForeignKey("organizations.id"), nullable=True, index=True
-    )
     workspace_id: Mapped[str | None] = mapped_column(
         ForeignKey("workspaces.id"), nullable=True, index=True
     )

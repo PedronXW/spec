@@ -126,7 +126,6 @@ def test_project_scoped_to_org(target_repo):
 
     with SessionLocal() as db:
         stored = db.get(Project, project["id"])
-        assert stored.organization_id == first["user"]["organization_id"]
         assert stored.workspace_id == first["user"]["workspace_id"]
         assert stored.company_id == first["user"]["organization_id"]
 
