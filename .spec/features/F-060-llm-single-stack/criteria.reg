@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	repository+service unico de LLM	T-LLM
+AC-002	U-002	service de observabilidade	T-LLM
+AC-003	U-001	nodes sem imports de integrations LLM/telemetry	T-LLM
+AC-004	U-001	testes de LLM/pipeline verdes	T-LLM
+AC-005	U-002	doc da feature cita ACs	T-LLM

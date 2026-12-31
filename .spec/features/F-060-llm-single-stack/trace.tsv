@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_service_stack.py::test_llm_repository_and_service_exist -q	T-LLM	proven	95ea45e	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_service_stack.py::test_observability_service_exposes_tracer -q	T-LLM	proven	95ea45e	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_service_stack.py::test_nodes_do_not_import_integrations_directly -q	T-LLM	proven	95ea45e	0
+AC-004	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_robustness.py tests/test_langgraph_classify_knowledge.py tests/test_review_battery.py -q	T-LLM	proven	95ea45e	0
+AC-005	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_service_stack.py::test_docs_feature_cites_acs -q	T-LLM	proven	95ea45e	0
