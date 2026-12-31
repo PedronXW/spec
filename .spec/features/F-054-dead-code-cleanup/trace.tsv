@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_dead_code_cleanup.py::test_removed_modules_are_gone -q	T-CLEAN	proven	7a17a8c	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_dead_code_cleanup.py::test_removed_models_and_settings_are_gone -q	T-CLEAN	proven	7a17a8c	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_dead_code_cleanup.py::test_app_still_imports_and_exposes_routes tests/test_selfhost_gate.py -q	T-CLEAN	proven	7a17a8c	0
+AC-004	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_dead_code_cleanup.py::test_removed_tests_and_dirs_are_gone tests/test_dead_code_cleanup.py::test_readme_no_longer_announces_removed_features -q	T-CLEAN	proven	7a17a8c	0
+AC-005	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_dead_code_cleanup.py::test_docs_feature_cites_acs -q	T-CLEAN	proven	7a17a8c	0

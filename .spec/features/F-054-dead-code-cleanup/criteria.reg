@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	modulos mortos removidos e nao importaveis	T-CLEAN
+AC-002	U-001	modelos e settings mortos removidos	T-CLEAN
+AC-003	U-002	app importa, rotas e suite continuam verdes	T-CLEAN
+AC-004	U-001	testes/docs/README limpos das features removidas	T-CLEAN
+AC-005	U-002	doc da feature cita todos os ACs	T-CLEAN
