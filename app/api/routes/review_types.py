@@ -1,8 +1,9 @@
 """Rotas de ReviewType."""
 
+
 from fastapi import APIRouter, HTTPException, status
 
-from app.api.deps import CurrentUserDep
+from app.api.deps import CurrentUserDep, DbSessionDep
 from app.api.schemas import (
     ReviewTypeCreate,
     ReviewTypeOut,
@@ -38,21 +39,32 @@ def _out(rt) -> dict:
 
 
 @router.post("/seed", response_model=list[ReviewTypeOut])
-def seed(current: CurrentUserDep) -> list[dict]:
+def seed(
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> list[dict]:
     if current.company_role not in {"owner", "admin"}:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="permissão insuficiente") from None
-    return [_out(rt) for rt in seed_base_reviews(current.company_id)]
+    return [_out(rt) for rt in seed_base_reviews(db, current.company_id)]
 
 
 @router.get("", response_model=list[ReviewTypeOut])
-def list_all(current: CurrentUserDep) -> list[dict]:
-    return [_out(rt) for rt in list_review_types(current.company_id)]
+def list_all(
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> list[dict]:
+    return [_out(rt) for rt in list_review_types(db, current.company_id)]
 
 
 @router.post("", response_model=ReviewTypeOut)
-def create(payload: ReviewTypeCreate, current: CurrentUserDep) -> dict:
+def create(
+    payload: ReviewTypeCreate,
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> dict:
     try:
         rt = create_review_type(
+            db,
             current,
             slug=payload.slug,
             name=payload.name,
@@ -70,9 +82,15 @@ def create(payload: ReviewTypeCreate, current: CurrentUserDep) -> dict:
 
 
 @router.put("/{slug}", response_model=ReviewTypeOut)
-def update(slug: str, payload: ReviewTypeUpdate, current: CurrentUserDep) -> dict:
+def update(
+    slug: str,
+    payload: ReviewTypeUpdate,
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> dict:
     try:
         rt = update_review_type(
+            db,
             current,
             slug=slug,
             name=payload.name,
@@ -91,9 +109,13 @@ def update(slug: str, payload: ReviewTypeUpdate, current: CurrentUserDep) -> dic
 
 
 @router.delete("/{slug}", response_model=ReviewTypeOut)
-def remove(slug: str, current: CurrentUserDep) -> dict:
+def remove(
+    slug: str,
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> dict:
     try:
-        return delete_review_type(current, slug)
+        return delete_review_type(db, current, slug)
     except PermissionDenied:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="permissão insuficiente") from None
     except ReviewTypeNotFound:

@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.deps import CurrentUserDep
+from app.api.deps import CurrentUserDep, DbSessionDep
 from app.api.schemas import (
     AuthResponse,
     ChangePasswordRequest,
@@ -30,10 +30,11 @@ def _require_local(settings: Settings) -> None:
 def register(
     payload: RegisterRequest,
     settings: Annotated[Settings, Depends(get_settings)],
+    db: DbSessionDep,
 ) -> dict:
     _require_local(settings)
     try:
-        return AuthService(settings).register(
+        return AuthService(settings, db).register(
             payload.email, payload.password, payload.company_name
         )
     except DuplicateEmailError:
@@ -46,10 +47,11 @@ def register(
 def login(
     payload: LoginRequest,
     settings: Annotated[Settings, Depends(get_settings)],
+    db: DbSessionDep,
 ) -> dict:
     _require_local(settings)
     try:
-        return AuthService(settings).login(payload.email, payload.password)
+        return AuthService(settings, db).login(payload.email, payload.password)
     except AuthError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="credenciais inválidas") from None
 
@@ -58,10 +60,11 @@ def login(
 def refresh(
     payload: RefreshRequest,
     settings: Annotated[Settings, Depends(get_settings)],
+    db: DbSessionDep,
 ) -> dict:
     _require_local(settings)
     try:
-        return AuthService(settings).refresh(payload.refresh_token)
+        return AuthService(settings, db).refresh(payload.refresh_token)
     except AuthError as e:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(e)) from None
 
@@ -71,10 +74,11 @@ def change_password(
     payload: ChangePasswordRequest,
     current: CurrentUserDep,
     settings: Annotated[Settings, Depends(get_settings)],
+    db: DbSessionDep,
 ) -> dict:
     _require_local(settings)
     try:
-        AuthService(settings).change_password(
+        AuthService(settings, db).change_password(
             current.user.id, payload.current_password, payload.new_password
         )
     except AuthError as e:

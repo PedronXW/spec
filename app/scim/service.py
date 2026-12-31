@@ -2,16 +2,10 @@
 
 import secrets
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import (
-    Organization,
-    OrganizationMembership,
-    User,
-    Workspace,
-    WorkspaceMembership,
-)
+from app.db.models import User, Workspace
+from app.repositories.scim import ScimRepository
 from app.services.security import hash_password
 
 
@@ -31,104 +25,59 @@ def _email(payload: dict) -> str:
     return email
 
 
-def _workspace(db: Session, organization_id: str) -> Workspace:
-    workspace = db.scalar(
-        select(Workspace)
-        .where(Workspace.organization_id == organization_id)
-        .order_by(Workspace.created_at)
-    )
+def _workspace(repo: ScimRepository, organization_id: str) -> Workspace:
+    workspace = repo.first_workspace(organization_id)
     if workspace is None:
-        workspace = Workspace(
-            organization_id=organization_id, name="Default", slug="default"
+        workspace = repo.add_workspace(
+            Workspace(
+                organization_id=organization_id, name="Default", slug="default"
+            )
         )
-        db.add(workspace)
-        db.flush()
     return workspace
 
 
 def create_user(db: Session, company_id: str, payload: dict) -> User:
-    organization = db.get(Organization, company_id)
-    if organization is None:
+    repo = ScimRepository(db)
+    if repo.get_organization(company_id) is None:
         raise ScimError("organização inexistente")
     email = _email(payload)
-    user = db.scalar(select(User).where(User.email == email))
+    user = repo.get_user_by_email(email)
     if user is None:
-        user = User(
-            email=email,
-            password_hash=hash_password(secrets.token_urlsafe(32)),
-            company_id=company_id,
+        user = repo.add_user(
+            User(
+                email=email,
+                password_hash=hash_password(secrets.token_urlsafe(32)),
+                company_id=company_id,
+            )
         )
-        db.add(user)
-        db.flush()
     else:
         user.company_id = company_id
 
-    membership = db.scalar(
-        select(OrganizationMembership).where(
-            OrganizationMembership.organization_id == company_id,
-            OrganizationMembership.user_id == user.id,
-        )
-    )
-    if membership is None:
-        db.add(
-            OrganizationMembership(
-                organization_id=company_id, user_id=user.id, role="member"
-            )
-        )
-    workspace = _workspace(db, company_id)
-    ws_membership = db.scalar(
-        select(WorkspaceMembership).where(
-            WorkspaceMembership.workspace_id == workspace.id,
-            WorkspaceMembership.user_id == user.id,
-        )
-    )
-    if ws_membership is None:
-        db.add(
-            WorkspaceMembership(
-                workspace_id=workspace.id, user_id=user.id, role="member"
-            )
-        )
+    if repo.get_org_membership(company_id, user.id) is None:
+        repo.add_org_membership(company_id, user.id, "member")
+    workspace = _workspace(repo, company_id)
+    if repo.get_workspace_membership(workspace.id, user.id) is None:
+        repo.add_workspace_membership(workspace.id, user.id, "member")
     db.commit()
-    db.refresh(user)
+    repo.refresh(user)
     return user
 
 
 def list_users(db: Session, company_id: str) -> list[User]:
-    return list(
-        db.execute(
-            select(User)
-            .join(
-                OrganizationMembership,
-                OrganizationMembership.user_id == User.id,
-            )
-            .where(OrganizationMembership.organization_id == company_id)
-            .order_by(User.email)
-        ).scalars()
-    )
+    return ScimRepository(db).list_users(company_id)
 
 
 def deactivate_user(db: Session, company_id: str, user_id: str) -> User:
-    user = db.get(User, user_id)
+    repo = ScimRepository(db)
+    user = repo.get_user(user_id)
     if user is None:
         raise ScimError("usuário não encontrado")
-    db.query(OrganizationMembership).filter_by(
-        organization_id=company_id, user_id=user_id
-    ).delete()
-    workspace_ids = [
-        row.id
-        for row in db.scalars(
-            select(Workspace).where(Workspace.organization_id == company_id)
-        )
-    ]
-    if workspace_ids:
-        db.query(WorkspaceMembership).filter(
-            WorkspaceMembership.user_id == user_id,
-            WorkspaceMembership.workspace_id.in_(workspace_ids),
-        ).delete(synchronize_session=False)
+    repo.delete_org_membership(company_id, user_id)
+    repo.delete_workspace_memberships(user_id, repo.workspace_ids(company_id))
     if user.company_id == company_id:
         user.company_id = None
     db.commit()
-    db.refresh(user)
+    repo.refresh(user)
     return user
 
 

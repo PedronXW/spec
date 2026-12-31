@@ -1,9 +1,10 @@
 """Rotas de company (membros + empresa)."""
 
 
+
 from fastapi import APIRouter, HTTPException, status
 
-from app.api.deps import CurrentUserDep
+from app.api.deps import CurrentUserDep, DbSessionDep
 from app.api.routes.errors import raise_rbac_error
 from app.api.schemas import (
     AddCompanyMemberRequest,
@@ -28,17 +29,24 @@ router = APIRouter(prefix="/company", tags=["company"])
 
 
 @router.get("", response_model=CompanyOut)
-def get_info(current: CurrentUserDep) -> dict:
+def get_info(
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> dict:
     try:
-        return get_company(current.user)
+        return get_company(db, current.user)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
 
 
 @router.put("", response_model=CompanyOut)
-def update_info(payload: CompanyUpdate, current: CurrentUserDep) -> dict:
+def update_info(
+    payload: CompanyUpdate,
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> dict:
     try:
-        return update_company(current.user, payload.name)
+        return update_company(db, current.user, payload.name)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
 
@@ -47,9 +55,11 @@ def update_info(payload: CompanyUpdate, current: CurrentUserDep) -> dict:
 def add_member(
     payload: AddCompanyMemberRequest,
     current: CurrentUserDep,
+    db: DbSessionDep,
 ) -> dict:
     try:
         return add_company_member(
+            db,
             current.user,
             payload.email,
             payload.password,
@@ -62,9 +72,12 @@ def add_member(
 
 
 @router.get("/members", response_model=list[UserOut])
-def list_members(current: CurrentUserDep) -> list[dict]:
+def list_members(
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> list[dict]:
     try:
-        return list_company_members(current.user)
+        return list_company_members(db, current.user)
     except PermissionDenied:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="permissão insuficiente") from None
 
@@ -74,9 +87,10 @@ def change_role(
     user_id: str,
     payload: MemberRoleUpdate,
     current: CurrentUserDep,
+    db: DbSessionDep,
 ) -> dict:
     try:
-        return update_member_role(current.user, user_id, payload.company_role.value)
+        return update_member_role(db, current.user, user_id, payload.company_role.value)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
     except CompanyRuleError as e:
@@ -84,9 +98,13 @@ def change_role(
 
 
 @router.delete("/members/{user_id}", response_model=UserOut)
-def remove(user_id: str, current: CurrentUserDep) -> dict:
+def remove(
+    user_id: str,
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> dict:
     try:
-        return remove_member(current.user, user_id)
+        return remove_member(db, current.user, user_id)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
     except CompanyRuleError as e:

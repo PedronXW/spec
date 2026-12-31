@@ -257,6 +257,7 @@ def get_current_user(
 
 
 CurrentUserDep = Annotated[CurrentUser, Depends(get_current_user)]
+DbSessionDep = Annotated[Session, Depends(get_db)]
 
 
 def get_api_token_principal(

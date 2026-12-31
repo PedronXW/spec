@@ -116,6 +116,15 @@ class ProjectRepository:
             select(ProjectConfig).where(ProjectConfig.project_id == project_id)
         )
 
+    def list_configs_by_company(self, company_id: str) -> list[ProjectConfig]:
+        return list(
+            self.db.scalars(
+                select(ProjectConfig)
+                .join(Project, ProjectConfig.project_id == Project.id)
+                .where(Project.company_id == company_id)
+            ).all()
+        )
+
     def get_knowledge_index(self, project_id: str) -> ProjectKnowledgeIndex | None:
         return self.db.scalar(
             select(ProjectKnowledgeIndex).where(

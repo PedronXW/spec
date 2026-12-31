@@ -39,6 +39,37 @@ def get_project_or_404(db: Session, project_id: str) -> Project:
     return project
 
 
+def get_project_for_actor(db: Session, project_id: str, user: User) -> Project:
+    """Projeto do tenant do ator; 404 para projeto de outra empresa."""
+    project = get_project_or_404(db, project_id)
+    if project.company_id != user.company_id:
+        raise NotFound()
+    return project
+
+
+def require_project_access(
+    db: Session,
+    project_id: str,
+    user: User,
+    allowed: set[str] | None = None,
+) -> Project:
+    """Exige acesso ao projeto; com `allowed`, exige role de projeto."""
+    project = get_project_for_actor(db, project_id, user)
+    if allowed is not None:
+        if _project_role(db, project_id, user) not in allowed:
+            raise PermissionDenied()
+        return project
+    if user.company_role in {"owner", "admin"}:
+        return project
+    if _project_role(db, project_id, user) is None:
+        raise PermissionDenied()
+    return project
+
+
+def require_project_admin(db: Session, project_id: str, user: User) -> Project:
+    return require_project_access(db, project_id, user, {"owner", "admin"})
+
+
 def can_configure_reviews(db: Session, project_id: str, user: User) -> bool:
     if user.company_role in {"owner", "admin"}:
         return True

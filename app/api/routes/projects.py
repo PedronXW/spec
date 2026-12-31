@@ -1,8 +1,9 @@
 """Rotas de projetos."""
 
+
 from fastapi import APIRouter, HTTPException, Response, status
 
-from app.api.deps import CurrentUserDep
+from app.api.deps import CurrentUserDep, DbSessionDep
 from app.api.routes.errors import raise_rbac_error
 from app.api.schemas import (
     AddProjectMemberRequest,
@@ -39,9 +40,11 @@ router = APIRouter(prefix="/projects", tags=["projects"])
 def create(
     payload: ProjectCreate,
     current: CurrentUserDep,
+    db: DbSessionDep,
 ) -> dict:
     try:
         return create_project(
+            db,
             current,
             payload.name,
             payload.type.value,
@@ -57,25 +60,36 @@ def create(
 
 
 @router.get("", response_model=list[ProjectOut])
-def list_all(current: CurrentUserDep) -> list[dict]:
+def list_all(
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> list[dict]:
     try:
-        return list_projects(current)
+        return list_projects(db, current)
     except PermissionDenied as e:
         raise_rbac_error(e)
 
 
 @router.get("/{project_id}", response_model=ProjectOut)
-def get_one(project_id: str, current: CurrentUserDep) -> dict:
+def get_one(
+    project_id: str,
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> dict:
     try:
-        return get_project(current, project_id)
+        return get_project(db, current, project_id)
     except NotFound as e:
         raise_rbac_error(e)
 
 
 @router.delete("/{project_id}")
-def remove(project_id: str, current: CurrentUserDep) -> Response:
+def remove(
+    project_id: str,
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> Response:
     try:
-        delete_project(current, project_id)
+        delete_project(db, current, project_id)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -86,10 +100,11 @@ def add_member(
     project_id: str,
     payload: AddProjectMemberRequest,
     current: CurrentUserDep,
+    db: DbSessionDep,
 ) -> dict:
     try:
         return add_project_member(
-            current, project_id, payload.email, payload.role.value
+            db, current, project_id, payload.email, payload.role.value
         )
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
@@ -98,9 +113,13 @@ def add_member(
 
 
 @router.post("/{project_id}/scan", response_model=ScanResultOut)
-def scan(project_id: str, current: CurrentUserDep) -> dict:
+def scan(
+    project_id: str,
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> dict:
     try:
-        return scan_project(current, project_id)
+        return scan_project(db, current, project_id)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
     except ScanError as e:
@@ -108,9 +127,13 @@ def scan(project_id: str, current: CurrentUserDep) -> dict:
 
 
 @router.get("/{project_id}/config", response_model=ProjectConfigOut)
-def get_config(project_id: str, current: CurrentUserDep) -> dict:
+def get_config(
+    project_id: str,
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> dict:
     try:
-        return get_project_config(current, project_id)
+        return get_project_config(db, current, project_id)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)
 
@@ -120,9 +143,11 @@ def put_config(
     project_id: str,
     payload: ProjectConfigUpdate,
     current: CurrentUserDep,
+    db: DbSessionDep,
 ) -> dict:
     try:
         return update_project_config(
+            db,
             current,
             project_id,
             review_slugs=payload.review_slugs,
@@ -149,8 +174,12 @@ def put_config(
 
 
 @router.get("/{project_id}/members", response_model=list[ProjectMemberListOut])
-def list_members(project_id: str, current: CurrentUserDep) -> list[dict]:
+def list_members(
+    project_id: str,
+    current: CurrentUserDep,
+    db: DbSessionDep,
+) -> list[dict]:
     try:
-        return list_project_members(current, project_id)
+        return list_project_members(db, current, project_id)
     except (PermissionDenied, NotFound) as e:
         raise_rbac_error(e)

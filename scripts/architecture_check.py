@@ -59,7 +59,7 @@ ORM_ROOT = "app.db.models"
 ORM_ROOTS = (ORM_ROOT,)
 FASTAPI_ROOTS = ("fastapi",)
 PERSISTENCE_ROOTS = ("app.db", "app.repositories", "sqlalchemy")
-DB_ROOTS = ("app.db", "sqlalchemy")
+DB_ROOTS = ("app.db",)
 
 
 @dataclass(frozen=True)
@@ -111,6 +111,27 @@ def _external(module: str) -> bool:
     return root in EXTERNAL_ROOTS
 
 
+def _sqlalchemy_imports(path: Path, root: Path) -> list[str]:
+    """Imports de SQLAlchemy em services; permite apenas o type hint Session."""
+    with tokenize.open(path) as handle:
+        tree = ast.parse(handle.read())
+    out: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "sqlalchemy" or alias.name.startswith("sqlalchemy."):
+                    out.append(alias.name)
+        elif isinstance(node, ast.ImportFrom):
+            module = _resolve_from(node.module, node.level, path, root)
+            if not module.startswith("sqlalchemy"):
+                continue
+            names = {alias.name for alias in node.names}
+            if module == "sqlalchemy.orm" and names <= {"Session"}:
+                continue
+            out.append(module)
+    return out
+
+
 def _violations_for(path: Path, root: Path) -> list[Violation]:
     rel = _relative(path, root)
     out: list[Violation] = []
@@ -139,6 +160,9 @@ def _violations_for(path: Path, root: Path) -> list[Violation]:
         if _matches(module, ORM_ROOTS):
             if not (rel.startswith("app/db/") or rel.startswith("app/repositories/")):
                 out.append(Violation("orm_only_in_repositories", rel, module))
+    if rel.startswith("app/services/"):
+        for module in _sqlalchemy_imports(path, root):
+            out.append(Violation("service_no_sqlalchemy", rel, module))
     return out
 
 

@@ -1,11 +1,11 @@
 """Merovingian: append-only event store, replay and evidence pack."""
 
-from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.contracts import Event, EvidencePack, ReviewVerdict
 from app.db.models import EventRecord
+from app.repositories.event import EventRepository
 
 PAGE_SIZE = 500
 
@@ -27,13 +27,9 @@ def record_to_contract(record: EventRecord) -> Event:
 def _find_idempotent(
     db: Session, company_id: str, project_id: str, idempotency_key: str
 ) -> EventRecord | None:
-    return db.execute(
-        select(EventRecord).where(
-            EventRecord.company_id == company_id,
-            EventRecord.project_id == project_id,
-            EventRecord.idempotency_key == idempotency_key,
-        )
-    ).scalar_one_or_none()
+    return EventRepository(db).find_idempotent(
+        company_id, project_id, idempotency_key
+    )
 
 
 def append_event(
@@ -49,6 +45,7 @@ def append_event(
         if existing is not None:
             return existing
 
+    repo = EventRepository(db)
     record = EventRecord(
         company_id=company_id,
         project_id=project_id,
@@ -60,17 +57,19 @@ def append_event(
         artifact_hash=event.artifact_hash,
         idempotency_key=idempotency_key or None,
     )
-    db.add(record)
+    repo.add(record)
     try:
         db.commit()
     except IntegrityError:
         db.rollback()
         if idempotency_key:
-            existing = _find_idempotent(db, company_id, project_id, idempotency_key)
+            existing = repo.find_idempotent(
+                company_id, project_id, idempotency_key
+            )
             if existing is not None:
                 return existing
         raise
-    db.refresh(record)
+    repo.refresh(record)
     return record
 
 
@@ -84,21 +83,14 @@ def list_events(
     after_seq: int = 0,
     limit: int = 100,
 ) -> list[EventRecord]:
-    statement = (
-        select(EventRecord)
-        .where(
-            EventRecord.company_id == company_id,
-            EventRecord.project_id == project_id,
-            EventRecord.seq > after_seq,
-        )
-        .order_by(EventRecord.seq)
-        .limit(limit)
+    return EventRepository(db).list(
+        company_id=company_id,
+        project_id=project_id,
+        run_id=run_id,
+        correlation_id=correlation_id,
+        after_seq=after_seq,
+        limit=limit,
     )
-    if run_id is not None:
-        statement = statement.where(EventRecord.run_id == run_id)
-    if correlation_id is not None:
-        statement = statement.where(EventRecord.correlation_id == correlation_id)
-    return list(db.execute(statement).scalars())
 
 
 def _all_events(

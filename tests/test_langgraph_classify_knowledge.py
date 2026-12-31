@@ -80,7 +80,8 @@ def test_ac001_task_roda_pipeline_em_vez_de_stub(target_repo):
 
         start_demand_task.run(demand["id"], "some-job-id")
         mock_pipe.assert_called_once()
-        mock_pipe.return_value.run.assert_called_once_with(demand["id"])
+        args = mock_pipe.return_value.run.call_args.args
+        assert args[0] == demand["id"]
 
 
 def test_ac002_classify_produz_setor_projeto_tipo(fake_llm_classify, target_repo):

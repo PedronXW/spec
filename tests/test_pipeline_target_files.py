@@ -40,7 +40,10 @@ def test_pipeline_carries_target_files_and_kind(monkeypatch):
 
     monkeypatch.setattr(pipeline_module, "build_graph", lambda: _FakeGraph())
 
-    pipeline_module.PipelineService().run(demand["id"])
+    from app.db.uow import UnitOfWork
+
+    with UnitOfWork() as uow:
+        pipeline_module.PipelineService().run(demand["id"], uow.db)
 
     assert captured["initial"].target_files == ["app/x.py"]
     assert captured["initial"].kind == "docs"

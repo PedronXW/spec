@@ -1,12 +1,9 @@
 """Rotas SCIM 2.0 (Users)."""
 
-from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, HTTPException, status
 
-from app.api.deps import ApiTokenPrincipalDep
-from app.db.session import get_db
+from app.api.deps import ApiTokenPrincipalDep, DbSessionDep
 from app.scim.service import ScimError, create_user, deactivate_user, list_users, to_scim
 
 router = APIRouter(prefix="/scim/v2", tags=["scim"])
@@ -27,7 +24,7 @@ def _require(principal: ApiTokenPrincipalDep) -> ApiTokenPrincipalDep:
 @router.get("/Users")
 def list_scim_users(
     principal: ApiTokenPrincipalDep,
-    db: Annotated[Session, Depends(get_db)],
+    db: DbSessionDep,
 ) -> dict:
     _require(principal)
     users = list_users(db, principal.organization_id)
@@ -42,7 +39,7 @@ def list_scim_users(
 def create_scim_user(
     payload: dict,
     principal: ApiTokenPrincipalDep,
-    db: Annotated[Session, Depends(get_db)],
+    db: DbSessionDep,
 ) -> dict:
     _require(principal)
     try:
@@ -58,7 +55,7 @@ def create_scim_user(
 def deactivate_scim_user(
     user_id: str,
     principal: ApiTokenPrincipalDep,
-    db: Annotated[Session, Depends(get_db)],
+    db: DbSessionDep,
 ) -> dict:
     _require(principal)
     try:

@@ -1,15 +1,13 @@
 """Rotas do Merovingian: eventos e evidence pack."""
 
-from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import CurrentUserDep
+from app.api.deps import CurrentUserDep, DbSessionDep
 from app.api.schemas import EventCreate, EventOut
 from app.contracts import Event, EvidencePack
 from app.db.models import EventRecord, Project
-from app.db.session import get_db
 from app.events import service
 from app.repositories.project import ProjectRepository
 
@@ -52,7 +50,7 @@ def _out(record: EventRecord) -> EventOut:
 def append_event(
     payload: EventCreate,
     current: CurrentUserDep,
-    db: Annotated[Session, Depends(get_db)],
+    db: DbSessionDep,
 ) -> EventOut:
     project = _project(db, current, payload.project_id)
     tenant_id = project.organization_id or project.company_id
@@ -80,7 +78,7 @@ def append_event(
 def list_events(
     project_id: str,
     current: CurrentUserDep,
-    db: Annotated[Session, Depends(get_db)],
+    db: DbSessionDep,
     run_id: str | None = None,
     correlation_id: str | None = None,
     after_seq: int = 0,
@@ -106,7 +104,7 @@ def run_evidence(
     project_id: str,
     run_id: str,
     current: CurrentUserDep,
-    db: Annotated[Session, Depends(get_db)],
+    db: DbSessionDep,
 ) -> EvidencePack:
     project = _project(db, current, project_id)
     return service.build_evidence_pack(

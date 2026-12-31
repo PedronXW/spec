@@ -1,12 +1,11 @@
 """Rotas de API tokens (org/projeto/usuário)."""
 
-from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import ApiTokenPrincipalDep, CurrentUserDep
+from app.api.deps import ApiTokenPrincipalDep, CurrentUserDep, DbSessionDep
 from app.api.schemas import (
     ApiTokenCreate,
     ApiTokenCreated,
@@ -14,7 +13,6 @@ from app.api.schemas import (
     ApiTokenWhoami,
 )
 from app.db.models import ApiToken, Project
-from app.db.session import get_db
 from app.repositories.project import ProjectRepository
 from app.tokens.service import TokenError, create_token, revoke_token
 
@@ -69,7 +67,7 @@ def _authorize_create(
 def create(
     payload: ApiTokenCreate,
     current: CurrentUserDep,
-    db: Annotated[Session, Depends(get_db)],
+    db: DbSessionDep,
 ) -> ApiTokenCreated:
     company_id, workspace_id = _authorize_create(db, current, payload)
     try:
@@ -94,7 +92,7 @@ def create(
 @router.get("", response_model=list[ApiTokenOut])
 def list_tokens(
     current: CurrentUserDep,
-    db: Annotated[Session, Depends(get_db)],
+    db: DbSessionDep,
 ) -> list[ApiToken]:
     statement = select(ApiToken).where(ApiToken.company_id == current.organization_id)
     if current.company_role not in {"owner", "admin"}:
@@ -121,7 +119,7 @@ def whoami(principal: ApiTokenPrincipalDep) -> ApiTokenWhoami:
 def revoke(
     token_id: str,
     current: CurrentUserDep,
-    db: Annotated[Session, Depends(get_db)],
+    db: DbSessionDep,
 ) -> dict:
     record = db.get(ApiToken, token_id)
     if record is None or record.company_id != current.organization_id:
