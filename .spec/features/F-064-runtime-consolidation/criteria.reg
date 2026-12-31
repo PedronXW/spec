@@ -1,0 +1,5 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	scanner unificado em repo_scanner	T-RUNTIME
+AC-002	U-001	preview unificado em preview.py	T-RUNTIME
+AC-003	U-002	imports/suite/baseline ok	T-RUNTIME
+AC-004	U-002	doc da feature cita ACs	T-RUNTIME
