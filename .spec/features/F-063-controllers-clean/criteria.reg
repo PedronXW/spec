@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	remover try/except redundante de rbac	T-CTRL2
+AC-002	U-001	excecoes de negocio continuam mapeadas	T-CTRL2
+AC-003	U-002	handlers globais 404/403	T-CTRL2
+AC-004	U-001	suite de fluxos principal verde	T-CTRL2
+AC-005	U-002	doc da feature cita ACs	T-CTRL2
