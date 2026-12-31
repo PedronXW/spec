@@ -1,0 +1,8 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_providers.py::test_openrouter_structured_output_and_payload tests/test_llm_providers.py::test_bedrock_structured_output -q	T-LLMP	proven	0fd5384	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_providers.py::test_fallback_to_next_provider tests/test_llm_providers.py::test_unknown_provider_falls_back -q	T-LLMP	proven	0fd5384	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_providers.py::test_openrouter_structured_output_and_payload tests/test_llm_providers.py::test_bedrock_structured_output -q	T-LLMP	proven	0fd5384	0
+AC-004	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_providers.py::test_openrouter_missing_key_raises tests/test_llm_providers.py::test_all_providers_fail -q	T-LLMP	proven	0fd5384	0
+AC-005	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_providers.py::test_stage_model_override -q	T-LLMP	proven	0fd5384	0
+AC-006	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_providers.py tests/test_llm_robustness.py -q	T-LLMP	proven	0fd5384	0
+AC-007	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_providers.py::test_docs_feature_cites_acs -q	T-LLMP	proven	0fd5384	0

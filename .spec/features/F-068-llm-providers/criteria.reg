@@ -1,0 +1,8 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	registry ollama/openrouter/openai/bedrock	T-LLMP
+AC-002	U-001	fallback por LLM_FALLBACK_PROVIDERS	T-LLMP
+AC-003	U-002	structured output por provider	T-LLMP
+AC-004	U-002	erros claros e fallback	T-LLMP
+AC-005	U-001	modelo por stage	T-LLMP
+AC-006	U-002	suite e testes de provider verdes	T-LLMP
+AC-007	U-001	README/env/doc atualizados	T-LLMP

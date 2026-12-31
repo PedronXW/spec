@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmada	boto3 e extra opcional bedrock
+A-002	A	confirmada	OpenAI suportado como provider compativel alem de OpenRouter
+A-003	A	confirmada	Langfuse nativo para HTTP/Bedrock fica para spec futura; aqui ha span OTel
