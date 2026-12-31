@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	app com no maximo 8 subdiretorios de primeira camada	T-STRUCT
+AC-002	U-001	pacotes antigos removidos	T-STRUCT
+AC-003	U-002	imports e suite funcionando	T-STRUCT
+AC-004	U-002	baseline de arquitetura regenerado	T-STRUCT
+AC-005	U-001	doc da feature cita ACs	T-STRUCT

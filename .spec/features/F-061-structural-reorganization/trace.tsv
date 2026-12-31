@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_structural_reorganization.py::test_app_has_few_top_level_dirs -q	T-STRUCT	proven	9da2e37	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_structural_reorganization.py::test_old_packages_are_gone -q	T-STRUCT	proven	9da2e37	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_structural_reorganization.py::test_moved_modules_import -q	T-STRUCT	proven	9da2e37	0
+AC-004	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_architecture_guardrails.py::test_existing_repo_passes_baseline -q	T-STRUCT	proven	9da2e37	0
+AC-005	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_structural_reorganization.py::test_docs_feature_cites_acs -q	T-STRUCT	proven	9da2e37	0
