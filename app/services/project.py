@@ -6,6 +6,7 @@ from app.config.settings import Settings, get_settings
 from app.db.models import User
 from app.domain.capabilities import merged_capabilities, normalize_capabilities
 from app.domain.enums import ProjectRole
+from app.projects.scanner import ScanError as ScanError
 from app.projects.scanner import scan_repo
 from app.repositories.project import ProjectRepository
 from app.repositories.review_type import ReviewTypeRepository

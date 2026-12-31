@@ -1,9 +1,6 @@
 """Rotas de API tokens (org/projeto/usuário)."""
 
-
 from fastapi import APIRouter, HTTPException, status
-from sqlalchemy import select
-from sqlalchemy.orm import Session
 
 from app.api.deps import ApiTokenPrincipalDep, CurrentUserDep, DbSessionDep
 from app.api.schemas import (
@@ -12,55 +9,11 @@ from app.api.schemas import (
     ApiTokenOut,
     ApiTokenWhoami,
 )
-from app.db.models import ApiToken, Project
-from app.repositories.project import ProjectRepository
-from app.tokens.service import TokenError, create_token, revoke_token
+from app.services import token as token_service
+from app.services.token import TokenAccessError
+from app.tokens.service import TokenError
 
 router = APIRouter(prefix="/tokens", tags=["tokens"])
-
-
-def _authorize_create(
-    db: Session, current: CurrentUserDep, payload: ApiTokenCreate
-) -> tuple[str, str | None]:
-    if payload.owner_type == "user":
-        if payload.owner_id != current.id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN, detail="permissão insuficiente"
-            )
-        return current.organization_id, current.workspace_id
-
-    if payload.owner_type == "org":
-        if payload.owner_id != current.organization_id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN, detail="permissão insuficiente"
-            )
-        if current.company_role not in {"owner", "admin"}:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN, detail="permissão insuficiente"
-            )
-        return current.organization_id, current.workspace_id
-
-    if payload.owner_type == "project":
-        project = db.get(Project, payload.owner_id)
-        tenant = (
-            (project.organization_id or project.company_id) if project else None
-        )
-        if project is None or tenant != current.organization_id:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail="projeto não encontrado"
-            )
-        if current.company_role not in {"owner", "admin"}:
-            membership = ProjectRepository(db).get_membership(project.id, current.id)
-            if membership is None or membership.role not in {"owner", "admin"}:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="permissão insuficiente",
-                )
-        return current.organization_id, project.workspace_id
-
-    raise HTTPException(
-        status_code=status.HTTP_400_BAD_REQUEST, detail="owner_type inválido"
-    )
 
 
 @router.post("", response_model=ApiTokenCreated)
@@ -69,18 +22,20 @@ def create(
     current: CurrentUserDep,
     db: DbSessionDep,
 ) -> ApiTokenCreated:
-    company_id, workspace_id = _authorize_create(db, current, payload)
     try:
-        record, plaintext = create_token(
-            db,
-            company_id=company_id,
-            workspace_id=workspace_id,
-            owner_type=payload.owner_type,
-            owner_id=payload.owner_id,
-            scopes=payload.scopes,
-            name=payload.name,
-            expires_in_days=payload.expires_in_days,
+        record, plaintext = token_service.create(db, current, payload)
+    except TokenAccessError as exc:
+        detail = str(exc)
+        code = (
+            status.HTTP_400_BAD_REQUEST
+            if detail == "owner_type inválido"
+            else status.HTTP_403_FORBIDDEN
         )
+        raise HTTPException(status_code=code, detail=detail) from None
+    except LookupError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+        ) from None
     except TokenError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
@@ -93,14 +48,8 @@ def create(
 def list_tokens(
     current: CurrentUserDep,
     db: DbSessionDep,
-) -> list[ApiToken]:
-    statement = select(ApiToken).where(ApiToken.company_id == current.organization_id)
-    if current.company_role not in {"owner", "admin"}:
-        statement = statement.where(
-            ApiToken.owner_type == "user", ApiToken.owner_id == current.id
-        )
-    rows = db.execute(statement.order_by(ApiToken.created_at)).scalars().all()
-    return list(rows)
+) -> list[ApiTokenOut]:
+    return token_service.list_for_current(db, current)
 
 
 @router.get("/whoami", response_model=ApiTokenWhoami)
@@ -121,17 +70,14 @@ def revoke(
     current: CurrentUserDep,
     db: DbSessionDep,
 ) -> dict:
-    record = db.get(ApiToken, token_id)
-    if record is None or record.company_id != current.organization_id:
+    try:
+        token_service.revoke(db, current, token_id)
+    except TokenAccessError as exc:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="token não encontrado"
-        )
-    allowed = current.company_role in {"owner", "admin"} or (
-        record.owner_type == "user" and record.owner_id == current.id
-    )
-    if not allowed:
+            status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
+        ) from None
+    except LookupError as exc:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="permissão insuficiente"
-        )
-    revoke_token(db, record)
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+        ) from None
     return {"status": "revoked"}

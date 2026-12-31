@@ -47,3 +47,16 @@ class TokenRepository:
 
     def refresh(self, record: ApiToken) -> None:
         self.db.refresh(record)
+
+    def list_for_company(
+        self, company_id: str, user_id: str, is_admin: bool
+    ) -> list[ApiToken]:
+        statement = select(ApiToken).where(ApiToken.company_id == company_id)
+        if not is_admin:
+            statement = statement.where(
+                ApiToken.owner_type == "user", ApiToken.owner_id == user_id
+            )
+        return list(self.db.scalars(statement.order_by(ApiToken.created_at)).all())
+
+    def get(self, token_id: str) -> ApiToken | None:
+        return self.db.get(ApiToken, token_id)

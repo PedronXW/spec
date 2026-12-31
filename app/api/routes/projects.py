@@ -16,11 +16,11 @@ from app.api.schemas import (
     ScanResultOut,
 )
 from app.domain.capabilities import InvalidCapabilitiesError
-from app.projects.scanner import ScanError
 from app.services.errors import DuplicateMembershipError
 from app.services.project import (
     InvalidReviewSlugsError,
     RepoCreationError,
+    ScanError,
     add_project_member,
     create_project,
     delete_project,

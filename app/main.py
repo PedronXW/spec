@@ -4,8 +4,9 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from importlib.metadata import version
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.api.deps import CurrentUserDep
 from app.api.routes import (
@@ -22,6 +23,7 @@ from app.api.routes import (
 from app.config.settings import get_settings
 from app.db.session import Base, engine, ensure_postgres_columns
 from app.integrations.telemetry import setup_telemetry, shutdown_telemetry
+from app.services.rbac import NotFound, PermissionDenied
 
 
 @asynccontextmanager
@@ -46,6 +48,18 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.exception_handler(NotFound)
+    def _not_found(_request: Request, _exc: NotFound) -> JSONResponse:
+        return JSONResponse(status_code=404, content={"detail": "não encontrado"})
+
+    @app.exception_handler(PermissionDenied)
+    def _permission_denied(
+        _request: Request, _exc: PermissionDenied
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=403, content={"detail": "permissão insuficiente"}
+        )
 
     @app.get("/health")
     def health() -> dict[str, str]:
