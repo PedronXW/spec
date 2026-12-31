@@ -1,0 +1,4 @@
+#id	tipo	status	texto
+A-001	A	confirmada	Langfuse SDK continua como backend OTLP; nao trocamos de backend
+A-002	A	confirmada	Nenhum contrato publico da API muda
+A-003	A	confirmada	Unificacao LLMService/ModelGateway fica para spec seguinte

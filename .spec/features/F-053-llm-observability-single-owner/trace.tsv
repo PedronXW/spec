@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_observability.py::test_ensure_langfuse_client_is_idempotent_and_uses_settings tests/test_llm_observability.py::test_ensure_langfuse_client_retries_after_sdk_failure -q	T-OBS	proven	14d09e5	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_observability.py::test_llm_callbacks_initialize_client_before_handler -q	T-OBS	proven	14d09e5	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_observability.py::test_callback_before_setup_does_not_create_env_client -q	T-OBS	proven	14d09e5	0
+AC-004	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_observability.py::test_shutdown_telemetry_single_owner_and_reset tests/test_llm_observability.py::test_shutdown_telemetry_clears_client_when_shutdown_raises -q	T-OBS	proven	14d09e5	0
+AC-005	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_llm_observability.py::test_docs_feature_cites_acs -q	T-OBS	proven	14d09e5	0

@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	ensure_langfuse_client idempotente cria a partir de Settings e retorna None sem telemetria/chaves	T-OBS
+AC-002	U-002	LLMService inicializa o client da telemetria antes do CallbackHandler e passa public_key	T-OBS
+AC-003	U-001	callback antes do setup nao registra client por env; Settings vence no resource manager unico	T-OBS
+AC-004	U-001	shutdown_telemetry mantem dono unico e testes resetam LangfuseResourceManager	T-OBS
+AC-005	U-002	doc da feature cita todos os ACs	T-OBS
