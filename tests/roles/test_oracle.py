@@ -42,7 +42,7 @@ def test_pack_from_state():
 def test_policies():
     pack = expectation_from_state(_state())
     assert pack.policies["capabilities"]["autonomous"] is False
-    assert pack.policies["capabilities"]["assembly"] is True
+    assert pack.policies["capabilities"]["assist"] is True
     assert pack.policies["artifact_language"] == "pt"
     assert pack.policies["require_spec_approval"] is True
     assert pack.policies["merge_policy"] == "manual"

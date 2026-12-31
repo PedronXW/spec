@@ -22,8 +22,8 @@ entregas verificáveis, com dois modos que compartilham o mesmo núcleo:
 - **Company Workspace (entrega autônoma):** a empresa configura políticas
   (docs, testes, revisão, segurança, ambiente) e recebe um PR com evidência
   auditável para revisão humana.
-- **Developer Assist (pareado):** o dev usa o **Reviewer** e as ferramentas do
-  **Toolsmith** no PR/CLI/IDE, guiado pelo padrão da empresa, sem autonomia total.
+- **Developer Assist (pareado):** o dev usa o **Reviewer** no PR/CLI/IDE,
+  guiado pelo padrão da empresa, sem autonomia total.
 
 > **Princípio:** o agente de código é commodity; a camada durável é a de
 > **verificação, evidência e governança**. Plugue o agente que você já usa.
@@ -38,12 +38,10 @@ qualidade**. O frontend web foi removido.
 **Validado**
 - Suíte completa de testes (pytest) verde; `ruff` limpo.
 - Constituição do produto com scans executáveis (`specs constitution scan`).
-- Fluxos in-process reais: FastAPI, DB, event store, delivery API, assembleia,
-  tokens, SCIM, billing.
+- Fluxos in-process reais: FastAPI, DB, event store, delivery API, tokens e SCIM.
 
 **Ainda não validado (depende de credenciais/ambiente)**
-- GitHub App em PR real, Stripe test mode/webhooks, Supabase hospedado,
-  WorkOS/OIDC real, chamadas reais a OpenRouter/OpenAI/Bedrock.
+- Supabase hospedado e chamadas reais a OpenRouter/OpenAI/Bedrock.
 - Wiring completo dos novos papéis no worker legado (demand → PR real).
 - Deploy/UAT/pilotos e carga/segurança.
 
@@ -59,7 +57,7 @@ Demanda + políticas da empresa
         │
         ▼
 ┌───────────────┐   ┌───────────────┐   ┌───────────────┐
-│ Spec (Oracle) │──▶│ Planner       │──▶│ Toolsmith     │
+│ Spec (Oracle) │──▶│ Planner       │──▶│ Reviewer LLM  │
 └───────────────┘   └───────────────┘   └───────────────┘
         │                   │                   │
         ▼                   ▼                   ▼
@@ -69,37 +67,29 @@ Demanda + políticas da empresa
 └───────────────┘   └───────────────┘   └───────────────┘
         │
         ▼
-┌───────────────┐   ┌───────────────┐
-│ Council       │──▶│ Humano revisa │──▶ merge
-│ (5 papéis)    │   │ e faz merge   │
-└───────────────┘   └───────────────┘
+┌───────────────┐
+│ Humano revisa │──▶ merge
+│ e faz merge   │
+└───────────────┘
 ```
 
 **Papéis**
 - **Oracle/Spec:** `ExpectationPack` (ACs, DoD, contratos, políticas).
-- **Planner:** `PlanDAG` (tarefas, dependências, ferramenta).
-- **Toolsmith:** registry/templates de ferramentas (docs/testes).
-- **Executor:** aplica artefatos em árvore segura.
-- **Reviewer:** determinístico + LLM em marcos; `ReviewVerdict`.
-- **Ledger:** event store append-only, replay, evidence.
-- **Council:** 5 votantes, quórum ≥3, maioria, veto `critical/high`,
-  até 2 correções/3 assembleias; termina em `approved_for_dev_review` ou
-  `needs_human_decision`.
-- **Humano:** aprova/rejeita/autoriza ciclos; **merge sempre humano**.
+- **Planner (Morpheus):** `PlanDAG` (tarefas, dependências, ferramenta).
+- **Executor (Neo):** aplica artefatos em árvore segura.
+- **Reviewer (Smith):** determinístico + LLM em marcos; `ReviewVerdict`.
+- **Ledger (Merovingian):** event store append-only, replay, evidence.
+- **Humano:** aprova/rejeita e faz o merge; **merge sempre humano**.
 
 **Módulos**
 ```
 app/
   contracts/      # contratos versionados (Pydantic)
   events/         # ledger append-only + replay + evidence
-  roles/          # oracle, morpheus, neo, smith, smith_llm, assembly, human_gate, orchestrator
-  architect/      # registry, tools (docs/tests), assist, factory
-  auth/           # Supabase, OIDC, WorkOS
+  roles/          # oracle, morpheus, neo, smith, smith_llm, orchestrator
+  auth/           # local e Supabase
   tokens/         # API tokens org/projeto/usuário
-  billing/        # planos, créditos/uso, Stripe webhook/checkout
   scim/           # provisionamento SCIM
-  integrations/   # GitHub App, Slack, Kanban
-  eval/           # eval/replay
   api/            # rotas FastAPI
   pipeline/       # pipeline legado (analyze/test/implement/verify)
   runner/         # sandbox Docker, serviços, git
@@ -181,9 +171,6 @@ Documentação interativa: `http://localhost:8000/docs`.
 - `GET/POST /scim/v2/Users`, `DELETE /scim/v2/Users/{id}` (token de org com
   escopo `scim:users` ou `admin`).
 
-> Billing (Stripe), GitHub webhook, Slack e Kanban existem como **serviços/
-> adapters**; a exposição via rotas/webhooks dedicados ainda será ligada.
-
 ---
 
 ## CLI
@@ -229,10 +216,10 @@ tem 12 regras com scans executáveis.
 
 - Multi-tenant `Organization → Workspace → Project`, RBAC por membership.
 - Headers `X-Org-Id`/`X-Workspace-Id` validados contra memberships.
-- Tokens com hash/escopo/expiração; least privilege no GitHub App.
+- Tokens com hash/escopo/expiração; least privilege no GitHub token.
 - Sandbox sem rede por padrão; path traversal bloqueado; segredos fora do código.
 - **Sem merge automático**; gate humano final.
-- Caminho enterprise: Supabase/OIDC/WorkOS SSO, SCIM, self-host/VPC, auditoria.
+- Caminho enterprise: Supabase SSO, SCIM, self-host/VPC, auditoria.
 
 ---
 
@@ -244,9 +231,7 @@ tem 12 regras com scans executáveis.
 | Auth | `AUTH_PROVIDER` (`local`/`supabase`), `SUPABASE_JWT_SECRET`/`SUPABASE_JWKS_URL` |
 | LLM | `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_FALLBACK_PROVIDERS`, `LLM_MODEL_<STAGE>` |
 | Providers | `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `BEDROCK_REGION` |
-| GitHub | `GITHUB_TOKEN`, `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET` |
-| Stripe | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` |
-| WorkOS | `WORKOS_CLIENT_ID`, `WORKOS_CLIENT_SECRET`, `WORKOS_REDIRECT_URI` |
+| GitHub | `GITHUB_TOKEN`, `GITHUB_API_URL`, `GITHUB_PROVIDER` |
 | Verify | `VERIFY_SERVICES`, `VERIFY_BUILD`, `VERIFY_SMOKE`, `VERIFY_MIN_COVERAGE` |
 
 Veja `.env.example` para a lista completa.
@@ -270,20 +255,19 @@ O CI em `.github/workflows/ci.yml` roda `scripts/quality.sh`.
 
 ## Roadmap
 
-1. Ligar os papéis do Council ao worker/PR legado (fluxo demand → PR real).
-2. Validação real com credenciais (GitHub/Stripe/Supabase/IdPs/providers) via
+1. Ligar os papéis restantes ao worker/PR legado (fluxo demand → PR real).
+2. Validação real com credenciais (GitHub/Supabase/providers) via
    `scripts/real_gate.py`.
 3. 3 design partners + benchmark público; primeiro pagante.
-4. Rotas/webhooks de billing e integrações (checkout/portal, Slack/Kanban).
-5. Self-host/VPC, SSO/SCIM enterprise, auditoria exportável.
-6. Frontend web (reconstruído depois, alinhado ao novo backend).
+4. Self-host/VPC, SSO/SCIM enterprise, auditoria exportável.
+5. Frontend web (reconstruído depois, alinhado ao novo backend).
 
 ---
 
 ## Estrutura do repositório
 
 ```
-app/               # backend (API, papéis, ledger, auth, billing, integrações)
+app/               # backend (API, papéis, ledger, auth, SCIM)
 tests/             # pytest (unit/integration/in-process E2E)
 scripts/           # qualidade, constituição, self-host, real gate
 docs/              # features e decisões

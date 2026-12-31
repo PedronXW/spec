@@ -1,14 +1,9 @@
-"""Gate de credenciais reais (F-058 operacional)."""
+"""Gate de credenciais reais (F-052 operacional)."""
 
 import os
 import sys
 
 REQUIRED = {
-    "GITHUB_APP_ID": ("GITHUB_APP_ID",),
-    "GITHUB_APP_PRIVATE_KEY": ("GITHUB_APP_PRIVATE_KEY",),
-    "GITHUB_WEBHOOK_SECRET": ("GITHUB_WEBHOOK_SECRET",),
-    "STRIPE_SECRET_KEY": ("STRIPE_SECRET_KEY",),
-    "STRIPE_WEBHOOK_SECRET": ("STRIPE_WEBHOOK_SECRET",),
     "SUPABASE": ("SUPABASE_JWT_SECRET", "SUPABASE_JWKS_URL"),
     "LLM_PROVIDER": ("OPENROUTER_API_KEY", "OPENAI_API_KEY"),
     "JWT_SECRET": ("JWT_SECRET",),

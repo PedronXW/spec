@@ -40,10 +40,6 @@ def _member_headers(owner):
 
 def test_ac001_review_type_modelo():
     """AC-001: modelo ReviewType com campos e schema."""
-    from app.domain.review import ReviewSeverity
-
-    assert ReviewSeverity.critical.value == "critical"
-
     owner = _owner()
     hdr = _auth_header(owner["access_token"])
     client.post("/review-types/seed", headers=hdr)

@@ -3,8 +3,6 @@
 DEFAULT_CAPABILITIES = {
     "autonomous": True,
     "assist": True,
-    "assembly": True,
-    "architect_tools": True,
     "audit_export": False,
 }
 

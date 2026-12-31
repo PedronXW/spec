@@ -36,10 +36,6 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     bedrock_region: str = ""
     bedrock_model: str = "amazon.nova-lite-v1:0"
-    stripe_secret_key: str = ""
-    workos_client_id: str = ""
-    workos_client_secret: str = ""
-    workos_redirect_uri: str = ""
     verify_install_target: bool = False
     verify_services: bool = False
     verify_build: bool = False
@@ -65,9 +61,6 @@ class Settings(BaseSettings):
     langfuse_host: str = "http://localhost:3000"
 
     github_token: str = ""
-    github_app_id: int = 0
-    github_app_private_key: str = ""
-    github_webhook_secret: str = ""
     github_api_url: str = "https://api.github.com"
     github_provider: str = "local"
     github_repos_private: bool = True

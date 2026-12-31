@@ -55,7 +55,7 @@ def test_update_and_validation(target_repo):
     assert updated.status_code == 200, updated.text
     assert updated.json()["capabilities"]["autonomous"] is False
     assert updated.json()["capabilities"]["audit_export"] is True
-    assert updated.json()["capabilities"]["assembly"] is True
+    assert updated.json()["capabilities"]["assist"] is True
 
     fetched = client.get(f"/projects/{project_id}/config", headers=_hdr(token))
     assert fetched.json()["capabilities"]["autonomous"] is False

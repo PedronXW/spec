@@ -11,11 +11,6 @@ SELFHOST = ROOT / "scripts" / "selfhost_check.py"
 DOCS = ROOT / "docs" / "self-host.md"
 
 FULL_ENV = {
-    "GITHUB_APP_ID": "1",
-    "GITHUB_APP_PRIVATE_KEY": "key",
-    "GITHUB_WEBHOOK_SECRET": "secret",
-    "STRIPE_SECRET_KEY": "sk",
-    "STRIPE_WEBHOOK_SECRET": "whsec",
     "SUPABASE_JWT_SECRET": "sup",
     "OPENROUTER_API_KEY": "or",
     "JWT_SECRET": "x" * 40,
@@ -37,7 +32,7 @@ def _run(script: Path, env: dict) -> subprocess.CompletedProcess:
 def test_real_gate():
     missing = _run(REAL_GATE, {})
     assert missing.returncode == 1
-    assert "GITHUB_APP_ID" in missing.stdout
+    assert "SUPABASE" in missing.stdout
     assert _run(REAL_GATE, FULL_ENV).returncode == 0
 
 

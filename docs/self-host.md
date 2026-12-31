@@ -5,7 +5,7 @@ Pré-requisitos:
 - `JWT_SECRET` forte (>=32 bytes, não `change-me`)
 - `DATABASE_URL` Postgres
 - `CORS_ORIGINS` explícito em https (sem localhost)
-- Credenciais reais para o gate final F-058 (GitHub App, Stripe, Supabase, provider LLM)
+- Credenciais reais para o gate final (Supabase e provider LLM)
 
 Execução:
 ```bash
