@@ -24,19 +24,6 @@ node_no_external	app/pipeline/nodes/verify.py	app.runner.sandbox
 node_no_external	app/pipeline/nodes/verify.py	app.runner.services
 node_no_external	app/pipeline/nodes/verify.py	os
 node_no_external	app/pipeline/nodes/verify.py	subprocess
-node_no_persistence	app/pipeline/nodes/classify.py	app.db.session
-node_no_persistence	app/pipeline/nodes/classify.py	app.repositories.project
-node_no_persistence	app/pipeline/nodes/implement.py	app.db.session
-node_no_persistence	app/pipeline/nodes/implement.py	app.repositories.project
-node_no_persistence	app/pipeline/nodes/knowledge.py	app.db.session
-node_no_persistence	app/pipeline/nodes/knowledge.py	app.repositories.project
-node_no_persistence	app/pipeline/nodes/knowledge.py	app.repositories.review_type
-node_no_persistence	app/pipeline/nodes/pr.py	app.db.session
-node_no_persistence	app/pipeline/nodes/pr.py	app.repositories.project
-node_no_persistence	app/pipeline/nodes/review_battery.py	app.db.session
-node_no_persistence	app/pipeline/nodes/review_battery.py	app.repositories.review_type
-node_no_persistence	app/pipeline/nodes/verify.py	app.db.session
-node_no_persistence	app/pipeline/nodes/verify.py	app.repositories.project
 orm_only_in_repositories	app/api/deps.py	app.db.models
 orm_only_in_repositories	app/auth/supabase.py	app.db.models
 orm_only_in_repositories	app/events/service.py	app.db.models
@@ -56,6 +43,7 @@ service_no_persistence	app/services/auth.py	app.db.models
 service_no_persistence	app/services/company.py	app.db.models
 service_no_persistence	app/services/demand.py	app.db.models
 service_no_persistence	app/services/event.py	app.db.models
+service_no_persistence	app/services/pipeline_data.py	app.db.uow
 service_no_persistence	app/services/preview.py	app.db.models
 service_no_persistence	app/services/project.py	app.db.models
 service_no_persistence	app/services/rbac.py	app.db.models

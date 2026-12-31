@@ -2,22 +2,22 @@
 
 from pydantic import ValidationError
 
-from app.db.session import SessionLocal
 from app.domain.enums import DemandStatus, DemandType
 from app.integrations.llm import LLMService, LLMUnavailableError
 from app.integrations.telemetry import get_tracer
 from app.pipeline.persistence import persist_status
 from app.pipeline.state import Classification, PipelineState
-from app.repositories.project import ProjectRepository
+from app.services.pipeline_data import project_info
 
 
 def _fallback_classification(state: PipelineState) -> Classification:
     """Fallback determinístico quando o LLM não está disponível."""
-    with SessionLocal() as db:
-        project = ProjectRepository(db).get_by_id(state.project_id)
-        project_name = project.name if project else state.project_id
-        project_type = project.type if project else DemandType.dev.value
-    return Classification(sector="geral", project=project_name, type=project_type)
+    info = project_info(state.project_id)
+    return Classification(
+        sector="geral",
+        project=info["name"] or state.project_id,
+        type=info["type"] or DemandType.dev.value,
+    )
 
 
 def classify(state: PipelineState) -> PipelineState:

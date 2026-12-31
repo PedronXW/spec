@@ -5,7 +5,6 @@ import re
 
 from pydantic import ValidationError
 
-from app.db.session import SessionLocal
 from app.domain.enums import DemandStatus
 from app.integrations.llm import LLMService, LLMUnavailableError
 from app.integrations.telemetry import get_tracer
@@ -14,8 +13,8 @@ from app.pipeline.persistence import persist_status
 from app.pipeline.sanitize import strip_code_fences
 from app.pipeline.state import Implementation, PipelineState
 from app.projects.context import build_repo_context, load_repo_files
-from app.repositories.project import ProjectRepository
 from app.runner.sandbox import LocalSandboxProvider
+from app.services.pipeline_data import project_info
 
 
 def _fallback_implementation(state: PipelineState) -> Implementation:
@@ -144,9 +143,7 @@ def _parse_implementation(
 
 
 def _repo_url(state: PipelineState) -> str | None:
-    with SessionLocal() as db:
-        project = ProjectRepository(db).get_by_id(state.project_id)
-        return project.repo_url if project else None
+    return project_info(state.project_id)["repo_url"]
 
 
 def implement(state: PipelineState, repair_error: str | None = None) -> PipelineState:

@@ -13,12 +13,10 @@ from pathlib import Path
 import yaml
 
 from app.config.settings import get_settings
-from app.db.session import SessionLocal
 from app.domain.enums import DemandStatus
 from app.integrations.telemetry import get_tracer
 from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState
-from app.repositories.project import ProjectRepository
 from app.runner.sandbox import DockerSandboxProvider, LocalSandboxProvider
 from app.runner.services import (
     ServiceStack,
@@ -26,6 +24,7 @@ from app.runner.services import (
     smoke_target,
     validate_compose,
 )
+from app.services.pipeline_data import project_info
 
 PYTEST_TIMEOUT = 120
 MAX_REPAIR_ATTEMPTS = 8
@@ -52,9 +51,7 @@ def _safe_env() -> dict[str, str]:
 
 
 def _repo_url(state: PipelineState) -> str | None:
-    with SessionLocal() as db:
-        project = ProjectRepository(db).get_by_id(state.project_id)
-        return project.repo_url if project else None
+    return project_info(state.project_id)["repo_url"]
 
 
 def _validation_errors(files: list[dict]) -> list[str]:

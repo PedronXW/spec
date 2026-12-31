@@ -1,56 +1,18 @@
 """Nó review_battery — executa os ReviewTypes via LLM e consolida veredito."""
 
 from app.config.settings import get_settings
-from app.db.session import SessionLocal
 from app.domain.enums import DemandStatus
 from app.integrations.llm import LLMService
 from app.integrations.telemetry import get_tracer
 from app.pipeline.conventions import language_policy, resolve_language
 from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState, ReviewResult
-from app.repositories.review_type import ReviewTypeRepository
+from app.services.pipeline_data import review_types as load_review_types
 
 
 def _selected_review_types(state: PipelineState) -> list[dict]:
     """Revisões ativas selecionadas pelo projeto (escopo da empresa), em ordem."""
-    with SessionLocal() as db:
-        repo = ReviewTypeRepository(db)
-        slugs = state.knowledge.get("review_slugs")
-        if slugs is None:
-            slugs = repo.list_slugs(state.company_id, enabled_only=True)
-        if state.kind == "code" and not slugs:
-            enabled = set(repo.list_slugs(state.company_id, enabled_only=True))
-            slugs = [
-                slug
-                for slug in ("security", "correctness", "tests", "quality")
-                if slug in enabled
-            ]
-        slugs = list(slugs)
-        rules = state.knowledge.get("rules") or {}
-        if state.kind == "code" and rules.get("requires_product_design_review"):
-            enabled = set(repo.list_slugs(state.company_id, enabled_only=True))
-            for slug in ("product", "design"):
-                if slug in enabled and slug not in slugs:
-                    slugs.append(slug)
-        types = repo.list_all(state.company_id)
-        by_slug = {rt.slug: rt for rt in types}
-        seen: set[str] = set()
-        selected: list[dict] = []
-        for s in slugs:
-            rt = by_slug.get(s)
-            if rt is not None and rt.enabled and s not in seen:
-                seen.add(s)
-                selected.append(
-                    {
-                        "slug": rt.slug,
-                        "name": rt.name,
-                        "prompt": rt.prompt,
-                        "blocking_severities": list(rt.blocking_severities or []),
-                        "model": rt.model,
-                        "temperature": rt.temperature,
-                    }
-                )
-        return selected
+    return load_review_types(state.company_id, state.kind, state.knowledge or {})
 
 
 def _build_context(state: PipelineState) -> str:

@@ -1,19 +1,16 @@
 """Nó pr — abre PR no GitHub com a mudança (implementação + testes)."""
 
 from app.config.settings import get_settings
-from app.db.session import SessionLocal
 from app.domain.enums import DemandStatus
 from app.integrations.telemetry import get_tracer
 from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState
-from app.repositories.project import ProjectRepository
 from app.runner.git_ops import get_git_provider
+from app.services.pipeline_data import project_info
 
 
 def _repo_url(state: PipelineState) -> str | None:
-    with SessionLocal() as db:
-        project = ProjectRepository(db).get_by_id(state.project_id)
-        return project.repo_url if project else None
+    return project_info(state.project_id)["repo_url"]
 
 
 def _files(state: PipelineState) -> list[dict]:
