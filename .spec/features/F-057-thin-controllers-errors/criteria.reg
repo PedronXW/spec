@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	rotas deliveries/events/tokens finas	T-CTRL
+AC-002	U-002	services preservam RBAC/contratos	T-CTRL
+AC-003	U-001	sem route_no_persistence/external no baseline	T-CTRL
+AC-004	U-002	suite de deliveries/events/tokens verde	T-CTRL
+AC-005	U-002	doc da feature cita ACs	T-CTRL
