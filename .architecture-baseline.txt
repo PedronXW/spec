@@ -1,25 +1,7 @@
 # rule	path	module
-node_no_external	app/pipeline/nodes/analyze.py	app.integrations.llm
-node_no_external	app/pipeline/nodes/analyze.py	app.integrations.telemetry
-node_no_external	app/pipeline/nodes/classify.py	app.integrations.llm
-node_no_external	app/pipeline/nodes/classify.py	app.integrations.telemetry
-node_no_external	app/pipeline/nodes/implement.py	app.integrations.llm
-node_no_external	app/pipeline/nodes/implement.py	app.integrations.telemetry
 node_no_external	app/pipeline/nodes/implement.py	app.projects.context
 node_no_external	app/pipeline/nodes/implement.py	app.runner.sandbox
-node_no_external	app/pipeline/nodes/knowledge.py	app.integrations.telemetry
-node_no_external	app/pipeline/nodes/pr.py	app.integrations.telemetry
 node_no_external	app/pipeline/nodes/pr.py	app.runner.git_ops
-node_no_external	app/pipeline/nodes/review_battery.py	app.integrations.llm
-node_no_external	app/pipeline/nodes/review_battery.py	app.integrations.telemetry
-node_no_external	app/pipeline/nodes/spec_review.py	app.integrations.llm
-node_no_external	app/pipeline/nodes/spec_review.py	app.integrations.telemetry
-node_no_external	app/pipeline/nodes/test_author.py	app.integrations.llm
-node_no_external	app/pipeline/nodes/test_author.py	app.integrations.telemetry
-node_no_external	app/pipeline/nodes/test_red.py	app.integrations.telemetry
-node_no_external	app/pipeline/nodes/test_review.py	app.integrations.llm
-node_no_external	app/pipeline/nodes/test_review.py	app.integrations.telemetry
-node_no_external	app/pipeline/nodes/verify.py	app.integrations.telemetry
 node_no_external	app/pipeline/nodes/verify.py	app.runner.sandbox
 node_no_external	app/pipeline/nodes/verify.py	app.runner.services
 node_no_external	app/pipeline/nodes/verify.py	os

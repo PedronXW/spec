@@ -14,7 +14,6 @@ import yaml
 
 from app.config.settings import get_settings
 from app.domain.enums import DemandStatus
-from app.integrations.telemetry import get_tracer
 from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState
 from app.runner.sandbox import DockerSandboxProvider, LocalSandboxProvider
@@ -24,6 +23,7 @@ from app.runner.services import (
     smoke_target,
     validate_compose,
 )
+from app.services.observability import get_tracer
 from app.services.pipeline_data import project_info
 
 PYTEST_TIMEOUT = 120

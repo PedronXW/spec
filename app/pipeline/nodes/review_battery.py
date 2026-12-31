@@ -2,11 +2,11 @@
 
 from app.config.settings import get_settings
 from app.domain.enums import DemandStatus
-from app.integrations.llm import LLMService
-from app.integrations.telemetry import get_tracer
 from app.pipeline.conventions import language_policy, resolve_language
 from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState, ReviewResult
+from app.services.llm import LLMService
+from app.services.observability import get_tracer
 from app.services.pipeline_data import review_types as load_review_types
 
 

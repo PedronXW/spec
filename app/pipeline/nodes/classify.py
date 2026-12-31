@@ -3,10 +3,10 @@
 from pydantic import ValidationError
 
 from app.domain.enums import DemandStatus, DemandType
-from app.integrations.llm import LLMService, LLMUnavailableError
-from app.integrations.telemetry import get_tracer
 from app.pipeline.persistence import persist_status
 from app.pipeline.state import Classification, PipelineState
+from app.services.llm import LLMService, LLMUnavailableError
+from app.services.observability import get_tracer
 from app.services.pipeline_data import project_info
 
 

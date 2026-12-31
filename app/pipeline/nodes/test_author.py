@@ -8,12 +8,12 @@ from pathlib import Path
 from pydantic import BaseModel, ValidationError
 
 from app.domain.enums import DemandStatus
-from app.integrations.llm import LLMService, LLMUnavailableError
-from app.integrations.telemetry import get_tracer
 from app.pipeline.conventions import canonical_sections, language_policy, resolve_language
 from app.pipeline.persistence import persist_status
 from app.pipeline.sanitize import strip_code_fences
 from app.pipeline.state import PipelineState, Tests
+from app.services.llm import LLMService, LLMUnavailableError
+from app.services.observability import get_tracer
 
 DRAFT_ATTEMPTS = 2
 

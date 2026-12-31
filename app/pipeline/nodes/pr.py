@@ -2,10 +2,10 @@
 
 from app.config.settings import get_settings
 from app.domain.enums import DemandStatus
-from app.integrations.telemetry import get_tracer
 from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState
 from app.runner.git_ops import get_git_provider
+from app.services.observability import get_tracer
 from app.services.pipeline_data import project_info
 
 

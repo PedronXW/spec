@@ -1,9 +1,9 @@
 """Nó knowledge — injeta índice do scan + review_slugs + regras do tipo."""
 
 from app.domain.enums import DemandStatus, DemandType
-from app.integrations.telemetry import get_tracer
 from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState
+from app.services.observability import get_tracer
 from app.services.pipeline_data import load_knowledge
 
 
