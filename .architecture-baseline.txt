@@ -20,8 +20,6 @@ orm_only_in_repositories	app/services/review_type.py	app.db.models
 orm_only_in_repositories	app/services/scim.py	app.db.models
 orm_only_in_repositories	app/services/token.py	app.db.models
 orm_only_in_repositories	app/services/token_store.py	app.db.models
-service_no_external	app/services/gateway.py	boto3
-service_no_external	app/services/gateway.py	httpx
 service_no_persistence	app/services/auth.py	app.db.models
 service_no_persistence	app/services/company.py	app.db.models
 service_no_persistence	app/services/demand.py	app.db.models

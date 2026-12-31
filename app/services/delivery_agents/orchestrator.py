@@ -8,7 +8,7 @@ from app.pipeline.state import PipelineState
 from app.services.delivery_agents.morpheus import plan_from_expectation
 from app.services.delivery_agents.neo import apply_artifacts
 from app.services.delivery_agents.oracle import expectation_from_state
-from app.services.delivery_agents.smith_llm import review_artifacts
+from app.services.delivery_agents.smith import smith_review
 
 
 class OrchestratorError(Exception):
@@ -26,7 +26,6 @@ class DeliveryResult:
 def run_delivery(
     state: PipelineState,
     root: Path,
-    gateway=None,
 ) -> DeliveryResult:
     expectation = expectation_from_state(state)
     test_plan = (state.spec or {}).get("test_plan") or []
@@ -36,12 +35,7 @@ def run_delivery(
     if not artifacts:
         raise OrchestratorError("implementação ausente")
 
-    verdict = review_artifacts(
-        artifacts,
-        gateway,
-        allowed_paths=state.target_files or None,
-        stage="review",
-    )
+    verdict = smith_review(artifacts, allowed_paths=state.target_files or None)
     if verdict.status != "approved":
         return DeliveryResult(
             expectation=expectation, plan=plan, verdict=verdict, applied=[]
