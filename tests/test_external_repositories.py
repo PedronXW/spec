@@ -8,17 +8,12 @@ EXTERNAL = ROOT / "app" / "repositories" / "external"
 
 
 def test_external_repositories_exist():
-    for name in ("git.py", "scanner.py", "preview.py", "queue.py"):
+    for name in ("git.py", "repo_scanner.py", "preview.py", "queue.py"):
         assert (EXTERNAL / name).is_file(), name
 
 
-def test_services_do_not_import_adapters_directly():
-    forbidden = (
-        "app.repositories.external.repo_scanner",
-        "app.repositories.external.git_ops",
-        "app.repositories.external.preview_local",
-        "app.jobs.tasks",
-    )
+def test_services_do_not_import_jobs_or_pipeline_nodes():
+    forbidden = ("app.jobs.tasks", "app.pipeline.nodes")
     for path in SERVICES.glob("*.py"):
         text = path.read_text(encoding="utf-8")
         for module in forbidden:

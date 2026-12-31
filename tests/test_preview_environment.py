@@ -57,8 +57,7 @@ def _set_status(demand_id, status):
 
 def test_ac001_preview_provider_abc_e_local():
     """AC-001: PreviewProvider ABC + LocalPreviewProvider."""
-    from app.repositories.external.preview_base import PreviewProvider
-    from app.repositories.external.preview_local import LocalPreviewProvider
+    from app.repositories.external.preview import LocalPreviewProvider, PreviewProvider
 
     assert issubclass(LocalPreviewProvider, PreviewProvider)
 

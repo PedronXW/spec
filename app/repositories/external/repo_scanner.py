@@ -187,3 +187,8 @@ def default_project_config_types() -> dict:
         "ml": {"requires_product_design_review": False},
         "data_engineering": {"requires_product_design_review": False},
     }
+
+
+class RepoScannerRepository:
+    def scan(self, repo_url: str) -> ScanResult:
+        return scan_repo(repo_url)
