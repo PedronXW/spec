@@ -1,6 +1,6 @@
 <div align="center">
 
-# Demand Pipeline
+# Demand Pipeline - Projeto Público Em Desenvolvimento
 
 **Entrega de software com IA com prova e governança.**
 
