@@ -5,10 +5,9 @@
 **Entrega de software com IA com prova e governança.**
 
 Uma demanda entra. A plataforma gera spec, testes, execução verificada e um
-**evidence pack auditável**. Um conselho de revisão decide; o humano faz o merge.
-Sem merge automático, sem “caixa-preta”.
+**evidence pack auditável**. A revisão é registrada; o merge continua humano.
 
-[Arquitetura](#arquitetura) · [Começar](#começando) · [API](#api) · [CLI](#cli) · [Qualidade](#qualidade) · [Status](#status-e-limitações)
+[Arquitetura](#arquitetura) · [Começar](#começando) · [API](#api) · [CLI](#cli) · [Qualidade](#qualidade) · [Segurança](#segurança-e-tenancy)
 
 </div>
 
@@ -17,36 +16,31 @@ Sem merge automático, sem “caixa-preta”.
 ## O que é
 
 **Demand Pipeline** é uma plataforma multi-tenant para transformar demandas em
-entregas verificáveis, com dois modos que compartilham o mesmo núcleo:
+entregas verificáveis:
 
-- **Company Workspace (entrega autônoma):** a empresa configura políticas
-  (docs, testes, revisão, segurança, ambiente) e recebe um PR com evidência
-  auditável para revisão humana.
-- **Developer Assist (pareado):** o dev usa o **Reviewer** no PR/CLI/IDE,
-  guiado pelo padrão da empresa, sem autonomia total.
+- **Company Workspace:** a empresa configura políticas (docs, testes, revisão,
+  segurança e ambiente) e recebe um PR com evidência auditável para revisão.
+- **Developer Assist:** o dev usa o Reviewer no PR/CLI/IDE, guiado pelo padrão
+  da empresa.
+- **Evidence Pack:** eventos append-only, artefatos, veredito, hash e metadados
+  de execução.
 
 > **Princípio:** o agente de código é commodity; a camada durável é a de
-> **verificação, evidência e governança**. Plugue o agente que você já usa.
+> **verificação, evidência e governança**.
 
 ---
 
-## Status e limitações
+## Status
 
-Este repositório contém o **backend, CLI, extensão VS Code e automação de
-qualidade**. O frontend web foi removido.
+Este repositório contém o **backend, CLI e extensão VS Code**. O frontend web foi
+removido.
 
 **Validado**
-- Suíte completa de testes (pytest) verde; `ruff` limpo.
+- Suíte completa de testes (`pytest`) e `ruff`.
+- Guardrails de arquitetura (`scripts/architecture_check.py`).
 - Constituição do produto com scans executáveis (`specs constitution scan`).
-- Fluxos in-process reais: FastAPI, DB, event store, delivery API, tokens e SCIM.
-
-**Ainda não validado (depende de credenciais/ambiente)**
-- Supabase hospedado e chamadas reais a OpenRouter/OpenAI/Bedrock.
-- Wiring completo dos novos papéis no worker legado (demand → PR real).
-- Deploy/UAT/pilotos e carga/segurança.
-
-O gate `scripts/real_gate.py` falha de propósito até as credenciais reais
-existirem.
+- Fluxos in-process: FastAPI, DB, event store, delivery API, auth, tenancy,
+  tokens e SCIM.
 
 ---
 
@@ -57,48 +51,42 @@ Demanda + políticas da empresa
         │
         ▼
 ┌───────────────┐   ┌───────────────┐   ┌───────────────┐
-│ Spec (Oracle) │──▶│ Planner       │──▶│ Reviewer LLM  │
+│ Spec (Oracle) │──▶│ Planner       │──▶│ Executor      │
 └───────────────┘   └───────────────┘   └───────────────┘
         │                   │                   │
         ▼                   ▼                   ▼
 ┌───────────────┐   ┌───────────────┐   ┌───────────────┐
-│ Reviewer      │◀─▶│ Executor      │──▶│ Ledger        │
-│ (Smith)       │   │ (Neo)         │   │ (eventos)     │
+│ Reviewer      │◀─▶│ Ledger        │──▶│ Humano        │
+│ (Smith/LLM)   │   │ (eventos)     │   │ revisa/merge  │
 └───────────────┘   └───────────────┘   └───────────────┘
-        │
-        ▼
-┌───────────────┐
-│ Humano revisa │──▶ merge
-│ e faz merge   │
-└───────────────┘
 ```
 
-**Papéis**
-- **Oracle/Spec:** `ExpectationPack` (ACs, DoD, contratos, políticas).
-- **Planner (Morpheus):** `PlanDAG` (tarefas, dependências, ferramenta).
-- **Executor (Neo):** aplica artefatos em árvore segura.
-- **Reviewer (Smith):** determinístico + LLM em marcos; `ReviewVerdict`.
-- **Ledger (Merovingian):** event store append-only, replay, evidence.
-- **Humano:** aprova/rejeita e faz o merge; **merge sempre humano**.
+**Camadas**
+- **api:** controllers FastAPI, schemas e dependências de auth/tenant.
+- **services:** casos de uso, RBAC, delivery agents e dados do pipeline.
+- **repositories:** persistência SQLAlchemy e adapters externos (LLM, git,
+  sandbox, scanner, preview, fila, telemetry).
+- **domain:** contratos versionados, enums e regras puras.
+- **db:** models, sessão, UnitOfWork e checkpointer.
+- **pipeline:** grafo LangGraph, estado e nodes.
+- **jobs:** tasks Celery.
+- **cli:** cliente HTTP da plataforma.
 
 **Módulos**
 ```
 app/
-  contracts/      # contratos versionados (Pydantic)
-  events/         # ledger append-only + replay + evidence
-  roles/          # oracle, morpheus, neo, smith, smith_llm, orchestrator
-  auth/           # local e Supabase
-  tokens/         # API tokens org/projeto/usuário
-  scim/           # provisionamento SCIM
   api/            # rotas FastAPI
-  pipeline/       # pipeline legado (analyze/test/implement/verify)
-  runner/         # sandbox Docker, serviços, git
-  db/             # modelos/sessão/reset
+  services/       # casos de uso + delivery_agents
+  repositories/   # persistência + external adapters
+  domain/         # contratos/enums/regras
+  db/             # models/sessão/uow/checkpoint
+  pipeline/       # grafo + nodes
+  jobs/           # Celery
+  cli/            # CLI
 ```
 
-**Infra:** FastAPI + workers Celery + Postgres + Redis + object storage +
-sandbox Docker + OpenTelemetry/Langfuse. Model gateway multi-provider
-(OpenRouter/OpenAI/Bedrock; Ollama em dev).
+**Infra:** FastAPI + Celery + Postgres + Redis + sandbox Docker +
+OpenTelemetry/Langfuse. LLM via Ollama/provider compatível.
 
 ---
 
@@ -106,17 +94,18 @@ sandbox Docker + OpenTelemetry/Langfuse. Model gateway multi-provider
 
 ### Pré-requisitos
 - Python ≥ 3.12
-- Docker + Compose v2 (para infra e sandbox)
+- Docker + Compose v2 (infra e sandbox)
 - Ollama (dev) ou provider compatível
 
-### Opção A — Docker Compose (API + worker + infra)
+### Opção A — Docker Compose
 ```bash
-cp .env.example .env        # ajuste JWT_SECRET, GITHUB_TOKEN, etc.
+cp .env.example .env
 docker compose up -d --build
 curl -f http://localhost:8000/health
 ```
-Serviços: Postgres (`5433`), Redis (`6379`), Langfuse (`3000`), API (`8000`),
-worker. O Ollama roda no host e é alcançado via `host.docker.internal:11434`.
+
+Serviços: Postgres (`5433`), Redis (`6379`), Langfuse (`3000`), API (`8000`) e
+worker. O Ollama roda no host via `host.docker.internal:11434`.
 
 ### Opção B — Desenvolvimento local
 ```bash
@@ -132,14 +121,6 @@ uvicorn app.main:app --reload --port 8000
 celery -A app.jobs.celery_app.celery_app worker --loglevel=info --concurrency=1
 ```
 
-### Qualidade
-```bash
-pytest -q                     # suíte completa
-ruff check app tests scripts  # lint
-python scripts/architecture_check.py             # guardrails de camada
-PYTHON=.venv/bin/python bash scripts/quality.sh   # lint + testes + constituição + arquitetura
-```
-
 ---
 
 ## API
@@ -148,29 +129,35 @@ Documentação interativa: `http://localhost:8000/docs`.
 
 **Auth**
 - `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/change-password`
-  (modo local; retornam `409` se `AUTH_PROVIDER=supabase`).
-- `GET /users/me`.
+- `GET /users/me`
 
 **Tenancy/projetos**
-- `GET/POST /projects`, `GET/DELETE /projects/{id}`.
-- `GET/PUT /projects/{id}/config` (políticas, idioma, capabilities).
-- `POST /projects/{id}/scan`, membros do projeto.
+- `GET/POST /projects`, `GET/DELETE /projects/{id}`
+- `GET/PUT /projects/{id}/config`
+- `POST /projects/{id}/scan`
+- `GET/POST /projects/{id}/members`
 
-**Delivery (novos papéis)**
-- `POST /projects/{id}/deliveries` — roda Oracle→Planner→Reviewer→Executor,
+**Demandas**
+- `POST/GET /demands`, `GET /demands/{id}`
+- `POST /demands/{id}/start`
+- `POST /demands/{id}/spec/approve`
+- `POST /demands/{id}/preview/start`, `/preview/stop`
+- `POST /demands/{id}/review/start`, `/review/approve`, `/review/reject`
+
+**Delivery**
+- `POST /projects/{id}/deliveries` — roda Oracle → Planner → Reviewer → Executor,
   grava eventos e retorna expectation/plan/verdict/applied.
 
 **Eventos/evidência**
+- `POST /events`
 - `GET /projects/{id}/events?run_id=...`
 - `GET /projects/{id}/runs/{run}/evidence`
 
 **Tokens**
-- `POST/GET /tokens`, `GET /tokens/whoami`, `DELETE /tokens/{id}`.
-- Tokens por org/projeto/usuário, com hash, escopos e expiração.
+- `POST/GET /tokens`, `GET /tokens/whoami`, `DELETE /tokens/{id}`
 
 **SCIM**
-- `GET/POST /scim/v2/Users`, `DELETE /scim/v2/Users/{id}` (token de org com
-  escopo `scim:users` ou `admin`).
+- `GET/POST /scim/v2/Users`, `DELETE /scim/v2/Users/{id}`
 
 ---
 
@@ -181,6 +168,7 @@ python -m app.cli whoami --token "$DP_TOKEN" --base http://localhost:8000
 python -m app.cli events --project <project_id> --run <run_id>
 python -m app.cli evidence --project <project_id> --run <run_id>
 ```
+
 `DP_TOKEN` e `DP_BASE_URL` também podem vir do ambiente.
 
 ---
@@ -208,19 +196,19 @@ specs commit <feature> --approve
 ```
 
 Cada feature tem ACs provados por testes; o “pronto” é exit code, não opinião.
-A constituição do produto (`docs/constitution.md` + espelho `.spec/constitution.md`)
-tem 12 regras com scans executáveis.
 
 ---
 
 ## Segurança e tenancy
 
-- Multi-tenant `Organization → Workspace → Project`, RBAC por membership.
+- Multi-tenant `Organization → Workspace → Project`.
+- `Company` é alias de `Organization`; `company_id` é a coluna canônica de tenant.
+- RBAC por membership de organização/workspace/projeto.
 - Headers `X-Org-Id`/`X-Workspace-Id` validados contra memberships.
-- Tokens com hash/escopo/expiração; least privilege no GitHub token.
+- Tokens com hash, escopo e expiração.
 - Sandbox sem rede por padrão; path traversal bloqueado; segredos fora do código.
-- **Sem merge automático**; gate humano final.
-- Caminho enterprise: Supabase SSO, SCIM, self-host/VPC, auditoria.
+- **Sem merge automático**; o gate humano final permanece.
+- Supabase SSO e provisionamento SCIM.
 
 ---
 
@@ -230,7 +218,7 @@ tem 12 regras com scans executáveis.
 |---|---|
 | App | `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `CORS_ORIGINS`, `ARTIFACT_LANGUAGE` |
 | Auth | `AUTH_PROVIDER` (`local`/`supabase`), `SUPABASE_JWT_SECRET`/`SUPABASE_JWKS_URL` |
-| LLM | `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_FALLBACK_PROVIDERS`, `LLM_MODEL_<STAGE>` |
+| LLM | `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_FALLBACK_PROVIDERS` |
 | Providers | `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `BEDROCK_REGION` |
 | GitHub | `GITHUB_TOKEN`, `GITHUB_API_URL`, `GITHUB_PROVIDER` |
 | Verify | `VERIFY_SERVICES`, `VERIFY_BUILD`, `VERIFY_SMOKE`, `VERIFY_MIN_COVERAGE` |
@@ -251,27 +239,17 @@ for c in secrets logs provider_keys gate tenant sandbox data ops route_auth auth
 done
 ```
 
-O CI em `.github/workflows/ci.yml` roda `scripts/quality.sh`.
-
----
-
-## Roadmap
-
-1. Ligar os papéis restantes ao worker/PR legado (fluxo demand → PR real).
-2. Validação real com credenciais (GitHub/Supabase/providers) via
-   `scripts/real_gate.py`.
-3. 3 design partners + benchmark público; primeiro pagante.
-4. Self-host/VPC, SSO/SCIM enterprise, auditoria exportável.
-5. Frontend web (reconstruído depois, alinhado ao novo backend).
+O atalho `PYTHON=.venv/bin/python bash scripts/quality.sh` roda lint, testes,
+arquitetura e constituição. O CI em `.github/workflows/ci.yml` usa o mesmo script.
 
 ---
 
 ## Estrutura do repositório
 
 ```
-app/               # backend (API, papéis, ledger, auth, SCIM)
+app/               # backend (API, services, repositories, pipeline, jobs)
 tests/             # pytest (unit/integration/in-process E2E)
-scripts/           # qualidade, constituição, self-host, real gate
+scripts/           # qualidade, arquitetura, constituição e self-host
 docs/              # features e decisões
 .spec/             # fluxo spec-anchored
 vscode-extension/  # extensão fina (CLI)
@@ -279,9 +257,3 @@ docker/            # Dockerfiles auxiliares
 docker-compose.yaml
 Dockerfile
 ```
-
----
-
-## Licença
-
-Defina a licença antes de distribuir (ex.: MIT, Apache-2.0 ou proprietária).
