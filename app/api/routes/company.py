@@ -22,7 +22,7 @@ from app.services.company import (
     update_company,
     update_member_role,
 )
-from app.services.rbac import NotFound, PermissionDenied
+from app.services.rbac import PermissionDenied
 
 router = APIRouter(prefix="/company", tags=["company"])
 
@@ -32,10 +32,7 @@ def get_info(
     current: CurrentUserDep,
     db: DbSessionDep,
 ) -> dict:
-    try:
-        return get_company(db, current.user)
-    except (PermissionDenied, NotFound):
-        raise
+    return get_company(db, current.user)
 
 
 @router.put("", response_model=CompanyOut)
@@ -44,10 +41,7 @@ def update_info(
     current: CurrentUserDep,
     db: DbSessionDep,
 ) -> dict:
-    try:
-        return update_company(db, current.user, payload.name)
-    except (PermissionDenied, NotFound):
-        raise
+    return update_company(db, current.user, payload.name)
 
 
 @router.post("/members", response_model=UserOut)
@@ -90,8 +84,6 @@ def change_role(
 ) -> dict:
     try:
         return update_member_role(db, current.user, user_id, payload.company_role.value)
-    except (PermissionDenied, NotFound):
-        raise
     except CompanyRuleError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from None
 
@@ -104,7 +96,5 @@ def remove(
 ) -> dict:
     try:
         return remove_member(db, current.user, user_id)
-    except (PermissionDenied, NotFound):
-        raise
     except CompanyRuleError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from None

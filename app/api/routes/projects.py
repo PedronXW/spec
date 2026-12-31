@@ -30,7 +30,6 @@ from app.services.project import (
     scan_project,
     update_project_config,
 )
-from app.services.rbac import NotFound, PermissionDenied
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
@@ -52,8 +51,6 @@ def create(
             organization_id=current.organization_id,
             workspace_id=current.workspace_id,
         )
-    except PermissionDenied:
-        raise
     except RepoCreationError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from None
 
@@ -63,10 +60,7 @@ def list_all(
     current: CurrentUserDep,
     db: DbSessionDep,
 ) -> list[dict]:
-    try:
-        return list_projects(db, current)
-    except PermissionDenied:
-        raise
+    return list_projects(db, current)
 
 
 @router.get("/{project_id}", response_model=ProjectOut)
@@ -75,10 +69,7 @@ def get_one(
     current: CurrentUserDep,
     db: DbSessionDep,
 ) -> dict:
-    try:
-        return get_project(db, current, project_id)
-    except NotFound:
-        raise
+    return get_project(db, current, project_id)
 
 
 @router.delete("/{project_id}")
@@ -87,10 +78,7 @@ def remove(
     current: CurrentUserDep,
     db: DbSessionDep,
 ) -> Response:
-    try:
-        delete_project(db, current, project_id)
-    except (PermissionDenied, NotFound):
-        raise
+    delete_project(db, current, project_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -105,8 +93,6 @@ def add_member(
         return add_project_member(
             db, current, project_id, payload.email, payload.role.value
         )
-    except (PermissionDenied, NotFound):
-        raise
     except DuplicateMembershipError:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="usuário já é membro do projeto") from None
 
@@ -119,8 +105,6 @@ def scan(
 ) -> dict:
     try:
         return scan_project(db, current, project_id)
-    except (PermissionDenied, NotFound):
-        raise
     except ScanError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from None
 
@@ -131,10 +115,7 @@ def get_config(
     current: CurrentUserDep,
     db: DbSessionDep,
 ) -> dict:
-    try:
-        return get_project_config(db, current, project_id)
-    except (PermissionDenied, NotFound):
-        raise
+    return get_project_config(db, current, project_id)
 
 
 @router.put("/{project_id}/config", response_model=ProjectConfigOut)
@@ -159,8 +140,6 @@ def put_config(
             repo_name=payload.repo_name,
             repo_description=payload.repo_description,
         )
-    except (PermissionDenied, NotFound):
-        raise
     except InvalidCapabilitiesError as e:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)
@@ -178,7 +157,4 @@ def list_members(
     current: CurrentUserDep,
     db: DbSessionDep,
 ) -> list[dict]:
-    try:
-        return list_project_members(db, current, project_id)
-    except (PermissionDenied, NotFound):
-        raise
+    return list_project_members(db, current, project_id)
