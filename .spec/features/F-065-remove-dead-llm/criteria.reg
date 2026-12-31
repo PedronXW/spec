@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	remover gateway/smith_llm e testes	T-DEADLLM
+AC-002	U-002	delivery usa smith_review	T-DEADLLM
+AC-003	U-001	remover settings llm_model_*	T-DEADLLM
+AC-004	U-002	suite delivery/roles verde	T-DEADLLM
+AC-005	U-001	doc da feature cita ACs	T-DEADLLM

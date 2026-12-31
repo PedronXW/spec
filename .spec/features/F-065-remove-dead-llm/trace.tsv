@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_remove_dead_llm.py::test_dead_llm_stack_is_gone -q	T-DEADLLM	proven	697dce2	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_remove_dead_llm.py::test_orchestrator_uses_smith_deterministic tests/test_delivery_api.py -q	T-DEADLLM	proven	697dce2	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_remove_dead_llm.py::test_stage_models_removed -q	T-DEADLLM	proven	697dce2	0
+AC-004	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/roles tests/test_delivery_api.py -q	T-DEADLLM	proven	697dce2	0
+AC-005	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_remove_dead_llm.py::test_docs_feature_cites_acs -q	T-DEADLLM	proven	697dce2	0
