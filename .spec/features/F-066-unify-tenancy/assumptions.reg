@@ -1,0 +1,3 @@
+#id	tipo	status	texto
+A-001	A	confirmada	Schema greenfield sem migracao de dados nesta etapa
+A-002	A	confirmada	company_id permanece como alias de organizacao na API

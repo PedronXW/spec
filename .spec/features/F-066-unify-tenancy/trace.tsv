@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_unify_tenancy.py::test_company_is_organization_alias -q	T-TENANCY	proven	dbef95f	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_unify_tenancy.py::test_register_creates_only_organization -q	T-TENANCY	proven	dbef95f	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_uow_persistence.py tests/test_auth_rbac_company.py -q	T-TENANCY	proven	dbef95f	0
+AC-004	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/tenancy/test_org_workspace_api.py -q	T-TENANCY	proven	dbef95f	0
+AC-005	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_unify_tenancy.py::test_docs_feature_cites_acs -q	T-TENANCY	proven	dbef95f	0

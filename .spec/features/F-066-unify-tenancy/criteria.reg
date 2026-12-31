@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	Company alias de Organization e FKs unificadas	T-TENANCY
+AC-002	U-001	register cria apenas Organization	T-TENANCY
+AC-003	U-001	repositorios usam OrganizationRepository	T-TENANCY
+AC-004	U-002	company_id permanece na API	T-TENANCY
+AC-005	U-002	doc da feature cita ACs	T-TENANCY
