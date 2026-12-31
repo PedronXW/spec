@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	remover wrappers/duplicatas	T-WRAP
+AC-002	U-002	nodes usam pipeline_data e ScanError unico	T-WRAP
+AC-003	U-002	rotas sem raise_rbac_error/try-except	T-WRAP
+AC-004	U-001	remover typer/alembic	T-WRAP
+AC-005	U-002	doc da feature cita ACs	T-WRAP
