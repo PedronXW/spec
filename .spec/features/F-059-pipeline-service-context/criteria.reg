@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-002	pipeline_data service com UoW	T-PIPE
+AC-002	U-001	nodes sem SessionLocal/app.db/repos	T-PIPE
+AC-003	U-001	sem node_no_persistence no baseline	T-PIPE
+AC-004	U-002	testes do pipeline verdes	T-PIPE
+AC-005	U-002	doc da feature cita ACs	T-PIPE

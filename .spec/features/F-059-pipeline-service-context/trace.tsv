@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_pipeline_service_context.py::test_pipeline_data_service_exists -q	T-PIPE	proven	5e63549	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_pipeline_service_context.py::test_nodes_do_not_touch_db_or_repositories tests/test_pipeline_service_context.py::test_persistence_delegates_to_service -q	T-PIPE	proven	5e63549	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_pipeline_service_context.py::test_baseline_has_no_node_persistence -q	T-PIPE	proven	5e63549	0
+AC-004	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_langgraph_classify_knowledge.py tests/test_review_battery.py tests/test_implement_scoping.py tests/test_verify_runs_tests.py -q	T-PIPE	proven	5e63549	0
+AC-005	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_pipeline_service_context.py::test_docs_feature_cites_acs -q	T-PIPE	proven	5e63549	0
