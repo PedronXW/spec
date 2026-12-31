@@ -1,0 +1,3 @@
+#id	tipo	status	texto
+A-001	A	confirmada	company_id e a coluna canonica e equivale ao id da Organization
+A-002	A	confirmada	Usuario pode ter memberships em varias empresas; empresa ativa vem do contexto

@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-002	Project sem organization_id duplicado	T-MTENANT
+AC-002	U-001	workspace sempre da mesma empresa	T-MTENANT
+AC-003	U-001	isolamento entre empresas em projetos/demandas/eventos/reviews	T-MTENANT
+AC-004	U-001	suite de tenancy e completa verde	T-MTENANT
+AC-005	U-002	doc da feature cita ACs	T-MTENANT

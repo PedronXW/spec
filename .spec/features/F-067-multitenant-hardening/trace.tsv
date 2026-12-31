@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_multitenant_isolation.py::test_projects_are_isolated_between_companies -q	T-MTENANT	proven	07aa2a9	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/tenancy/test_org_workspace_api.py::test_project_scoped_to_org -q	T-MTENANT	proven	07aa2a9	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_multitenant_isolation.py -q	T-MTENANT	proven	07aa2a9	0
+AC-004	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/tenancy tests/test_multitenant_isolation.py -q	T-MTENANT	proven	07aa2a9	0
+AC-005	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_multitenant_isolation.py -q	T-MTENANT	proven	07aa2a9	0
