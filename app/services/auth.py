@@ -12,7 +12,6 @@ from app.config import Settings
 from app.db.models import User
 from app.domain.enums import CompanyRole
 from app.repositories.tenant import (
-    CompanyRepository,
     MembershipRepository,
     OrganizationRepository,
     WorkspaceRepository,
@@ -106,7 +105,6 @@ class AuthService:
         return (
             UserRepository(self.db),
             OrganizationRepository(self.db),
-            CompanyRepository(self.db),
             WorkspaceRepository(self.db),
             MembershipRepository(self.db),
         )
@@ -115,7 +113,7 @@ class AuthService:
         if not email or not password:
             raise AuthError("email e password são obrigatórios")
 
-        users, organizations, companies, workspaces, memberships = self._repos()
+        users, organizations, workspaces, memberships = self._repos()
         if users.get_by_email(email):
             raise DuplicateEmailError("email já cadastrado")
 
@@ -123,7 +121,6 @@ class AuthService:
             company_name,
             f"{_slugify(company_name)}-{uuid.uuid4().hex[:6]}",
         )
-        companies.create(organization.id, company_name)
         workspace = workspaces.first_or_create_default(organization.id)
 
         user = users.create(

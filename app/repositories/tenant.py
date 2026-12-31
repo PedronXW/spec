@@ -4,7 +4,6 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.models import (
-    Company,
     Organization,
     OrganizationMembership,
     User,
@@ -25,20 +24,6 @@ class OrganizationRepository:
         self.db.add(organization)
         self.db.flush()
         return organization
-
-
-class CompanyRepository:
-    def __init__(self, db: Session) -> None:
-        self.db = db
-
-    def get(self, company_id: str) -> Company | None:
-        return self.db.get(Company, company_id)
-
-    def create(self, company_id: str, name: str) -> Company:
-        company = Company(id=company_id, name=name)
-        self.db.add(company)
-        self.db.flush()
-        return company
 
     def count_members(self, company_id: str) -> int:
         return (
@@ -167,3 +152,7 @@ class MembershipRepository:
 
     def delete_workspaces_for_user(self, user_id: str) -> None:
         self.db.query(WorkspaceMembership).filter_by(user_id=user_id).delete()
+
+
+# Compatibilidade de import para chamadas existentes.
+CompanyRepository = OrganizationRepository

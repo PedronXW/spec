@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 from app.db.models import User
 from app.domain.enums import CompanyRole
 from app.repositories.tenant import (
-    CompanyRepository,
     MembershipRepository,
     OrganizationRepository,
     WorkspaceRepository,
@@ -81,7 +80,7 @@ def list_company_members(db: Session, actor: User) -> list[dict]:
     if actor.company_role not in {CompanyRole.owner.value, CompanyRole.admin.value}:
         raise PermissionDenied()
 
-    users = CompanyRepository(db).list_members(actor.company_id)
+    users = OrganizationRepository(db).list_members(actor.company_id)
     return [
         {
             "id": u.id,
@@ -97,7 +96,7 @@ def get_company(db: Session, actor: User) -> dict:
     """Info da empresa do ator (qualquer membro autenticado)."""
     if actor.company_id is None:
         raise PermissionDenied()
-    companies = CompanyRepository(db)
+    companies = OrganizationRepository(db)
     company = companies.get(actor.company_id)
     if company is None:
         raise NotFound()
@@ -111,7 +110,7 @@ def get_company(db: Session, actor: User) -> dict:
 def update_company(db: Session, actor: User, name: str) -> dict:
     """Atualiza o nome da empresa (owner/admin)."""
     require_company_role(actor, {CompanyRole.owner.value, CompanyRole.admin.value})
-    companies = CompanyRepository(db)
+    companies = OrganizationRepository(db)
     company = companies.get(actor.company_id)
     if company is None:
         raise NotFound()
@@ -148,7 +147,7 @@ def update_member_role(
     if target.company_role == CompanyRole.owner.value and not is_owner_actor:
         raise PermissionDenied("apenas o owner pode alterar o cargo de um owner")
 
-    companies = CompanyRepository(db)
+    companies = OrganizationRepository(db)
     if (
         target.company_role == CompanyRole.owner.value
         and role is not CompanyRole.owner
@@ -187,7 +186,7 @@ def remove_member(db: Session, actor: User, target_user_id: str) -> dict:
     if target.company_role == CompanyRole.owner.value:
         if not is_owner_actor:
             raise PermissionDenied("apenas o owner pode remover um owner")
-        if CompanyRepository(db).count_owners(actor.company_id) <= 1:
+        if OrganizationRepository(db).count_owners(actor.company_id) <= 1:
             raise CompanyRuleError("não é possível remover o último owner")
 
     result = {

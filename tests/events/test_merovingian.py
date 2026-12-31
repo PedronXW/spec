@@ -1,6 +1,6 @@
 """F-018: Merovingian event store (serviço)."""
 
-from app.db.models import Company, Project
+from app.db.models import Organization, Project
 from app.db.session import SessionLocal
 from app.domain.contracts import Event
 from app.services import event_store as service
@@ -8,8 +8,8 @@ from app.services import event_store as service
 
 def _setup():
     with SessionLocal() as db:
-        company = Company(name="Acme")
-        other = Company(name="Other")
+        company = Organization(name="Acme", slug="acme")
+        other = Organization(name="Other", slug="other")
         db.add_all([company, other])
         db.flush()
         p1 = Project(company_id=company.id, name="P1", repo_url="local://p1")

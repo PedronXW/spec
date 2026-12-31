@@ -9,7 +9,6 @@ from app.repositories.demand import DemandRepository, JobRepository
 from app.repositories.project import ProjectRepository
 from app.repositories.review_type import ReviewTypeRepository
 from app.repositories.tenant import (
-    CompanyRepository,
     MembershipRepository,
     OrganizationRepository,
     WorkspaceRepository,
@@ -27,7 +26,7 @@ class UnitOfWork:
         self.demands: DemandRepository
         self.jobs: JobRepository
         self.organizations: OrganizationRepository
-        self.companies: CompanyRepository
+        self.companies: OrganizationRepository
         self.workspaces: WorkspaceRepository
         self.memberships: MembershipRepository
         self._committed = False
@@ -40,7 +39,7 @@ class UnitOfWork:
         self.demands = DemandRepository(self.db)
         self.jobs = JobRepository(self.db)
         self.organizations = OrganizationRepository(self.db)
-        self.companies = CompanyRepository(self.db)
+        self.companies = OrganizationRepository(self.db)
         self.workspaces = WorkspaceRepository(self.db)
         self.memberships = MembershipRepository(self.db)
         return self

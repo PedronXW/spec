@@ -26,18 +26,6 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
-class Company(Base):
-    __tablename__ = "companies"
-
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    name: Mapped[str] = mapped_column(String(255), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-
-    users: Mapped[list["User"]] = relationship(back_populates="company")
-    projects: Mapped[list["Project"]] = relationship(back_populates="company")
-    demands: Mapped[list["Demand"]] = relationship(back_populates="company")
-
-
 class Organization(Base):
     __tablename__ = "organizations"
 
@@ -49,7 +37,6 @@ class Organization(Base):
     workspaces: Mapped[list["Workspace"]] = relationship(
         back_populates="organization", cascade="all, delete-orphan"
     )
-    projects: Mapped[list["Project"]] = relationship(back_populates="organization")
     memberships: Mapped[list["OrganizationMembership"]] = relationship(
         back_populates="organization", cascade="all, delete-orphan"
     )
@@ -132,14 +119,13 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     company_id: Mapped[str | None] = mapped_column(
-        ForeignKey("companies.id"), nullable=True
+        ForeignKey("organizations.id"), nullable=True
     )
     company_role: Mapped[str] = mapped_column(
         String(20), default=CompanyRole.member.value, nullable=False
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
-    company: Mapped["Company | None"] = relationship(back_populates="users")
     memberships: Mapped[list["ProjectMembership"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
@@ -149,21 +135,17 @@ class Project(Base):
     __tablename__ = "projects"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    company_id: Mapped[str] = mapped_column(ForeignKey("companies.id"), nullable=False)
+    company_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), nullable=False)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     repo_url: Mapped[str] = mapped_column(String(500), nullable=False)
     type: Mapped[str] = mapped_column(String(30), default=DemandType.dev.value)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
-    company: Mapped["Company"] = relationship(back_populates="projects")
     organization_id: Mapped[str | None] = mapped_column(
         ForeignKey("organizations.id"), nullable=True, index=True
     )
     workspace_id: Mapped[str | None] = mapped_column(
         ForeignKey("workspaces.id"), nullable=True, index=True
-    )
-    organization: Mapped["Organization | None"] = relationship(
-        back_populates="projects"
     )
     workspace: Mapped["Workspace | None"] = relationship(back_populates="projects")
     memberships: Mapped[list["ProjectMembership"]] = relationship(
@@ -237,7 +219,7 @@ class Demand(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     company_id: Mapped[str] = mapped_column(
-        ForeignKey("companies.id"), nullable=False, index=True
+        ForeignKey("organizations.id"), nullable=False, index=True
     )
     project_id: Mapped[str] = mapped_column(
         ForeignKey("projects.id"), nullable=False, index=True
@@ -273,7 +255,6 @@ class Demand(Base):
     )
 
     project: Mapped["Project"] = relationship()
-    company: Mapped["Company"] = relationship(back_populates="demands")
     jobs: Mapped[list["Job"]] = relationship(
         back_populates="demand", cascade="all, delete-orphan"
     )
@@ -317,7 +298,7 @@ class ApiToken(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     company_id: Mapped[str] = mapped_column(
-        ForeignKey("companies.id"), nullable=False, index=True
+        ForeignKey("organizations.id"), nullable=False, index=True
     )
     workspace_id: Mapped[str | None] = mapped_column(
         ForeignKey("workspaces.id"), nullable=True, index=True
@@ -358,7 +339,7 @@ class EventRecord(Base):
         String(36), nullable=False, unique=True, default=_uuid, index=True
     )
     company_id: Mapped[str] = mapped_column(
-        ForeignKey("companies.id"), nullable=False, index=True
+        ForeignKey("organizations.id"), nullable=False, index=True
     )
     project_id: Mapped[str] = mapped_column(
         ForeignKey("projects.id"), nullable=False, index=True
@@ -381,7 +362,7 @@ class ReviewType(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     company_id: Mapped[str] = mapped_column(
-        ForeignKey("companies.id"), nullable=False, index=True
+        ForeignKey("organizations.id"), nullable=False, index=True
     )
     slug: Mapped[str] = mapped_column(String(50), nullable=False)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
@@ -396,3 +377,7 @@ class ReviewType(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_now, onupdate=_now
     )
+
+
+# Compatibilidade: `Company` é a mesma entidade de `Organization`.
+Company = Organization

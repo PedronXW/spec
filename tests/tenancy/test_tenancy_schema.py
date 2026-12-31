@@ -6,7 +6,6 @@ from sqlalchemy.orm import sessionmaker
 
 from app.config import Settings
 from app.db.models import (
-    Company,
     Organization,
     OrganizationMembership,
     Project,
@@ -20,9 +19,8 @@ from app.db.session import Base, SessionLocal
 
 def test_organizations_workspaces_projects():
     with SessionLocal() as db:
-        company = Company(name="Legacy")
         organization = Organization(name="Acme", slug="acme")
-        db.add_all([company, organization])
+        db.add(organization)
         db.flush()
         workspace = Workspace(
             organization_id=organization.id, name="Core", slug="core"
@@ -30,7 +28,7 @@ def test_organizations_workspaces_projects():
         db.add(workspace)
         db.flush()
         project = Project(
-            company_id=company.id,
+            company_id=organization.id,
             name="API",
             repo_url="local://api",
             organization_id=organization.id,
