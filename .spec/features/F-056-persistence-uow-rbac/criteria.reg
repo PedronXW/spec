@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	UnitOfWork expoe sessao e repositorios	T-UOW
+AC-002	U-001	servicos sem SessionLocal/query direta	T-UOW
+AC-003	U-002	rbac centraliza acesso a projeto	T-UOW
+AC-004	U-002	tenant/token/evento/scim via repositorios	T-UOW
+AC-005	U-002	doc e baseline de arquitetura atualizados	T-UOW

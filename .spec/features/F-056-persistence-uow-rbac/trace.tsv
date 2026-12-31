@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_uow_persistence.py::test_unit_of_work_exposes_repositories -q	T-UOW	proven	99c70ab	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_uow_persistence.py::test_services_do_not_open_sessions_or_query_directly -q	T-UOW	proven	99c70ab	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_uow_persistence.py::test_rbac_is_the_single_project_access_helper -q	T-UOW	proven	99c70ab	0
+AC-004	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_uow_persistence.py::test_persistence_repositories_exist -q	T-UOW	proven	99c70ab	0
+AC-005	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_uow_persistence.py::test_docs_feature_cites_acs -q	T-UOW	proven	99c70ab	0
