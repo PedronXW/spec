@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app.config.settings import get_settings
+from app.domain.errors import ScanError
 
 KEY_FILES = {"README.md", "ARCHITECTURE.md", "CONVENTIONS.md"}
 KEY_DIRS = {"docs", ".spec"}
@@ -36,10 +37,6 @@ class ScanResult:
             "metadata": self.metadata,
             "scanned_at": self.scanned_at,
         }
-
-
-class ScanError(Exception):
-    pass
 
 
 def _is_allowed_local_dir(path: str) -> bool:

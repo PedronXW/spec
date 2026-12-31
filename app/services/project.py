@@ -6,13 +6,13 @@ from app.config.settings import Settings, get_settings
 from app.db.models import User
 from app.domain.capabilities import merged_capabilities, normalize_capabilities
 from app.domain.enums import ProjectRole
-from app.projects.scanner import ScanError as ScanError
-from app.projects.scanner import scan_repo
+from app.domain.errors import ScanError as ScanError
+from app.repositories.external.git import GitRepository
+from app.repositories.external.scanner import RepoScannerRepository
 from app.repositories.project import ProjectRepository
 from app.repositories.review_type import ReviewTypeRepository
 from app.repositories.tenant import OrganizationRepository, WorkspaceRepository
 from app.repositories.user import UserRepository
-from app.runner.git_ops import get_git_provider
 from app.services.errors import DuplicateMembershipError
 from app.services.rbac import (
     NotFound,
@@ -37,9 +37,8 @@ def _create_github_repo(settings: Settings, name: str, description: str, private
         effective_private = True
     else:
         effective_private = True if private is None else private
-    provider = get_git_provider(settings)
     try:
-        return provider.create_repository(
+        return GitRepository(settings).create_repository(
             name=name,
             description=description,
             private=effective_private,
@@ -177,7 +176,7 @@ def scan_project(db: Session, actor: User, project_id: str) -> dict:
     project = require_project_admin(db, project_id, actor)
     repo_url = project.repo_url
 
-    result = scan_repo(repo_url)
+    result = RepoScannerRepository().scan(repo_url)
 
     index = ProjectRepository(db).save_knowledge_index(
         project_id, result.files, result.metadata, result.scanned_at

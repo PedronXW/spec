@@ -33,9 +33,9 @@ def start_review(db: Session, actor: User, demand_id: str) -> dict:
     demand.status_history = history
 
     if not demand.preview or demand.preview.get("status") != "running":
-        from app.preview.local import LocalPreviewProvider
+        from app.repositories.external.preview import PreviewRepository
 
-        demand.preview = LocalPreviewProvider().start(demand_id)
+        demand.preview = PreviewRepository().start(demand_id)
 
     demand.review = {"status": "in_review", "verdict": demand.review_verdict or ""}
     db.commit()
@@ -106,11 +106,10 @@ def _close_pr(demand) -> None:
     url = (demand.pr or {}).get("url")
     if not url:
         return
-    from app.config.settings import get_settings
-    from app.runner.git_ops import get_git_provider
+    from app.repositories.external.git import GitRepository
 
     try:
-        get_git_provider(get_settings()).close_pull_request(url)
+        GitRepository().close_pull_request(url)
     except Exception:  # noqa: BLE001 — provider local/rede
         pass
 
@@ -120,9 +119,9 @@ def _stop_preview_if_running(demand) -> None:
     preview = dict(demand.preview or {})
     if preview.get("status") != "running":
         return
-    from app.preview.local import LocalPreviewProvider
+    from app.repositories.external.preview import PreviewRepository
 
-    info = LocalPreviewProvider().stop(demand.id)
+    info = PreviewRepository().stop(demand.id)
     preview["status"] = info["status"]
     demand.preview = preview
 
@@ -133,15 +132,10 @@ def _merge_pr(demand) -> str:
     if not url:
         return "auto"
 
-    from app.config.settings import get_settings
-    from app.runner.git_ops import get_git_provider
+    from app.repositories.external.git import GitRepository
 
-    provider = get_git_provider(get_settings())
-    merge = getattr(provider, "merge_pull_request", None)
-    if merge is None:
-        return "auto"
     try:
-        result = merge(url)
+        result = GitRepository().merge_pull_request(url)
     except Exception:  # noqa: BLE001 — provedor local/não suportado ou falha de rede
         return "auto"
     return "merged" if result.get("merged") else "auto"

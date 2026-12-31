@@ -3,8 +3,8 @@
 from sqlalchemy.orm import Session
 
 from app.db.models import User
-from app.preview.local import LocalPreviewProvider
 from app.repositories.demand import DemandRepository
+from app.repositories.external.preview import PreviewRepository
 from app.services.rbac import NotFound, require_project_access
 
 PREVIEW_ALLOWED_STATUSES = {"pr_ready", "reviewed", "in_review"}
@@ -29,7 +29,7 @@ def start_preview(db: Session, actor: User, demand_id: str) -> dict:
     if demand.preview and demand.preview.get("status") == "running":
         raise PreviewNotAllowed("preview já está rodando")
 
-    info = LocalPreviewProvider().start(demand_id)
+    info = PreviewRepository().start(demand_id)
     demand.preview = info
     db.commit()
     return info
@@ -40,7 +40,7 @@ def stop_preview(db: Session, actor: User, demand_id: str) -> dict:
     if not demand.preview or demand.preview.get("status") != "running":
         raise PreviewNotAllowed("preview não está rodando")
 
-    info = LocalPreviewProvider().stop(demand_id)
+    info = PreviewRepository().stop(demand_id)
     demand.preview = {**demand.preview, "status": info["status"]}
     db.commit()
     return demand.preview

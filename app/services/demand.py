@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 
 from app.db.models import User
 from app.domain.enums import DemandStatus
-from app.jobs.tasks import start_demand_task
 from app.repositories.demand import DemandRepository, JobRepository
+from app.repositories.external.queue import QueueRepository
 from app.services.rbac import (
     NotFound,
     PermissionDenied,
@@ -94,7 +94,7 @@ def start_demand(db: Session, actor: User, demand_id: str) -> dict:
     db.commit()
     job_id = job.id
 
-    start_demand_task.delay(demand_id, job_id)
+    QueueRepository().enqueue_demand(demand_id, job_id)
     return _job_out(db, job_id, demand_id)
 
 
@@ -115,7 +115,7 @@ def approve_spec(db: Session, actor: User, demand_id: str) -> dict:
     db.commit()
     job_id = job.id
 
-    start_demand_task.delay(demand_id, job_id)
+    QueueRepository().enqueue_demand(demand_id, job_id)
     return _job_out(db, job_id, demand_id)
 
 
