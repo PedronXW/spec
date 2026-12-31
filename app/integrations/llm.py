@@ -7,6 +7,7 @@ from langchain_ollama import ChatOllama
 from pydantic import BaseModel
 
 from app.config.settings import Settings
+from app.integrations.telemetry import ensure_langfuse_client
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -47,17 +48,26 @@ class LLMService:
         """Retorna o callback do Langfuse para monitorar as chamadas de LLM."""
         if self._callbacks_cache is not None:
             return self._callbacks_cache
-        self._callbacks_cache = []
         if not self.settings.telemetry_enabled:
+            self._callbacks_cache = []
             return self._callbacks_cache
         if not (self.settings.langfuse_public_key and self.settings.langfuse_secret_key):
+            self._callbacks_cache = []
             return self._callbacks_cache
         try:
             from langfuse.langchain import CallbackHandler
 
-            self._callbacks_cache = [CallbackHandler()]
-        except Exception:  # noqa: BLE001
-            logger.warning("Falha ao criar CallbackHandler do Langfuse", exc_info=True)
+            if ensure_langfuse_client(self.settings) is None:
+                # Não cacheia vazio: permite retry se o client ficar disponível.
+                return []
+            self._callbacks_cache = [
+                CallbackHandler(public_key=self.settings.langfuse_public_key)
+            ]
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(
+                "Falha ao criar CallbackHandler do Langfuse (%s)",
+                type(exc).__name__,
+            )
             self._callbacks_cache = []
         return self._callbacks_cache
 

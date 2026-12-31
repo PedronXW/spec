@@ -15,11 +15,24 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 _provider_configured = False
+_provider_attempted = False
 _fastapi_instrumented = False
 _sqlalchemy_instrumented = False
 _httpx_instrumented = False
 _celery_instrumented = False
 _langfuse_client: Any = None
+_langfuse_signature: tuple[str, str, str, str] | None = None
+_shutdown_done = False
+
+
+def _langfuse_signature_of(settings: "Settings") -> tuple[str, str, str, str]:
+    """Chave estável da configuração usada pelo client (sem expor em logs)."""
+    return (
+        settings.langfuse_public_key,
+        settings.langfuse_secret_key,
+        settings.langfuse_host,
+        settings.env,
+    )
 
 
 def get_tracer(name: str = "demand-pipeline"):
@@ -35,6 +48,33 @@ def _otlp_traces_endpoint(base_url: str) -> str:
     return f"{endpoint}/v1/traces"
 
 
+def _create_langfuse_client(settings: "Settings") -> Any | None:
+    """Cria o client Langfuse a partir de Settings, mantendo a instância única."""
+    global _langfuse_client, _langfuse_signature
+
+    if _langfuse_client is not None:
+        return _langfuse_client
+
+    try:
+        from langfuse import Langfuse
+
+        _langfuse_client = Langfuse(
+            public_key=settings.langfuse_public_key,
+            secret_key=settings.langfuse_secret_key,
+            host=settings.langfuse_host,
+            environment=settings.env,
+            should_export_span=lambda _span: True,
+        )
+        _langfuse_signature = _langfuse_signature_of(settings)
+        return _langfuse_client
+    except Exception as exc:  # noqa: BLE001
+        logger.warning(
+            "Langfuse indisponível (%s); usando exporter OTLP genérico",
+            type(exc).__name__,
+        )
+        return None
+
+
 def _configure_provider(settings: "Settings") -> None:
     """Configura o TracerProvider global exportando para o Langfuse.
 
@@ -42,26 +82,16 @@ def _configure_provider(settings: "Settings") -> None:
     TracerProvider global e envia todos os spans para o Langfuse). Caso contrário,
     cai para um exporter OTLP HTTP genérico apontado para OTEL_EXPORTER_OTLP_ENDPOINT.
     """
-    global _provider_configured, _langfuse_client
+    global _provider_configured, _provider_attempted
 
-    if _provider_configured:
+    if _provider_configured or _provider_attempted:
         return
+    _provider_attempted = True
 
     if settings.langfuse_public_key and settings.langfuse_secret_key:
-        try:
-            from langfuse import Langfuse
-
-            _langfuse_client = Langfuse(
-                public_key=settings.langfuse_public_key,
-                secret_key=settings.langfuse_secret_key,
-                host=settings.langfuse_host,
-                environment=settings.env,
-                should_export_span=lambda _span: True,
-            )
+        if _create_langfuse_client(settings) is not None:
             _provider_configured = True
             return
-        except Exception:  # noqa: BLE001
-            logger.warning("Langfuse indisponível; usando exporter OTLP genérico", exc_info=True)
 
     try:
         from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
@@ -85,8 +115,8 @@ def _configure_provider(settings: "Settings") -> None:
         provider.add_span_processor(BatchSpanProcessor(exporter))
         trace.set_tracer_provider(provider)
         _provider_configured = True
-    except Exception:  # noqa: BLE001
-        logger.warning("Não foi possível configurar o exporter OTLP", exc_info=True)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Não foi possível configurar o exporter OTLP (%s)", type(exc).__name__)
 
 
 def _instrument_fastapi(app: "FastAPI") -> None:
@@ -169,6 +199,36 @@ def setup_telemetry(app: "FastAPI | None" = None, *, instrument_celery: bool = F
         _instrument_celery()
 
 
+def ensure_langfuse_client(settings: "Settings") -> Any | None:
+    """Garante o client Langfuse único a partir de Settings.
+
+    Retorna ``None`` quando a telemetria está desligada, quando faltam chaves,
+    quando o SDK não pôde ser inicializado ou quando o client existente foi
+    criado com outra configuração. Chamadas repetidas são idempotentes.
+    """
+    global _provider_configured
+
+    if not settings.telemetry_enabled or _shutdown_done:
+        return None
+    if not (settings.langfuse_public_key and settings.langfuse_secret_key):
+        return None
+    if _langfuse_client is not None:
+        current = _langfuse_signature_of(settings)
+        if _langfuse_signature is not None and _langfuse_signature != current:
+            logger.warning(
+                "Langfuse já inicializado com outra configuração; mantendo o client existente"
+            )
+            return None
+        return _langfuse_client
+    client = _create_langfuse_client(settings)
+    if client is not None:
+        _provider_configured = True
+        return client
+    if not _provider_configured and not _provider_attempted:
+        _configure_provider(settings)
+    return _langfuse_client
+
+
 def get_langfuse_client() -> Any:
     """Retorna o client Langfuse configurado (ou None se tracing não estiver ativo)."""
     return _langfuse_client
@@ -180,7 +240,10 @@ def shutdown_telemetry() -> None:
     O TracerProvider global é one-shot no processo: após o shutdown não tentamos
     reconfigurá-lo (`_provider_configured` permanece True).
     """
-    global _langfuse_client
+    global _langfuse_client, _langfuse_signature, _shutdown_done
+
+    if _shutdown_done:
+        return
 
     used_langfuse = _langfuse_client is not None
     if used_langfuse:
@@ -189,6 +252,7 @@ def shutdown_telemetry() -> None:
         except Exception:  # noqa: BLE001
             logger.warning("Falha ao finalizar client Langfuse", exc_info=True)
         _langfuse_client = None
+        _langfuse_signature = None
 
     if not used_langfuse:
         provider = trace.get_tracer_provider()
@@ -198,4 +262,5 @@ def shutdown_telemetry() -> None:
                 shutdown()
             except Exception:  # noqa: BLE001
                 logger.warning("Falha ao finalizar TracerProvider", exc_info=True)
+    _shutdown_done = True
 

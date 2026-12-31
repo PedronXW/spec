@@ -16,12 +16,18 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture(autouse=True)
 def _reset_telemetry_state():
     telemetry._provider_configured = False
+    telemetry._provider_attempted = False
     telemetry._fastapi_instrumented = False
     telemetry._sqlalchemy_instrumented = False
     telemetry._httpx_instrumented = False
     telemetry._celery_instrumented = False
     telemetry._langfuse_client = None
+    telemetry._langfuse_signature = None
+    telemetry._shutdown_done = False
     yield
+    telemetry._langfuse_client = None
+    telemetry._langfuse_signature = None
+    telemetry._shutdown_done = False
 
 
 def _settings(**overrides) -> Settings:
@@ -147,11 +153,13 @@ def test_ac002_fallback_otlp_endpoint_and_disabled_is_noop(monkeypatch):
     assert fake_trace.provider.processors[0].exporter.__class__.__name__ == "FakeExporter"
 
     telemetry._provider_configured = False
+    telemetry._provider_attempted = False
     telemetry._configure_provider(_settings())
     expected = base64.b64encode(b"pk-test:sk-test").decode()
     assert exported["headers"]["Authorization"] == f"Basic {expected}"
 
     telemetry._provider_configured = False
+    telemetry._provider_attempted = False
     called: list = []
     monkeypatch.setattr(
         "app.config.settings.get_settings", lambda: _settings(telemetry_enabled=False)
@@ -181,14 +189,19 @@ def test_ac003_llm_callbacks_only_when_telemetry_enabled(monkeypatch):
     created: list = []
 
     class FakeHandler:
-        def __init__(self):
+        def __init__(self, *, public_key=None):
+            self.public_key = public_key
             created.append(self)
 
     monkeypatch.setattr("langfuse.langchain.CallbackHandler", FakeHandler)
+    monkeypatch.setattr(
+        "app.integrations.llm.ensure_langfuse_client", lambda _settings: object()
+    )
 
     service = LLMService(_settings())
     callbacks = service._callbacks()
     assert len(callbacks) == 1 and isinstance(callbacks[0], FakeHandler)
+    assert callbacks[0].public_key == "pk-test"
     assert service._callbacks() is callbacks, "callback deve ser cacheado"
     assert len(created) == 1
 
@@ -210,7 +223,7 @@ def test_ac003_llm_callbacks_only_when_telemetry_enabled(monkeypatch):
     assert desligada._callbacks() == []
 
     class Boom:
-        def __init__(self):
+        def __init__(self, *, public_key=None):
             raise RuntimeError("sem langfuse")
 
     monkeypatch.setattr("langfuse.langchain.CallbackHandler", Boom)
@@ -268,6 +281,7 @@ def test_shutdown_telemetry_flushes_client_or_provider(monkeypatch):
 
     events.clear()
     telemetry._langfuse_client = None
+    telemetry._shutdown_done = False
     telemetry.shutdown_telemetry()
     assert events == ["provider"], "sem client, encerra o TracerProvider"
 
