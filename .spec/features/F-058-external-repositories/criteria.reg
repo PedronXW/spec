@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	repositorios externos git/scanner/preview/fila	T-EXT
+AC-002	U-002	services chamam repositorios externos	T-EXT
+AC-003	U-001	services sem imports diretos de adapters	T-EXT
+AC-004	U-002	suite de projetos/review/preview/demandas verde	T-EXT
+AC-005	U-002	doc da feature cita ACs	T-EXT

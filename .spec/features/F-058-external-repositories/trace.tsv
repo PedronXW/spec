@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_external_repositories.py::test_external_repositories_exist -q	T-EXT	proven	4a273c0	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_project_onboarding.py tests/test_review_workflow.py tests/test_preview_environment.py tests/test_demands_celery.py -q	T-EXT	proven	4a273c0	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_external_repositories.py::test_services_do_not_import_adapters_directly -q	T-EXT	proven	4a273c0	0
+AC-004	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_delivery_api.py tests/test_project_onboarding.py tests/test_review_workflow.py -q	T-EXT	proven	4a273c0	0
+AC-005	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_external_repositories.py::test_docs_feature_cites_acs -q	T-EXT	proven	4a273c0	0
