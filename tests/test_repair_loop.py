@@ -119,7 +119,7 @@ class _CaptureLLM:
     def __init__(self):
         self.prompts = []
 
-    def structured_output(self, schema, prompt):
+    def structured_output(self, schema, prompt, **kwargs):
         self.prompts.append(prompt)
         if getattr(schema, "__name__", "") == "Tests":
             return schema(files=[_TestFile(path="tests/test_x.py", content="def test_x():\n    assert True\n", ac_id="1")])

@@ -124,7 +124,7 @@ def test_missing_target_files_triggers_retry(monkeypatch):
         def __init__(self):
             self.calls = []
 
-        def structured_output(self, schema, prompt):
+        def structured_output(self, schema, prompt, **kwargs):
             self.calls.append(prompt)
             if len(self.calls) == 1:
                 return Implementation(files=[{"path": "app/a.py", "content": "A = 1\n"}])
@@ -152,7 +152,7 @@ def test_retry_failure_keeps_first_files(monkeypatch):
         def __init__(self):
             self.calls = 0
 
-        def structured_output(self, schema, prompt):
+        def structured_output(self, schema, prompt, **kwargs):
             self.calls += 1
             if self.calls == 1:
                 return Implementation(files=[{"path": "app/a.py", "content": "A = 1\n"}])
@@ -174,7 +174,7 @@ def test_retry_overwrites_and_drops_out_of_scope(monkeypatch):
         def __init__(self):
             self.calls = 0
 
-        def structured_output(self, schema, prompt):
+        def structured_output(self, schema, prompt, **kwargs):
             self.calls += 1
             if self.calls == 1:
                 return Implementation(files=[{"path": "app/a.py", "content": "A1\n"}])

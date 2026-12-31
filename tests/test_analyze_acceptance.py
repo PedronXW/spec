@@ -50,7 +50,7 @@ def fake_llm(monkeypatch):
     """Injeta LLM fake que devolve um resultado deterministicamente."""
     from app.repositories.external.llm_client import LLMService
 
-    def _structured(self, schema, prompt):
+    def _structured(self, schema, prompt, **kwargs):
         if getattr(schema, "__name__", "") == "Classification":
             return schema(sector="pagamentos", project="Core", type="dev")
         if getattr(schema, "__name__", "") == "Analysis":

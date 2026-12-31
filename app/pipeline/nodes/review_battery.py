@@ -40,7 +40,7 @@ def _run_review(rt: dict, context: str, language: str = "en") -> dict:
         f"Instruções da revisão: {rt['prompt']}\n\n"
         f"{context}"
     )
-    result = llm.structured_output(ReviewResult, prompt)
+    result = llm.structured_output(ReviewResult, prompt, stage="review")
     data = result.model_dump()
     data["slug"] = rt["slug"]
     return data

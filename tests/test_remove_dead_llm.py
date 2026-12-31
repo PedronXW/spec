@@ -23,16 +23,17 @@ def test_orchestrator_uses_smith_deterministic():
     assert "gateway" not in text
 
 
-def test_stage_models_removed():
+def test_stage_models_exist_for_multi_provider():
     from app.config import Settings
 
     for field in (
+        "llm_model_classify",
         "llm_model_analyze",
         "llm_model_implement",
         "llm_model_test",
         "llm_model_review",
     ):
-        assert field not in Settings.model_fields
+        assert field in Settings.model_fields
 
 
 def test_docs_feature_cites_acs():

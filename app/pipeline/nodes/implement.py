@@ -188,7 +188,7 @@ def implement(state: PipelineState, repair_error: str | None = None) -> Pipeline
                 f"<contexto-do-projeto>\n{state.knowledge}\n</contexto-do-projeto>\n"
                 f"<repo_context>\n{repo_context}\n</repo_context>"
             )
-            result = llm.structured_output(Implementation, prompt)
+            result = llm.structured_output(Implementation, prompt, stage="implement")
         except (LLMUnavailableError, ValidationError):
             result = _fallback_implementation(state)
 
@@ -208,7 +208,7 @@ def implement(state: PipelineState, repair_error: str | None = None) -> Pipeline
                     f"{prompt}"
                 )
                 try:
-                    retry = llm.structured_output(Implementation, focused)
+                    retry = llm.structured_output(Implementation, focused, stage="implement")
                     for change in _parse_implementation(
                         retry, state.description, target_files
                     ):
@@ -230,7 +230,7 @@ def implement(state: PipelineState, repair_error: str | None = None) -> Pipeline
                 f"{prompt}"
             )
             try:
-                retry = llm.structured_output(Implementation, identity_prompt)
+                retry = llm.structured_output(Implementation, identity_prompt, stage="implement")
                 retry_files = _parse_implementation(retry, state.description, target_files)
                 if retry_files:
                     files = retry_files

@@ -34,7 +34,7 @@ def _persist(monkeypatch):
 
 def _fake_llm(monkeypatch, handler):
     class Fake:
-        def structured_output(self, schema, prompt):
+        def structured_output(self, schema, prompt, **kwargs):
             return handler(schema, prompt)
 
     monkeypatch.setattr(module, "LLMService", lambda: Fake())

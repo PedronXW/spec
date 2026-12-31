@@ -74,7 +74,7 @@ def _review_spec(state: PipelineState) -> dict:
         f"<critérios>\n{state.acceptance_criteria}\n</critérios>\n"
         f"<spec>\n{state.spec}\n</spec>"
     )
-    result = llm.structured_output(ReviewResult, prompt)
+    result = llm.structured_output(ReviewResult, prompt, stage="review")
     data = result.model_dump()
     data["slug"] = "spec"
     return data

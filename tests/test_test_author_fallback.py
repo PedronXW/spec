@@ -7,21 +7,21 @@ from app.pipeline.state import Tests as _Tests
 
 
 class _FakeLLM:
-    def structured_output(self, _schema, _prompt):
+    def structured_output(self, _schema, _prompt, **kwargs):
         return _Tests(
             files=[_TestFile(path="tests/test_1.py", content="def broken(:\n", ac_id="1")]
         )
 
 
 class _NoTestFunctionLLM:
-    def structured_output(self, _schema, _prompt):
+    def structured_output(self, _schema, _prompt, **kwargs):
         return _Tests(
             files=[_TestFile(path="tests/test_1.py", content="assert 1 == 1\n", ac_id="1")]
         )
 
 
 class _ValidLLM:
-    def structured_output(self, _schema, _prompt):
+    def structured_output(self, _schema, _prompt, **kwargs):
         return _Tests(
             files=[
                 _TestFile(

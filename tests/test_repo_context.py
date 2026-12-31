@@ -85,7 +85,7 @@ def test_implement_includes_repo_context(monkeypatch):
     captured = {}
 
     class FakeLLM:
-        def structured_output(self, schema, prompt):
+        def structured_output(self, schema, prompt, **kwargs):
             captured["prompt"] = prompt
             return Implementation(files=[{"path": "x.py", "content": "x = 1\n"}])
 
@@ -106,7 +106,7 @@ def test_implement_survives_context_failure(monkeypatch):
     captured = {}
 
     class FakeLLM:
-        def structured_output(self, schema, prompt):
+        def structured_output(self, schema, prompt, **kwargs):
             captured["prompt"] = prompt
             return Implementation(files=[{"path": "x.py", "content": "x = 1\n"}])
 

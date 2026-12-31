@@ -50,7 +50,7 @@ def fake_llm(monkeypatch):
     """Injeta LLM fake para classify/analyze/implement/test_author."""
     from app.repositories.external.llm_client import LLMService
 
-    def _structured(self, schema, prompt):
+    def _structured(self, schema, prompt, **kwargs):
         name = getattr(schema, "__name__", "")
         if name == "Classification":
             return schema(sector="pagamentos", project="Core", type="dev")
@@ -113,7 +113,7 @@ def test_ac003_ac_sem_teste_nao_avanca_para_verified(monkeypatch, target_repo):
     """AC-003: AC sem teste → demanda fica em verified_failed (não verified)."""
     from app.repositories.external.llm_client import LLMService
 
-    def _structured(self, schema, prompt):
+    def _structured(self, schema, prompt, **kwargs):
         name = getattr(schema, "__name__", "")
         if name == "Classification":
             return schema(sector="pagamentos", project="Core", type="dev")

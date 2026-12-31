@@ -55,7 +55,7 @@ def fake_llm_ok(monkeypatch):
     """LLM fake: revisões sem findings bloqueantes → approved."""
     from app.repositories.external.llm_client import LLMService
 
-    def _structured(self, schema, prompt):
+    def _structured(self, schema, prompt, **kwargs):
         name = getattr(schema, "__name__", "")
         if name == "Classification":
             return schema(sector="pagamentos", project="Core", type="dev")
@@ -84,7 +84,7 @@ def fake_llm_changes(monkeypatch):
     """LLM fake: revisão com finding crítico → changes_required."""
     from app.repositories.external.llm_client import LLMService
 
-    def _structured(self, schema, prompt):
+    def _structured(self, schema, prompt, **kwargs):
         name = getattr(schema, "__name__", "")
         if name == "Classification":
             return schema(sector="pagamentos", project="Core", type="dev")

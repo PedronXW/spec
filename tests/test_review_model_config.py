@@ -15,7 +15,7 @@ class _FakeLLM:
     def __init__(self, settings=None, temperature=None):
         _FakeLLM.last = {"settings": settings, "temperature": temperature}
 
-    def structured_output(self, schema, prompt):
+    def structured_output(self, schema, prompt, **kwargs):
         return schema(slug="x", verdict="approved", findings=[])
 
 

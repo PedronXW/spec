@@ -57,7 +57,7 @@ def fake_llm(monkeypatch):
     """LLM fake: pipeline até reviewed (approved)."""
     from app.repositories.external.llm_client import LLMService
 
-    def _structured(self, schema, prompt):
+    def _structured(self, schema, prompt, **kwargs):
         name = getattr(schema, "__name__", "")
         if name == "Classification":
             return schema(sector="pagamentos", project="Core", type="dev")

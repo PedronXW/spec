@@ -117,7 +117,7 @@ def analyze(state: PipelineState, repair_error: str | None = None) -> PipelineSt
                 f"Classificação: {state.classification}\n</demanda>\n"
                 f"<contexto-do-projeto>\n{knowledge}\n</contexto-do-projeto>"
             )
-            result = llm.structured_output(Analysis, prompt)
+            result = llm.structured_output(Analysis, prompt, stage="analyze")
         except (LLMUnavailableError, ValidationError):
             result = _fallback_analysis(state)
 

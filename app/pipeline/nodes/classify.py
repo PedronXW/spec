@@ -31,7 +31,7 @@ def classify(state: PipelineState) -> PipelineState:
                 f"<demanda>\nTítulo: {state.title}\nDescrição: {state.description}\n"
                 f"Projeto de referência: {state.project_id}\n</demanda>"
             )
-            classification = llm.structured_output(Classification, prompt)
+            classification = llm.structured_output(Classification, prompt, stage="classify")
         except (LLMUnavailableError, ValidationError):
             classification = _fallback_classification(state)
 

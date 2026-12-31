@@ -20,7 +20,7 @@ def _state(description: str) -> PipelineState:
 
 def _run(monkeypatch, result, description):
     class FakeLLM:
-        def structured_output(self, schema, prompt):
+        def structured_output(self, schema, prompt, **kwargs):
             return result
 
     monkeypatch.setattr(module, "LLMService", lambda: FakeLLM())

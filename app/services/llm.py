@@ -18,10 +18,19 @@ class LLMService:
         temperature: float | None = None,
     ) -> None:
         self._repo = LLMRepository(settings=settings, temperature=temperature)
-        self.settings = self._repo._client.settings
+        self.settings = self._repo.settings
 
-    def structured_output(self, schema: type[T], prompt: str) -> T:
-        return self._repo.structured_output(schema, prompt)
+    def structured_output(
+        self,
+        schema: type[T],
+        prompt: str,
+        *,
+        stage: str = "default",
+        model: str | None = None,
+    ) -> T:
+        return self._repo.structured_output(
+            schema, prompt, stage=stage, model=model
+        )
 
 
 __all__ = ["LLMService", "LLMUnavailableError"]

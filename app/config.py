@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     llm_model: str = "qwen2.5-coder"
     llm_max_output_tokens: int = 1500
     llm_fallback_providers: str = ""
+    llm_model_classify: str = ""
+    llm_model_analyze: str = ""
+    llm_model_test: str = ""
+    llm_model_review: str = ""
+    llm_model_implement: str = ""
     llm_timeout_seconds: int = 120
     openrouter_api_key: str = ""
     openai_api_key: str = ""

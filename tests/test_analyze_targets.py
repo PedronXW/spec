@@ -42,7 +42,7 @@ def test_analyze_filters_files_to_targets(monkeypatch):
     monkeypatch.setattr(module, "persist_status", lambda *a, **k: None)
 
     class FakeLLM:
-        def structured_output(self, schema, prompt):
+        def structured_output(self, schema, prompt, **kwargs):
             return _fake_analysis()
 
     monkeypatch.setattr(module, "LLMService", lambda: FakeLLM())
@@ -58,7 +58,7 @@ def test_analyze_keeps_files_without_targets(monkeypatch):
     monkeypatch.setattr(module, "persist_status", lambda *a, **k: None)
 
     class FakeLLM:
-        def structured_output(self, schema, prompt):
+        def structured_output(self, schema, prompt, **kwargs):
             return _fake_analysis()
 
     monkeypatch.setattr(module, "LLMService", lambda: FakeLLM())

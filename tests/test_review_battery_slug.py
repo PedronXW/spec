@@ -7,7 +7,7 @@ class _FakeLLM:
     def __init__(self, **kwargs):
         pass
 
-    def structured_output(self, schema, prompt):
+    def structured_output(self, schema, prompt, **kwargs):
         return schema(slug="wrong", verdict="approved", findings=[])
 
 

@@ -552,7 +552,7 @@ def _draft_legacy(
             f"<spec>\n{state.spec}\n</spec>\n"
             f"<contexto-do-projeto>\n{state.knowledge}\n</contexto-do-projeto>"
         )
-        result = llm.structured_output(Tests, prompt)
+        result = llm.structured_output(Tests, prompt, stage="test")
     except (LLMUnavailableError, ValidationError):
         result = _fallback_tests(state)
         used_fallback = True

@@ -56,7 +56,7 @@ def _review_tests(state: PipelineState) -> dict:
         f"<test_plan>\n{state.spec.get('test_plan')}\n</test_plan>\n"
         f"<testes>\n{state.tests}\n</testes>"
     )
-    result = llm.structured_output(ReviewResult, prompt)
+    result = llm.structured_output(ReviewResult, prompt, stage="review")
     data = result.model_dump()
     data["slug"] = "tests"
     return data

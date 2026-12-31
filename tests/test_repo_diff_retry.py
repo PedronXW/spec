@@ -56,7 +56,7 @@ def test_implement_retries_when_identical(monkeypatch):
         def __init__(self):
             self.calls = []
 
-        def structured_output(self, schema, prompt):
+        def structured_output(self, schema, prompt, **kwargs):
             self.calls.append(prompt)
             if len(self.calls) == 1:
                 return Implementation(files=[{"path": "app/x.py", "content": "old\n"}])
@@ -77,7 +77,7 @@ def test_implement_does_not_retry_when_changed(monkeypatch):
         def __init__(self):
             self.calls = 0
 
-        def structured_output(self, schema, prompt):
+        def structured_output(self, schema, prompt, **kwargs):
             self.calls += 1
             return Implementation(files=[{"path": "app/x.py", "content": "new\n"}])
 

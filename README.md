@@ -86,7 +86,8 @@ app/
 ```
 
 **Infra:** FastAPI + Celery + Postgres + Redis + sandbox Docker +
-OpenTelemetry/Langfuse. LLM via Ollama/provider compatível.
+OpenTelemetry/Langfuse. LLM via Ollama, OpenRouter, OpenAI ou Bedrock, com
+fallback configurável.
 
 ---
 
@@ -218,7 +219,7 @@ Cada feature tem ACs provados por testes; o “pronto” é exit code, não opin
 |---|---|
 | App | `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `CORS_ORIGINS`, `ARTIFACT_LANGUAGE` |
 | Auth | `AUTH_PROVIDER` (`local`/`supabase`), `SUPABASE_JWT_SECRET`/`SUPABASE_JWKS_URL` |
-| LLM | `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_FALLBACK_PROVIDERS` |
+| LLM | `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_FALLBACK_PROVIDERS`, `LLM_MODEL_<STAGE>` |
 | Providers | `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `BEDROCK_REGION` |
 | GitHub | `GITHUB_TOKEN`, `GITHUB_API_URL`, `GITHUB_PROVIDER` |
 | Verify | `VERIFY_SERVICES`, `VERIFY_BUILD`, `VERIFY_SMOKE`, `VERIFY_MIN_COVERAGE` |
