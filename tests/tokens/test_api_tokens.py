@@ -9,7 +9,7 @@ from sqlalchemy import select
 from app.db.models import ApiToken
 from app.db.session import SessionLocal
 from app.main import app
-from app.tokens.service import (
+from app.services.token_store import (
     TokenError,
     TokenScopeError,
     ensure_scope,

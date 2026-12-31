@@ -2,7 +2,7 @@
 
 import sys
 
-from app.config.settings import Settings
+from app.config import Settings
 from app.pipeline.nodes import verify as module
 from app.pipeline.state import PipelineState
 

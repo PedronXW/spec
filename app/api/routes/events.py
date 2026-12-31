@@ -4,7 +4,7 @@ from fastapi import APIRouter
 
 from app.api.deps import CurrentUserDep, DbSessionDep
 from app.api.schemas import EventCreate, EventOut
-from app.contracts import EvidencePack
+from app.domain.contracts import EvidencePack
 from app.services import event as event_service
 
 router = APIRouter(tags=["events"])

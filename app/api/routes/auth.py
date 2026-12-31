@@ -12,7 +12,7 @@ from app.api.schemas import (
     RefreshRequest,
     RegisterRequest,
 )
-from app.config.settings import Settings, get_settings
+from app.config import Settings, get_settings
 from app.services.auth import AuthError, AuthService, DuplicateEmailError
 
 router = APIRouter(prefix="/auth", tags=["auth"])

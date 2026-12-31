@@ -53,7 +53,7 @@ def _seed_review_types(owner):
 @pytest.fixture
 def fake_llm_ok(monkeypatch):
     """LLM fake: revisões sem findings bloqueantes → approved."""
-    from app.integrations.llm import LLMService
+    from app.repositories.external.llm_client import LLMService
 
     def _structured(self, schema, prompt):
         name = getattr(schema, "__name__", "")
@@ -82,7 +82,7 @@ def fake_llm_ok(monkeypatch):
 @pytest.fixture
 def fake_llm_changes(monkeypatch):
     """LLM fake: revisão com finding crítico → changes_required."""
-    from app.integrations.llm import LLMService
+    from app.repositories.external.llm_client import LLMService
 
     def _structured(self, schema, prompt):
         name = getattr(schema, "__name__", "")

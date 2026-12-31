@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.config.settings import Settings
+from app.config import Settings
 from app.db.models import Identity, User
 
 

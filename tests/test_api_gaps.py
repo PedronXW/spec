@@ -62,7 +62,7 @@ def test_cors_rejeita_localhost_fora_de_dev():
     """Segurança: fora de dev, CORS_ORIGINS não pode conter localhost."""
     import pytest
 
-    from app.config.settings import Settings
+    from app.config import Settings
 
     with pytest.raises(ValueError):
         Settings(env="prod", jwt_secret="x-secret", cors_origins="http://localhost:3000")

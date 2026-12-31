@@ -9,12 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.auth.supabase import (
-    AuthProviderError,
-    resolve_supabase_user,
-    verify_supabase_token,
-)
-from app.config.settings import Settings, get_settings
+from app.config import Settings, get_settings
 from app.db.models import (
     OrganizationMembership,
     User,
@@ -22,8 +17,13 @@ from app.db.models import (
     WorkspaceMembership,
 )
 from app.db.session import get_db
+from app.repositories.external.auth import (
+    AuthProviderError,
+    resolve_supabase_user,
+    verify_supabase_token,
+)
 from app.repositories.user import UserRepository
-from app.tokens.service import TokenError, verify_token
+from app.services.token_store import TokenError, verify_token
 
 bearer = HTTPBearer(auto_error=False)
 

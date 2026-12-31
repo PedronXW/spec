@@ -4,7 +4,7 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
-from app.config.settings import Settings
+from app.config import Settings
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -13,7 +13,7 @@ class LLMRepository:
     def __init__(
         self, settings: Settings | None = None, temperature: float | None = None
     ) -> None:
-        from app.integrations.llm import LLMService
+        from app.repositories.external.llm_client import LLMService
 
         self._client = LLMService(settings=settings, temperature=temperature)
 

@@ -1,10 +1,10 @@
 """Nó pr — abre PR no GitHub com a mudança (implementação + testes)."""
 
-from app.config.settings import get_settings
+from app.config import get_settings
 from app.domain.enums import DemandStatus
 from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState
-from app.runner.git_ops import get_git_provider
+from app.repositories.external.git_ops import get_git_provider
 from app.services.observability import get_tracer
 from app.services.pipeline_data import project_info
 

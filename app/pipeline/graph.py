@@ -4,8 +4,8 @@ from functools import lru_cache
 
 from langgraph.graph import END, START, StateGraph
 
+from app.db.checkpoint import SqlAlchemyCheckpointSaver
 from app.domain.enums import DemandStatus
-from app.pipeline.checkpointer import SqlAlchemyCheckpointSaver
 from app.pipeline.nodes.analyze import analyze
 from app.pipeline.nodes.classify import classify
 from app.pipeline.nodes.implement import implement

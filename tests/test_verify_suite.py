@@ -2,7 +2,7 @@
 
 from app.pipeline.nodes import verify as module
 from app.pipeline.state import PipelineState
-from app.runner.sandbox import _pytest_command
+from app.repositories.external.sandbox import _pytest_command
 
 
 def _state(kind="code", tests=None) -> PipelineState:

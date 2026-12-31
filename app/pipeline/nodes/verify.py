@@ -12,12 +12,12 @@ from pathlib import Path
 
 import yaml
 
-from app.config.settings import get_settings
+from app.config import get_settings
 from app.domain.enums import DemandStatus
 from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState
-from app.runner.sandbox import DockerSandboxProvider, LocalSandboxProvider
-from app.runner.services import (
+from app.repositories.external.sandbox import DockerSandboxProvider, LocalSandboxProvider
+from app.repositories.external.sandbox_services import (
     ServiceStack,
     build_target_image,
     smoke_target,

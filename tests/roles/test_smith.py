@@ -1,7 +1,7 @@
 """F-028: Smith determinístico."""
 
-from app.contracts import ReviewVerdict
-from app.roles.smith import smith_review
+from app.domain.contracts import ReviewVerdict
+from app.services.delivery_agents.smith import smith_review
 
 
 def _artifact(path="app/x.py", content="def add(a, b):\n    return a + b\n"):

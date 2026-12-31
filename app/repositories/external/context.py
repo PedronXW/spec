@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from app.projects.scanner import ScanError, _validate_repo_url
+from app.repositories.external.repo_scanner import ScanError, _validate_repo_url
 
 TEXT_SUFFIXES = {
     ".py", ".md", ".toml", ".yaml", ".yml", ".json", ".txt", ".cfg", ".ini",

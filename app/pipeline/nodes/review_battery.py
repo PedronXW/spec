@@ -1,6 +1,6 @@
 """Nó review_battery — executa os ReviewTypes via LLM e consolida veredito."""
 
-from app.config.settings import get_settings
+from app.config import get_settings
 from app.domain.enums import DemandStatus
 from app.pipeline.conventions import language_policy, resolve_language
 from app.pipeline.persistence import persist_status

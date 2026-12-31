@@ -48,7 +48,7 @@ def _demand(owner, project_id, title="Implementar X"):
 @pytest.fixture
 def fake_llm(monkeypatch):
     """Injeta LLM fake para classify/analyze/implement/test_author."""
-    from app.integrations.llm import LLMService
+    from app.repositories.external.llm_client import LLMService
 
     def _structured(self, schema, prompt):
         name = getattr(schema, "__name__", "")
@@ -111,7 +111,7 @@ def test_ac002_verify_valida_ac_teste_e_passa(fake_llm, target_repo):
 
 def test_ac003_ac_sem_teste_nao_avanca_para_verified(monkeypatch, target_repo):
     """AC-003: AC sem teste → demanda fica em verified_failed (não verified)."""
-    from app.integrations.llm import LLMService
+    from app.repositories.external.llm_client import LLMService
 
     def _structured(self, schema, prompt):
         name = getattr(schema, "__name__", "")

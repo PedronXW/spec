@@ -4,7 +4,7 @@
 from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import ApiTokenPrincipalDep, DbSessionDep
-from app.scim.service import ScimError, create_user, deactivate_user, list_users, to_scim
+from app.services.scim import ScimError, create_user, deactivate_user, list_users, to_scim
 
 router = APIRouter(prefix="/scim/v2", tags=["scim"])
 

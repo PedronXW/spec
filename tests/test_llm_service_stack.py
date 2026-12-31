@@ -24,8 +24,8 @@ def test_observability_service_exposes_tracer():
 def test_nodes_do_not_import_integrations_directly():
     for path in NODES.glob("*.py"):
         text = path.read_text(encoding="utf-8")
-        assert "app.integrations.llm" not in text, path.name
-        assert "app.integrations.telemetry" not in text, path.name
+        assert "app.repositories.external.llm_client" not in text, path.name
+        assert "app.repositories.external.telemetry" not in text, path.name
 
 
 def test_docs_feature_cites_acs():

@@ -2,9 +2,9 @@
 
 import pytest
 
-from app.contracts import ExpectationPack
+from app.domain.contracts import ExpectationPack
 from app.pipeline.state import PipelineState
-from app.roles.oracle import OracleError, expectation_from_state
+from app.services.delivery_agents.oracle import OracleError, expectation_from_state
 
 
 def _state(**overrides) -> PipelineState:

@@ -48,7 +48,7 @@ def _demand(owner, project_id, title="Implementar X", kind="code"):
 @pytest.fixture
 def fake_llm_classify(monkeypatch):
     """Injeta um LLM fake determinístico para classify/analyze."""
-    from app.integrations.llm import LLMService
+    from app.repositories.external.llm_client import LLMService
 
     def _structured(self, schema, prompt):
         if getattr(schema, "__name__", "") == "Classification":
@@ -154,14 +154,14 @@ def test_ac003_knowledge_carrega_indice_process_spec_e_regras(target_repo):
 
 def test_ac004_grafo_usa_checkpointer_e_otel_best_effort():
     """AC-004: grafo é construído com checkpointer; tracing best-effort não falha."""
-    from app.pipeline.checkpointer import SqlAlchemyCheckpointSaver
+    from app.db.checkpoint import SqlAlchemyCheckpointSaver
     from app.pipeline.graph import build_graph
 
     graph = build_graph()
     assert isinstance(graph.checkpointer, SqlAlchemyCheckpointSaver)
 
     # tracing best-effort não falha
-    from app.integrations.telemetry import get_tracer
+    from app.repositories.external.telemetry import get_tracer
 
     with get_tracer().start_as_current_span("test-span"):
         pass

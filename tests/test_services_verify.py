@@ -1,10 +1,10 @@
 """F-016: serviços de verificação, build/compose e smoke no verify."""
 
 
-from app.config.settings import Settings
+from app.config import Settings
 from app.pipeline.nodes import verify as module
 from app.pipeline.state import PipelineState
-from app.runner.services import (
+from app.repositories.external.sandbox_services import (
     ServiceStack,
     build_target_image,
     smoke_target,

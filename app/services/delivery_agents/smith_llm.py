@@ -1,8 +1,8 @@
 """Smith LLM: revisão semântica via model gateway."""
 
-from app.contracts import Finding, ReviewVerdict
-from app.llm.gateway import ModelGateway
-from app.roles.smith import smith_review
+from app.domain.contracts import Finding, ReviewVerdict
+from app.services.delivery_agents.smith import smith_review
+from app.services.gateway import ModelGateway
 
 BLOCKING = {"critical", "high"}
 

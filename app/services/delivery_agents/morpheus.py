@@ -1,6 +1,6 @@
 """Morpheus: converte ExpectationPack em PlanDAG."""
 
-from app.contracts import ExpectationPack, PlanDAG, PlanNode
+from app.domain.contracts import ExpectationPack, PlanDAG, PlanNode
 
 TOOL_BY_KIND = {
     "structural": "inspect",

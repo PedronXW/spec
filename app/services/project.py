@@ -2,7 +2,7 @@
 
 from sqlalchemy.orm import Session
 
-from app.config.settings import Settings, get_settings
+from app.config import Settings, get_settings
 from app.db.models import User
 from app.domain.capabilities import merged_capabilities, normalize_capabilities
 from app.domain.enums import ProjectRole

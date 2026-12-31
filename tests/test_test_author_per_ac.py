@@ -103,7 +103,7 @@ def test_invalid_then_valid_retries_within_ac(monkeypatch):
 
 def test_llm_unavailable_falls_back(monkeypatch):
     _persist(monkeypatch)
-    from app.integrations.llm import LLMUnavailableError
+    from app.repositories.external.llm_client import LLMUnavailableError
 
     def handler(schema, prompt):
         raise LLMUnavailableError("fora")

@@ -48,7 +48,7 @@ def _demand(owner, project_id, title="Implementar X"):
 @pytest.fixture
 def fake_llm(monkeypatch):
     """Injeta LLM fake que devolve um resultado deterministicamente."""
-    from app.integrations.llm import LLMService
+    from app.repositories.external.llm_client import LLMService
 
     def _structured(self, schema, prompt):
         if getattr(schema, "__name__", "") == "Classification":

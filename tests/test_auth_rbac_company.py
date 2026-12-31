@@ -169,7 +169,7 @@ def test_ac005_token_expirado_e_type_errado_401():
 
     import jwt
 
-    from app.config.settings import get_settings
+    from app.config import get_settings
 
     settings = get_settings()
     now = datetime.now(UTC)
@@ -299,7 +299,7 @@ def test_jwt_claims_corretas_e_bcrypt_hash():
 
     import jwt
 
-    from app.config.settings import get_settings
+    from app.config import get_settings
 
     settings = get_settings()
     resp = _register(email="claims@acme.com")

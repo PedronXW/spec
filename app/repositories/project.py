@@ -12,7 +12,7 @@ from app.db.models import (
     ProjectMembership,
     User,
 )
-from app.projects.scanner import default_project_config_types
+from app.repositories.external.repo_scanner import default_project_config_types
 
 
 class ProjectRepository:

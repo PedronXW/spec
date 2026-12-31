@@ -4,8 +4,8 @@ import types
 
 import github
 
-from app.config.settings import Settings
-from app.runner.git_ops import GitHubGitProvider, _repo_name_from_url
+from app.config import Settings
+from app.repositories.external.git_ops import GitHubGitProvider, _repo_name_from_url
 
 
 class _FakeGithub:

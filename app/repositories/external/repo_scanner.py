@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from app.config.settings import get_settings
+from app.config import get_settings
 from app.domain.errors import ScanError
 
 KEY_FILES = {"README.md", "ARCHITECTURE.md", "CONVENTIONS.md"}

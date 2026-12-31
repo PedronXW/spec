@@ -2,8 +2,8 @@
 
 from fastapi.testclient import TestClient
 
-import app.integrations.llm as llm_module
-from app.config.settings import Settings
+import app.repositories.external.llm_client as llm_module
+from app.config import Settings
 from app.main import app
 from app.pipeline.nodes import review_battery as module
 from app.pipeline.state import PipelineState

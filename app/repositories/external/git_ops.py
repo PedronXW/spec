@@ -7,7 +7,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from app.config.settings import Settings
+from app.config import Settings
 
 
 class GitProvider(ABC):

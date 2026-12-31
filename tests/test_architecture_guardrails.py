@@ -41,7 +41,7 @@ def test_detects_layer_violations(tmp_path):
     )
     _write(
         tmp_path / "app/pipeline/nodes/bad.py",
-        "from app.runner.git_ops import get_git_provider\nimport subprocess\n",
+        "from app.repositories.external.git_ops import get_git_provider\nimport subprocess\n",
     )
     _write(
         tmp_path / "app/pipeline/nodes/db_bad.py",

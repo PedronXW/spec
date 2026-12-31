@@ -334,7 +334,7 @@ def check_evidence(root: Path) -> list[str]:
         out.append(f"{constitution}: regra C-EVID-001 ausente")
     if not placeholder.exists():
         out.append(f"{placeholder}: teste/evidência obrigatória ausente")
-    service = root / "app" / "events" / "service.py"
+    service = root / "app" / "services" / "event_store.py"
     service_text = read_text(service) if service.exists() else None
     if service_text is None or "build_evidence_pack" not in service_text:
         out.append(f"{service}: event store/evidence pack ausente")

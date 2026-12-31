@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from app.config.settings import Settings
+from app.config import Settings
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -29,9 +29,6 @@ def test_ac001_estrutura_de_pastas_e_pyproject():
         "db",
         "pipeline",
         "jobs",
-        "runner",
-        "integrations",
-        "config",
     ]
     for sub in subdirs:
         assert (ROOT / "app" / sub).is_dir(), f"faltou app/{sub}"

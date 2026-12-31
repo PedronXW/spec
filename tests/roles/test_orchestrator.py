@@ -3,7 +3,7 @@
 import pytest
 
 from app.pipeline.state import PipelineState
-from app.roles.orchestrator import OrchestratorError, run_delivery
+from app.services.delivery_agents.orchestrator import OrchestratorError, run_delivery
 
 
 def _state(**overrides) -> PipelineState:

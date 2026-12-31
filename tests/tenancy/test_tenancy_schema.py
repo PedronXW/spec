@@ -4,7 +4,7 @@ from sqlalchemy import create_engine, inspect
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 
-from app.config.settings import Settings
+from app.config import Settings
 from app.db.models import (
     Company,
     Organization,

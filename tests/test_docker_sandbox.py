@@ -3,7 +3,7 @@
 import pytest
 from requests.exceptions import ReadTimeout
 
-from app.runner.sandbox import DockerSandboxProvider
+from app.repositories.external.sandbox import DockerSandboxProvider
 
 
 class _FakeContainer:

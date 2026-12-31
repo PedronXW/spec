@@ -10,8 +10,8 @@ from app.pipeline.conventions import language_policy, resolve_language
 from app.pipeline.persistence import persist_status
 from app.pipeline.sanitize import strip_code_fences
 from app.pipeline.state import Implementation, PipelineState
-from app.projects.context import build_repo_context, load_repo_files
-from app.runner.sandbox import LocalSandboxProvider
+from app.repositories.external.context import build_repo_context, load_repo_files
+from app.repositories.external.sandbox import LocalSandboxProvider
 from app.services.llm import LLMService, LLMUnavailableError
 from app.services.observability import get_tracer
 from app.services.pipeline_data import project_info

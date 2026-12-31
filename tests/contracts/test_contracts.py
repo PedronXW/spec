@@ -5,8 +5,8 @@ import re
 import pytest
 from pydantic import ValidationError
 
-from app import contracts
-from app.contracts import (
+from app.domain import contracts
+from app.domain.contracts import (
     AssemblyVerdict,
     CorrectionItem,
     CorrectionList,

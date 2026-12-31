@@ -9,14 +9,14 @@ REMOVED_MODULES = [
     "app.billing",
     "app.architect",
     "app.eval",
-    "app.auth.oidc",
-    "app.auth.workos",
-    "app.integrations.github_app",
-    "app.integrations.slack",
-    "app.integrations.kanban",
-    "app.roles.assembly",
-    "app.roles.assembly_loop",
-    "app.roles.human_gate",
+    "app.repositories.external.auth.oidc",
+    "app.repositories.external.auth.workos",
+    "app.repositories.external.github_app",
+    "app.repositories.external.slack",
+    "app.repositories.external.kanban",
+    "app.services.delivery_agents.assembly",
+    "app.services.delivery_agents.assembly_loop",
+    "app.services.delivery_agents.human_gate",
     "app.domain.review",
 ]
 
@@ -32,12 +32,16 @@ REMOVED_DIRS = [
 
 def test_removed_modules_are_gone():
     for name in REMOVED_MODULES:
-        assert importlib.util.find_spec(name) is None, name
+        try:
+            spec = importlib.util.find_spec(name)
+        except ModuleNotFoundError:
+            spec = None
+        assert spec is None, name
 
 
 def test_removed_models_and_settings_are_gone():
     import app.db.models as models
-    from app.config.settings import Settings
+    from app.config import Settings
     from app.domain.capabilities import DEFAULT_CAPABILITIES
 
     assert not hasattr(models, "CreditWallet")

@@ -2,7 +2,7 @@
 
 import uuid
 
-from app.preview.base import PreviewProvider
+from app.repositories.external.preview_base import PreviewProvider
 
 
 class LocalPreviewProvider(PreviewProvider):

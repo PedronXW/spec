@@ -8,7 +8,7 @@ from typing import Any, Protocol
 import httpx
 from pydantic import BaseModel, ValidationError
 
-from app.config.settings import Settings
+from app.config import Settings
 
 
 class ProviderError(Exception):
@@ -52,7 +52,7 @@ class OllamaProvider:
         self.settings = settings
 
     def structured_output(self, schema, prompt, model):
-        from app.integrations.llm import LLMService
+        from app.repositories.external.llm_client import LLMService
 
         data = LLMService().structured_output(schema, prompt)
         return data, {"model": self.settings.llm_model}

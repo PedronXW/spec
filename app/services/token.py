@@ -6,7 +6,7 @@ from app.api.schemas import ApiTokenCreate
 from app.db.models import ApiToken
 from app.repositories.project import ProjectRepository
 from app.repositories.token import TokenRepository
-from app.tokens.service import create_token, revoke_token
+from app.services.token_store import create_token, revoke_token
 
 
 class TokenAccessError(Exception):

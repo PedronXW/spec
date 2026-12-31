@@ -14,9 +14,9 @@ def test_external_repositories_exist():
 
 def test_services_do_not_import_adapters_directly():
     forbidden = (
-        "app.projects.scanner",
-        "app.runner.git_ops",
-        "app.preview.local",
+        "app.repositories.external.repo_scanner",
+        "app.repositories.external.git_ops",
+        "app.repositories.external.preview_local",
         "app.jobs.tasks",
     )
     for path in SERVICES.glob("*.py"):

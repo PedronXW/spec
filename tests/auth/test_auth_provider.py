@@ -7,16 +7,16 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
-from app.auth.supabase import (
+from app.config import Settings, get_settings
+from app.db.models import Identity, User
+from app.db.session import SessionLocal
+from app.main import app
+from app.repositories.external.auth import (
     AuthProviderError,
     SupabaseIdentity,
     resolve_supabase_user,
     verify_supabase_token,
 )
-from app.config.settings import Settings, get_settings
-from app.db.models import Identity, User
-from app.db.session import SessionLocal
-from app.main import app
 
 client = TestClient(app)
 

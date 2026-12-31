@@ -1,6 +1,6 @@
 """Greenfield schema reset (dev only)."""
 
-from app.config.settings import get_settings
+from app.config import get_settings
 from app.db import models  # noqa: F401  (registra metadata)
 from app.db.session import Base, engine
 

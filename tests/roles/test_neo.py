@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.roles.neo import NeoError, apply_artifacts
+from app.services.delivery_agents.neo import NeoError, apply_artifacts
 
 
 def _artifact(path, content="x\n"):

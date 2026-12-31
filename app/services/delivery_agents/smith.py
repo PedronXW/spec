@@ -3,7 +3,7 @@
 import ast
 import re
 
-from app.contracts import Finding, ReviewVerdict
+from app.domain.contracts import Finding, ReviewVerdict
 
 SECRET_PATTERNS = [
     re.compile(r"sk-[A-Za-z0-9]{20,}"),

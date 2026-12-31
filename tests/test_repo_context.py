@@ -7,7 +7,7 @@ from pathlib import Path
 
 from app.pipeline.nodes import implement as implement_module
 from app.pipeline.state import Implementation, PipelineState
-from app.projects.context import build_repo_context
+from app.repositories.external.context import build_repo_context
 
 
 def _write(path: Path, text: str) -> None:

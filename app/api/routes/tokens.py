@@ -11,7 +11,7 @@ from app.api.schemas import (
 )
 from app.services import token as token_service
 from app.services.token import TokenAccessError
-from app.tokens.service import TokenError
+from app.services.token_store import TokenError
 
 router = APIRouter(prefix="/tokens", tags=["tokens"])
 

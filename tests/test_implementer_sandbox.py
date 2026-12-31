@@ -48,7 +48,7 @@ def _demand(owner, project_id, title="Implementar X"):
 @pytest.fixture
 def fake_llm(monkeypatch):
     """Injeta LLM fake para classify/analyze/implement."""
-    from app.integrations.llm import LLMService
+    from app.repositories.external.llm_client import LLMService
 
     def _structured(self, schema, prompt):
         name = getattr(schema, "__name__", "")
@@ -80,7 +80,7 @@ def fake_llm(monkeypatch):
 
 def test_ac002_sandbox_provider_local():
     """AC-002: SandboxProvider ABC + LocalSandboxProvider (temp dir)."""
-    from app.runner.sandbox import LocalSandboxProvider, SandboxProvider
+    from app.repositories.external.sandbox import LocalSandboxProvider, SandboxProvider
 
     assert issubclass(LocalSandboxProvider, SandboxProvider)
 
@@ -164,7 +164,7 @@ def test_sandbox_rejeita_path_fora_do_workdir():
     """Segurança: apply rejeita path traversal e caminhos absolutos."""
     from pathlib import Path
 
-    from app.runner.sandbox import LocalSandboxProvider
+    from app.repositories.external.sandbox import LocalSandboxProvider
 
     provider = LocalSandboxProvider()
     with provider.prepare() as workdir:

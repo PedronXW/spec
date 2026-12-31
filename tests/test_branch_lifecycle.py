@@ -6,9 +6,9 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config.settings import Settings
+from app.config import Settings
 from app.main import app
-from app.runner.git_ops import GitHubGitProvider, LocalGitProvider
+from app.repositories.external.git_ops import GitHubGitProvider, LocalGitProvider
 
 client = TestClient(app)
 
@@ -287,7 +287,7 @@ def test_reject_closes_pr(monkeypatch):
             calls.append(url)
             return {"closed": True}
 
-    monkeypatch.setattr("app.runner.git_ops.get_git_provider", lambda settings: _FakeProvider())
+    monkeypatch.setattr("app.repositories.external.git_ops.get_git_provider", lambda settings: _FakeProvider())
 
     resp = client.post(
         f"/demands/{demand['id']}/review/reject",

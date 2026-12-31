@@ -2,8 +2,8 @@
 
 import pytest
 
-from app.contracts import ExpectationPack
-from app.roles.morpheus import MorpheusError, plan_from_expectation
+from app.domain.contracts import ExpectationPack
+from app.services.delivery_agents.morpheus import MorpheusError, plan_from_expectation
 
 
 def _expectation() -> ExpectationPack:

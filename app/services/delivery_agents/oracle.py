@@ -1,7 +1,7 @@
 """Oráculo: traduz demanda/spec em ExpectationPack."""
 
-from app.contracts import ExpectationPack
 from app.domain.capabilities import merged_capabilities
+from app.domain.contracts import ExpectationPack
 from app.pipeline.state import PipelineState
 
 

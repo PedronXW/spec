@@ -4,9 +4,9 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
-from app.config.settings import Settings
-from app.integrations.llm import LLMUnavailableError
+from app.config import Settings
 from app.repositories.external.llm import LLMRepository
+from app.repositories.external.llm_client import LLMUnavailableError
 
 T = TypeVar("T", bound=BaseModel)
 

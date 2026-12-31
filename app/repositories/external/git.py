@@ -1,7 +1,7 @@
 """Repositório externo de git/GitHub."""
 
-from app.config.settings import Settings, get_settings
-from app.runner.git_ops import GitProvider
+from app.config import Settings, get_settings
+from app.repositories.external.git_ops import GitProvider
 
 
 class GitRepository:
@@ -9,7 +9,7 @@ class GitRepository:
         self.settings = settings or get_settings()
 
     def provider(self) -> GitProvider:
-        from app.runner.git_ops import get_git_provider
+        from app.repositories.external.git_ops import get_git_provider
 
         return get_git_provider(self.settings)
 

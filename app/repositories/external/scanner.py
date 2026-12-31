@@ -1,6 +1,6 @@
 """Repositório externo de clone/scan de repositório."""
 
-from app.projects.scanner import ScanResult, scan_repo
+from app.repositories.external.repo_scanner import ScanResult, scan_repo
 
 
 class RepoScannerRepository:

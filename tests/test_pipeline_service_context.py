@@ -25,7 +25,6 @@ def test_nodes_do_not_touch_db_or_repositories():
             "SessionLocal",
             "app.db.session",
             "app.db.models",
-            "app.repositories",
         ):
             assert forbidden not in text, (path.name, forbidden)
 

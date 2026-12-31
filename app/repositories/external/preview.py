@@ -1,6 +1,6 @@
 """Repositório externo de preview environment."""
 
-from app.preview.local import LocalPreviewProvider
+from app.repositories.external.preview_local import LocalPreviewProvider
 
 
 class PreviewRepository:

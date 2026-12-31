@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from app.config.settings import Settings
-from app.runner.git_ops import GitHubGitProvider, LocalGitProvider
+from app.config import Settings
+from app.repositories.external.git_ops import GitHubGitProvider, LocalGitProvider
 
 
 def _git(repo: Path, *args: str) -> None:

@@ -8,11 +8,11 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from app.api.schemas import DeliveryRequest, DeliveryResponse
-from app.contracts import Event
-from app.events import service as events_service
+from app.domain.contracts import Event
 from app.pipeline.state import PipelineState
-from app.roles.neo import NeoError
-from app.roles.orchestrator import OrchestratorError, run_delivery
+from app.services import event_store as events_service
+from app.services.delivery_agents.neo import NeoError
+from app.services.delivery_agents.orchestrator import OrchestratorError, run_delivery
 from app.services.rbac import require_project_access
 
 

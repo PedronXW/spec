@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-import app.integrations.telemetry as telemetry
-from app.config.settings import Settings
-from app.integrations.llm import LLMService
+import app.repositories.external.telemetry as telemetry
+from app.config import Settings
+from app.repositories.external.llm_client import LLMService
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -90,7 +90,7 @@ def test_llm_callbacks_initialize_client_before_handler(monkeypatch):
             self.public_key = public_key
 
     monkeypatch.setattr(
-        "app.integrations.llm.ensure_langfuse_client", fake_ensure
+        "app.repositories.external.llm_client.ensure_langfuse_client", fake_ensure
     )
     monkeypatch.setattr("langfuse.langchain.CallbackHandler", FakeHandler)
 
@@ -107,7 +107,7 @@ def test_llm_callbacks_initialize_client_before_handler(monkeypatch):
         return None
 
     monkeypatch.setattr(
-        "app.integrations.llm.ensure_langfuse_client", ensure_none
+        "app.repositories.external.llm_client.ensure_langfuse_client", ensure_none
     )
     assert LLMService(settings)._callbacks() == []
     assert events == ["ensure"], "deve tentar o client novamente antes de desistir"

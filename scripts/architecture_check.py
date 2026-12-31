@@ -48,11 +48,11 @@ EXTERNAL_ROOTS = {
 # Adapters internos que ainda são acessados por camadas de cima; a dívida fica
 # no baseline e deve ser zerada pelas specs de repositories/services.
 INTERNAL_ADAPTER_ROOTS = (
-    "app.integrations",
-    "app.llm",
-    "app.preview",
-    "app.projects",
-    "app.runner",
+    "app.repositories.external",
+    "app.services.gateway",
+    "app.repositories.external.preview_local",
+    "app.repositories.external.repo_scanner",
+    "app.repositories.external",
 )
 
 ORM_ROOT = "app.db.models"
@@ -153,7 +153,7 @@ def _violations_for(path: Path, root: Path) -> list[Violation]:
             if _external(module):
                 out.append(Violation("service_no_external", rel, module))
         if rel.startswith("app/pipeline/nodes/"):
-            if _matches(module, PERSISTENCE_ROOTS):
+            if _matches(module, DB_ROOTS):
                 out.append(Violation("node_no_persistence", rel, module))
             if _external(module) or _matches(module, INTERNAL_ADAPTER_ROOTS):
                 out.append(Violation("node_no_external", rel, module))

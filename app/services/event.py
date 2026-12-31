@@ -3,9 +3,9 @@
 from sqlalchemy.orm import Session
 
 from app.api.schemas import EventCreate
-from app.contracts import Event, EvidencePack
 from app.db.models import EventRecord
-from app.events import service
+from app.domain.contracts import Event, EvidencePack
+from app.services import event_store as service
 from app.services.rbac import require_project_access
 
 

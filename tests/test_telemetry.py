@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-import app.integrations.telemetry as telemetry
-from app.config.settings import Settings
+import app.repositories.external.telemetry as telemetry
+from app.config import Settings
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -131,7 +131,7 @@ def test_ac001_configure_provider_uses_langfuse_and_is_idempotent(monkeypatch):
     telemetry._provider_configured = False
     configured: list = []
     monkeypatch.setattr(
-        "app.config.settings.get_settings", lambda: _settings(telemetry_enabled=True)
+        "app.config.get_settings", lambda: _settings(telemetry_enabled=True)
     )
     monkeypatch.setattr(telemetry, "_configure_provider", lambda s: configured.append(s))
     monkeypatch.setattr(telemetry, "_instrument_httpx", lambda s: None)
@@ -142,7 +142,7 @@ def test_ac001_configure_provider_uses_langfuse_and_is_idempotent(monkeypatch):
 
 def test_ac002_fallback_otlp_endpoint_and_disabled_is_noop(monkeypatch):
     exported, fake_trace = _otlp_fakes(monkeypatch)
-    monkeypatch.setattr("app.config.settings.get_settings", lambda: _settings())
+    monkeypatch.setattr("app.config.get_settings", lambda: _settings())
     monkeypatch.setattr("langfuse.Langfuse", lambda **_kwargs: (_ for _ in ()).throw(RuntimeError()))
 
     telemetry._configure_provider(_settings(langfuse_public_key="", langfuse_secret_key=""))
@@ -162,7 +162,7 @@ def test_ac002_fallback_otlp_endpoint_and_disabled_is_noop(monkeypatch):
     telemetry._provider_attempted = False
     called: list = []
     monkeypatch.setattr(
-        "app.config.settings.get_settings", lambda: _settings(telemetry_enabled=False)
+        "app.config.get_settings", lambda: _settings(telemetry_enabled=False)
     )
     monkeypatch.setattr(telemetry, "_configure_provider", lambda s: called.append("provider"))
     monkeypatch.setattr(telemetry, "_instrument_httpx", lambda s: called.append("httpx"))
@@ -184,7 +184,7 @@ def test_otlp_traces_endpoint_normalization(base: str, expected: str):
 
 
 def test_ac003_llm_callbacks_only_when_telemetry_enabled(monkeypatch):
-    from app.integrations.llm import LLMService
+    from app.repositories.external.llm_client import LLMService
 
     created: list = []
 
@@ -195,7 +195,7 @@ def test_ac003_llm_callbacks_only_when_telemetry_enabled(monkeypatch):
 
     monkeypatch.setattr("langfuse.langchain.CallbackHandler", FakeHandler)
     monkeypatch.setattr(
-        "app.integrations.llm.ensure_langfuse_client", lambda _settings: object()
+        "app.repositories.external.llm_client.ensure_langfuse_client", lambda _settings: object()
     )
 
     service = LLMService(_settings())

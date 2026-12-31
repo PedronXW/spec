@@ -1,8 +1,8 @@
 """F-029: Smith LLM review."""
 
-from app.contracts import Finding, ReviewVerdict
-from app.llm.gateway import GatewayError, GatewayResult
-from app.roles.smith_llm import llm_review, review_artifacts
+from app.domain.contracts import Finding, ReviewVerdict
+from app.services.delivery_agents.smith_llm import llm_review, review_artifacts
+from app.services.gateway import GatewayError, GatewayResult
 
 
 class FakeGateway:

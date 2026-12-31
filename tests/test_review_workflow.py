@@ -55,7 +55,7 @@ def _demand(owner, project_id):
 @pytest.fixture
 def fake_llm(monkeypatch):
     """LLM fake: pipeline até reviewed (approved)."""
-    from app.integrations.llm import LLMService
+    from app.repositories.external.llm_client import LLMService
 
     def _structured(self, schema, prompt):
         name = getattr(schema, "__name__", "")

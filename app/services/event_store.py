@@ -3,8 +3,8 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.contracts import Event, EvidencePack, ReviewVerdict
 from app.db.models import EventRecord
+from app.domain.contracts import Event, EvidencePack, ReviewVerdict
 from app.repositories.event import EventRepository
 
 PAGE_SIZE = 500

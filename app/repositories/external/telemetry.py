@@ -10,7 +10,7 @@ from opentelemetry import trace
 if TYPE_CHECKING:
     from fastapi import FastAPI
 
-    from app.config.settings import Settings
+    from app.config import Settings
 
 logger = logging.getLogger(__name__)
 
@@ -184,7 +184,7 @@ def setup_telemetry(app: "FastAPI | None" = None, *, instrument_celery: bool = F
     Idempotente: pode ser chamado pelo backend (com `app`) e pelo worker (com
     `instrument_celery=True`) sem duplicar providers/instrumentações.
     """
-    from app.config.settings import get_settings
+    from app.config import get_settings
 
     settings = get_settings()
     if not settings.telemetry_enabled:

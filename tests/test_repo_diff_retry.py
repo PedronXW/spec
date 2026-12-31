@@ -6,7 +6,7 @@ from pathlib import Path
 
 from app.pipeline.nodes import implement as module
 from app.pipeline.state import Implementation, PipelineState
-from app.projects.context import load_repo_files
+from app.repositories.external.context import load_repo_files
 
 
 def _allowed_root() -> Path:

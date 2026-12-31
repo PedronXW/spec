@@ -6,8 +6,8 @@ from typing import Any, TypeVar
 from langchain_ollama import ChatOllama
 from pydantic import BaseModel
 
-from app.config.settings import Settings
-from app.integrations.telemetry import ensure_langfuse_client
+from app.config import Settings
+from app.repositories.external.telemetry import ensure_langfuse_client
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -26,7 +26,7 @@ class LLMService:
         settings: Settings | None = None,
         temperature: float | None = None,
     ) -> None:
-        from app.config.settings import get_settings
+        from app.config import get_settings
 
         self.settings = settings or get_settings()
         self._temperature = temperature

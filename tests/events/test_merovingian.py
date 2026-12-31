@@ -1,9 +1,9 @@
 """F-018: Merovingian event store (serviço)."""
 
-from app.contracts import Event
 from app.db.models import Company, Project
 from app.db.session import SessionLocal
-from app.events import service
+from app.domain.contracts import Event
+from app.services import event_store as service
 
 
 def _setup():

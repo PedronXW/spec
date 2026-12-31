@@ -20,9 +20,9 @@ from app.api.routes import (
     scim,
     tokens,
 )
-from app.config.settings import get_settings
+from app.config import get_settings
 from app.db.session import Base, engine, ensure_postgres_columns
-from app.integrations.telemetry import setup_telemetry, shutdown_telemetry
+from app.repositories.external.telemetry import setup_telemetry, shutdown_telemetry
 from app.services.rbac import NotFound, PermissionDenied
 
 

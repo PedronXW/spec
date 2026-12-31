@@ -3,10 +3,10 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.integrations.llm import LLMUnavailableError
 from app.main import app
 from app.pipeline.nodes import implement as module
 from app.pipeline.state import Implementation, PipelineState
+from app.repositories.external.llm_client import LLMUnavailableError
 
 client = TestClient(app)
 

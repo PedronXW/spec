@@ -5,8 +5,8 @@ from typing import Any
 from celery import Celery
 from celery.signals import worker_process_init, worker_process_shutdown
 
-from app.config.settings import get_settings
-from app.integrations.telemetry import setup_telemetry, shutdown_telemetry
+from app.config import get_settings
+from app.repositories.external.telemetry import setup_telemetry, shutdown_telemetry
 
 
 def build_celery_app() -> Celery:

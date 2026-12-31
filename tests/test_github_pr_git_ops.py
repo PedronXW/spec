@@ -48,7 +48,7 @@ def _demand(owner, project_id, title="Implementar X"):
 @pytest.fixture
 def fake_llm(monkeypatch):
     """Injeta LLM fake para classify/analyze/implement/test_author."""
-    from app.integrations.llm import LLMService
+    from app.repositories.external.llm_client import LLMService
 
     def _structured(self, schema, prompt):
         name = getattr(schema, "__name__", "")
@@ -74,11 +74,11 @@ def fake_llm(monkeypatch):
 
 def test_ac001_git_provider_abc_e_locais():
     """AC-001: GitProvider ABC + LocalGitProvider + GitHubGitProvider + factory."""
-    from app.runner.git_ops import GitProvider, LocalGitProvider, get_git_provider
+    from app.repositories.external.git_ops import GitProvider, LocalGitProvider, get_git_provider
 
     assert issubclass(LocalGitProvider, GitProvider)
 
-    from app.config.settings import get_settings
+    from app.config import get_settings
 
     settings = get_settings()
     provider = get_git_provider(settings)
@@ -86,7 +86,7 @@ def test_ac001_git_provider_abc_e_locais():
 
     settings2 = settings.model_copy(update={"github_provider": "github"})
     provider2 = get_git_provider(settings2)
-    from app.runner.git_ops import GitHubGitProvider
+    from app.repositories.external.git_ops import GitHubGitProvider
 
     assert isinstance(provider2, GitHubGitProvider)
 
@@ -154,7 +154,7 @@ def test_ac004_pr_descricao_contem_titulo_acs_e_plano(fake_llm, target_repo):
 
 def test_ac005_verify_falhou_pr_nao_abre(monkeypatch, target_repo):
     """AC-005: verify falhou (AC sem teste) → pr não abre."""
-    from app.integrations.llm import LLMService
+    from app.repositories.external.llm_client import LLMService
 
     def _structured(self, schema, prompt):
         name = getattr(schema, "__name__", "")
@@ -191,7 +191,7 @@ def test_local_provider_multiplas_demandas_mesmo_repo(target_repo):
     """Regressão: duas demandas no mesmo repo partem da default branch (não da branch da anterior)."""
     import subprocess
 
-    from app.runner.git_ops import LocalGitProvider
+    from app.repositories.external.git_ops import LocalGitProvider
 
     provider = LocalGitProvider()
 
@@ -228,7 +228,7 @@ def test_local_provider_multiplas_demandas_mesmo_repo(target_repo):
 
 def test_local_provider_rerun_mesma_demanda_reseta_branch(target_repo):
     """Regressão: re-run da mesma demanda reseta a branch para a default antes de recomitar."""
-    from app.runner.git_ops import LocalGitProvider
+    from app.repositories.external.git_ops import LocalGitProvider
 
     provider = LocalGitProvider()
 

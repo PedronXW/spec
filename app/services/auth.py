@@ -8,7 +8,7 @@ import bcrypt
 import jwt
 from sqlalchemy.orm import Session
 
-from app.config.settings import Settings
+from app.config import Settings
 from app.db.models import User
 from app.domain.enums import CompanyRole
 from app.repositories.tenant import (

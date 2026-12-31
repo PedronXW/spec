@@ -81,7 +81,7 @@ def fake_llm_ok(monkeypatch):
         name = prompt[start:end].strip()
         return _NAME_TO_SLUG.get(name, name.lower())
 
-    from app.integrations.llm import LLMService
+    from app.repositories.external.llm_client import LLMService
 
     def _structured(self, schema, prompt):
         name = getattr(schema, "__name__", "")

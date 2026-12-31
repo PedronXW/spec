@@ -40,7 +40,7 @@ def github_settings(monkeypatch):
 
 def test_ac001_create_repo_cria_projeto_com_url(monkeypatch, github_settings):
     """AC-001: POST /projects com create_repo cria repo e usa URL resultante."""
-    from app.runner.git_ops import GitHubGitProvider
+    from app.repositories.external.git_ops import GitHubGitProvider
 
     captured = {}
 
@@ -65,7 +65,7 @@ def test_ac001_create_repo_cria_projeto_com_url(monkeypatch, github_settings):
 
 def test_ac002_repo_privado_por_default(monkeypatch, github_settings):
     """AC-002: repo criado privado por default (private=true)."""
-    from app.runner.git_ops import GitHubGitProvider
+    from app.repositories.external.git_ops import GitHubGitProvider
 
     captured = {}
 
@@ -86,7 +86,7 @@ def test_ac002_repo_privado_por_default(monkeypatch, github_settings):
 
 def test_ac003_config_expoe_repo_private(monkeypatch, github_settings):
     """AC-003: GET/PUT config expõe/atualiza repo_private, repo_name, repo_description."""
-    from app.runner.git_ops import GitHubGitProvider
+    from app.repositories.external.git_ops import GitHubGitProvider
 
     monkeypatch.setattr(
         GitHubGitProvider,
@@ -117,7 +117,7 @@ def test_ac003_config_expoe_repo_private(monkeypatch, github_settings):
 
 def test_private_forcado_quando_github_repos_private(monkeypatch, github_settings):
     """Política: com github_repos_private=True, private=false do cliente é ignorado."""
-    from app.runner.git_ops import GitHubGitProvider
+    from app.repositories.external.git_ops import GitHubGitProvider
 
     captured = {}
 

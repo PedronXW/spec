@@ -3,8 +3,8 @@
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from app.config.settings import Settings
-from app.llm.gateway import (
+from app.config import Settings
+from app.services.gateway import (
     GatewayError,
     ModelGateway,
     ProviderError,

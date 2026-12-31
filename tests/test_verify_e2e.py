@@ -1,6 +1,6 @@
 """verify: unit roda no sandbox e e2e roda depois, com serviços."""
 
-from app.config.settings import Settings
+from app.config import Settings
 from app.pipeline.nodes import verify as module
 from app.pipeline.state import PipelineState
 

@@ -3,8 +3,8 @@
 import pytest
 from pydantic import BaseModel
 
-from app.config.settings import Settings
-from app.integrations.llm import LLMService, LLMUnavailableError
+from app.config import Settings
+from app.repositories.external.llm_client import LLMService, LLMUnavailableError
 
 
 class _Out(BaseModel):
