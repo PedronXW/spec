@@ -4,7 +4,6 @@
 from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import CurrentUserDep, DbSessionDep
-from app.api.routes.errors import raise_rbac_error
 from app.api.schemas import (
     DemandCreate,
     DemandDetailOut,
@@ -45,8 +44,8 @@ def create(
             payload.kind,
             payload.depends_on,
         )
-    except (PermissionDenied, NotFound) as e:
-        raise_rbac_error(e)
+    except (PermissionDenied, NotFound):
+        raise
     except DependencyBlocked as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
 
@@ -59,8 +58,8 @@ def list_all(
 ) -> list[dict]:
     try:
         return list_demands(db, current.user, project_id)
-    except (PermissionDenied, NotFound) as e:
-        raise_rbac_error(e)
+    except (PermissionDenied, NotFound):
+        raise
 
 
 @router.get("/{demand_id}", response_model=DemandDetailOut)
@@ -71,8 +70,8 @@ def get_one(
 ) -> dict:
     try:
         return get_demand(db, current.user, demand_id)
-    except (PermissionDenied, NotFound) as e:
-        raise_rbac_error(e)
+    except (PermissionDenied, NotFound):
+        raise
 
 
 @router.post("/{demand_id}/start", response_model=JobOut)
@@ -83,8 +82,8 @@ def start(
 ) -> dict:
     try:
         return start_demand(db, current.user, demand_id)
-    except (PermissionDenied, NotFound) as e:
-        raise_rbac_error(e)
+    except (PermissionDenied, NotFound):
+        raise
     except DependencyBlocked as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
 
@@ -97,8 +96,8 @@ def spec_approve(
 ) -> dict:
     try:
         return approve_spec(db, current.user, demand_id)
-    except (PermissionDenied, NotFound) as e:
-        raise_rbac_error(e)
+    except (PermissionDenied, NotFound):
+        raise
     except SpecApprovalError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
 
@@ -111,8 +110,8 @@ def preview_start(
 ) -> dict:
     try:
         return start_preview(db, current.user, demand_id)
-    except (PermissionDenied, NotFound) as e:
-        raise_rbac_error(e)
+    except (PermissionDenied, NotFound):
+        raise
     except PreviewNotAllowed as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
 
@@ -125,8 +124,8 @@ def preview_stop(
 ) -> dict:
     try:
         return stop_preview(db, current.user, demand_id)
-    except (PermissionDenied, NotFound) as e:
-        raise_rbac_error(e)
+    except (PermissionDenied, NotFound):
+        raise
     except PreviewNotAllowed as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
 
@@ -138,8 +137,8 @@ def review_start(
 ) -> dict:
     try:
         return start_review(db, current.user, demand_id)
-    except (PermissionDenied, NotFound) as e:
-        raise_rbac_error(e)
+    except (PermissionDenied, NotFound):
+        raise
     except ReviewStateError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
 
@@ -152,8 +151,8 @@ def review_approve(
 ) -> dict:
     try:
         return approve_review(db, current.user, demand_id)
-    except (PermissionDenied, NotFound) as e:
-        raise_rbac_error(e)
+    except (PermissionDenied, NotFound):
+        raise
     except ReviewStateError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None
 
@@ -167,7 +166,7 @@ def review_reject(
 ) -> dict:
     try:
         return reject_review(db, current.user, demand_id, payload.feedback)
-    except (PermissionDenied, NotFound) as e:
-        raise_rbac_error(e)
+    except (PermissionDenied, NotFound):
+        raise
     except ReviewStateError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from None

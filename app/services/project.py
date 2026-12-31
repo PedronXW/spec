@@ -6,7 +6,6 @@ from app.config import Settings, get_settings
 from app.db.models import User
 from app.domain.capabilities import merged_capabilities, normalize_capabilities
 from app.domain.enums import ProjectRole
-from app.domain.errors import ScanError as ScanError
 from app.repositories.external.git import GitRepository
 from app.repositories.external.scanner import RepoScannerRepository
 from app.repositories.project import ProjectRepository
@@ -14,6 +13,7 @@ from app.repositories.review_type import ReviewTypeRepository
 from app.repositories.tenant import OrganizationRepository, WorkspaceRepository
 from app.repositories.user import UserRepository
 from app.services.errors import DuplicateMembershipError
+from app.services.errors import ScanError as ScanError
 from app.services.rbac import (
     NotFound,
     PermissionDenied,

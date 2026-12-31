@@ -3,11 +3,11 @@
 from pydantic import ValidationError
 
 from app.domain.enums import DemandStatus, DemandType
-from app.pipeline.persistence import persist_status
 from app.pipeline.state import Classification, PipelineState
 from app.services.llm import LLMService, LLMUnavailableError
 from app.services.observability import get_tracer
 from app.services.pipeline_data import project_info
+from app.services.pipeline_data import update_status as persist_status
 
 
 def _fallback_classification(state: PipelineState) -> Classification:

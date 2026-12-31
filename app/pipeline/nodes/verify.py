@@ -14,7 +14,6 @@ import yaml
 
 from app.config import get_settings
 from app.domain.enums import DemandStatus
-from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState
 from app.repositories.external.sandbox import DockerSandboxProvider, LocalSandboxProvider
 from app.repositories.external.sandbox_services import (
@@ -25,6 +24,7 @@ from app.repositories.external.sandbox_services import (
 )
 from app.services.observability import get_tracer
 from app.services.pipeline_data import project_info
+from app.services.pipeline_data import update_status as persist_status
 
 PYTEST_TIMEOUT = 120
 MAX_REPAIR_ATTEMPTS = 8

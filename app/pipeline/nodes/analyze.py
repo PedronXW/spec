@@ -4,10 +4,10 @@ from pydantic import ValidationError
 
 from app.domain.enums import DemandStatus
 from app.pipeline.conventions import language_policy, resolve_language
-from app.pipeline.persistence import persist_status
 from app.pipeline.state import Analysis, PipelineState
 from app.services.llm import LLMService, LLMUnavailableError
 from app.services.observability import get_tracer
+from app.services.pipeline_data import update_status as persist_status
 
 
 def _fallback_analysis(state: PipelineState) -> Analysis:

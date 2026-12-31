@@ -4,10 +4,10 @@ from pydantic import ValidationError
 
 from app.domain.enums import DemandStatus
 from app.pipeline.nodes.test_author import test_author
-from app.pipeline.persistence import persist_status
 from app.pipeline.seal import tests_hash
 from app.pipeline.state import PipelineState
 from app.services.observability import get_tracer
+from app.services.pipeline_data import update_status as persist_status
 
 
 def test_red(state: PipelineState) -> PipelineState:

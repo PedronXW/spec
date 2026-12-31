@@ -29,10 +29,11 @@ def test_nodes_do_not_touch_db_or_repositories():
             assert forbidden not in text, (path.name, forbidden)
 
 
-def test_persistence_delegates_to_service():
-    text = (ROOT / "app" / "pipeline" / "persistence.py").read_text(encoding="utf-8")
-    assert "pipeline_data" in text
-    assert "SessionLocal" not in text
+def test_persistence_is_delegated_to_pipeline_data():
+    assert not (ROOT / "app" / "pipeline" / "persistence.py").exists()
+    for path in NODES.glob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        assert "pipeline.persistence" not in text, path.name
 
 
 def test_baseline_has_no_node_persistence():

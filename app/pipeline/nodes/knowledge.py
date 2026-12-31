@@ -1,10 +1,10 @@
 """Nó knowledge — injeta índice do scan + review_slugs + regras do tipo."""
 
 from app.domain.enums import DemandStatus, DemandType
-from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState
 from app.services.observability import get_tracer
 from app.services.pipeline_data import load_knowledge
+from app.services.pipeline_data import update_status as persist_status
 
 
 def _load_knowledge(state: PipelineState) -> dict:

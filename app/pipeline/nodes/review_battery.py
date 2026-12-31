@@ -3,11 +3,11 @@
 from app.config import get_settings
 from app.domain.enums import DemandStatus
 from app.pipeline.conventions import language_policy, resolve_language
-from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState, ReviewResult
 from app.services.llm import LLMService
 from app.services.observability import get_tracer
 from app.services.pipeline_data import review_types as load_review_types
+from app.services.pipeline_data import update_status as persist_status
 
 
 def _selected_review_types(state: PipelineState) -> list[dict]:

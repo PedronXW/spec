@@ -2,11 +2,11 @@
 
 from app.config import get_settings
 from app.domain.enums import DemandStatus
-from app.pipeline.persistence import persist_status
 from app.pipeline.state import PipelineState
 from app.repositories.external.git_ops import get_git_provider
 from app.services.observability import get_tracer
 from app.services.pipeline_data import project_info
+from app.services.pipeline_data import update_status as persist_status
 
 
 def _repo_url(state: PipelineState) -> str | None:

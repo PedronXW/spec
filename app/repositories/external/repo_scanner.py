@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app.config import get_settings
-from app.domain.errors import ScanError
+from app.services.errors import ScanError
 
 KEY_FILES = {"README.md", "ARCHITECTURE.md", "CONVENTIONS.md"}
 KEY_DIRS = {"docs", ".spec"}

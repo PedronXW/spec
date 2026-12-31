@@ -5,7 +5,6 @@
 from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import CurrentUserDep, DbSessionDep
-from app.api.routes.errors import raise_rbac_error
 from app.api.schemas import (
     AddCompanyMemberRequest,
     CompanyOut,
@@ -35,8 +34,8 @@ def get_info(
 ) -> dict:
     try:
         return get_company(db, current.user)
-    except (PermissionDenied, NotFound) as e:
-        raise_rbac_error(e)
+    except (PermissionDenied, NotFound):
+        raise
 
 
 @router.put("", response_model=CompanyOut)
@@ -47,8 +46,8 @@ def update_info(
 ) -> dict:
     try:
         return update_company(db, current.user, payload.name)
-    except (PermissionDenied, NotFound) as e:
-        raise_rbac_error(e)
+    except (PermissionDenied, NotFound):
+        raise
 
 
 @router.post("/members", response_model=UserOut)
@@ -91,8 +90,8 @@ def change_role(
 ) -> dict:
     try:
         return update_member_role(db, current.user, user_id, payload.company_role.value)
-    except (PermissionDenied, NotFound) as e:
-        raise_rbac_error(e)
+    except (PermissionDenied, NotFound):
+        raise
     except CompanyRuleError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from None
 
@@ -105,7 +104,7 @@ def remove(
 ) -> dict:
     try:
         return remove_member(db, current.user, user_id)
-    except (PermissionDenied, NotFound) as e:
-        raise_rbac_error(e)
+    except (PermissionDenied, NotFound):
+        raise
     except CompanyRuleError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from None
