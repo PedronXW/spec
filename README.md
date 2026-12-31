@@ -77,12 +77,12 @@ Demanda + políticas da empresa
 
 **Papéis**
 - **Oracle/Spec:** `ExpectationPack` (ACs, DoD, contratos, políticas).
-- **Planner (Morpheus):** `PlanDAG` (tarefas, dependências, ferramenta).
-- **Toolsmith (Architect):** registry/templates de ferramentas (docs/testes).
-- **Executor (Neo):** aplica artefatos em árvore segura.
-- **Reviewer (Smith):** determinístico + LLM em marcos; `ReviewVerdict`.
-- **Ledger (Merovingian):** event store append-only, replay, evidence.
-- **Council (Assembleia):** 5 votantes, quórum ≥3, maioria, veto `critical/high`,
+- **Planner:** `PlanDAG` (tarefas, dependências, ferramenta).
+- **Toolsmith:** registry/templates de ferramentas (docs/testes).
+- **Executor:** aplica artefatos em árvore segura.
+- **Reviewer:** determinístico + LLM em marcos; `ReviewVerdict`.
+- **Ledger:** event store append-only, replay, evidence.
+- **Council:** 5 votantes, quórum ≥3, maioria, veto `critical/high`,
   até 2 correções/3 assembleias; termina em `approved_for_dev_review` ou
   `needs_human_decision`.
 - **Humano:** aprova/rejeita/autoriza ciclos; **merge sempre humano**.
