@@ -3,9 +3,10 @@ set -euo pipefail
 
 PYTHON="${PYTHON:-python3}"
 
-$PYTHON -m ruff check app tests
+$PYTHON -m ruff check app tests scripts
 $PYTHON -m pytest -q
 
+$PYTHON scripts/architecture_check.py
 $PYTHON scripts/constitution/check_rules.py
 $PYTHON scripts/constitution/checks.py secrets
 $PYTHON scripts/constitution/checks.py logs

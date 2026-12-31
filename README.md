@@ -135,8 +135,9 @@ celery -A app.jobs.celery_app.celery_app worker --loglevel=info --concurrency=1
 ### Qualidade
 ```bash
 pytest -q                     # suíte completa
-ruff check app tests          # lint
-PYTHON=.venv/bin/python bash scripts/quality.sh   # lint + testes + constituição
+ruff check app tests scripts  # lint
+python scripts/architecture_check.py             # guardrails de camada
+PYTHON=.venv/bin/python bash scripts/quality.sh   # lint + testes + constituição + arquitetura
 ```
 
 ---
@@ -242,7 +243,8 @@ Veja `.env.example` para a lista completa.
 
 ```bash
 pytest -q
-ruff check app tests
+ruff check app tests scripts
+python scripts/architecture_check.py
 python scripts/constitution/check_rules.py
 for c in secrets logs provider_keys gate tenant sandbox data ops route_auth auth language evidence; do
   python scripts/constitution/checks.py "$c"
