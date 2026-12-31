@@ -1,0 +1,6 @@
+#AC-id	U-id	descricao	T-id
+AC-001	U-001	script AST detecta violacoes por camada	T-ARCH
+AC-002	U-002	baseline congela divida atual e repo passa	T-ARCH
+AC-003	U-001	violacao nova nao registrada falha com arquivo/import	T-ARCH
+AC-004	U-001	quality.sh executa architecture check	T-ARCH
+AC-005	U-002	doc da feature cita todos os ACs	T-ARCH

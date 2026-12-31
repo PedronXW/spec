@@ -1,0 +1,6 @@
+#AC-id	comando-teste	T-id	status	sha	strict
+AC-001	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_architecture_guardrails.py::test_detects_layer_violations -q	T-ARCH	proven	10e06fe	0
+AC-002	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_architecture_guardrails.py::test_existing_repo_passes_baseline -q	T-ARCH	proven	10e06fe	0
+AC-003	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_architecture_guardrails.py::test_new_violation_fails_with_file_and_import -q	T-ARCH	proven	10e06fe	0
+AC-004	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_architecture_guardrails.py::test_quality_runs_architecture_check -q	T-ARCH	proven	10e06fe	0
+AC-005	/home/pedro/dev/spec/.venv/bin/python -m pytest tests/test_architecture_guardrails.py::test_docs_feature_cites_acs -q	T-ARCH	proven	10e06fe	0

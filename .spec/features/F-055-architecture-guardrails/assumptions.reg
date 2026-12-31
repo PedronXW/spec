@@ -1,0 +1,3 @@
+#id	tipo	status	texto
+A-001	A	confirmada	Baseline sera reduzido nas specs seguintes; aqui so criamos o mecanismo
+A-002	A	confirmada	Checagem estatica via AST, sem executar imports
